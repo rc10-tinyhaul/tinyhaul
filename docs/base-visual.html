@@ -151,7 +151,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
 
 <div class="page">
   <header>
-    <p class="eyebrow">tinyhaul · 8주 계획 초안 · 2026-11-22</p>
+    <p class="eyebrow">tinyhaul · 최종 프로젝트 제안 · 2026-11-22</p>
     <h1>싣고, 나르고, 내리는 작은 자율 물류 기지</h1>
     <p class="lead">트럭(Pinky)이 스스로 길을 골라 달리고, 적재소에서는 OMX가 화물을 싣고, 하역장에서는 두산이 내려 분류합니다. 그림을 재생해 보고, 도로를 막거나 쉬운 버전과 어려운 버전을 바꿔 보세요.</p>
   </header>
@@ -203,7 +203,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
         <span><i class="sw route"></i>트럭이 계획한 경로</span>
         <span><i class="sw block"></i>장애물</span>
       </div>
-      <p class="hint">계획을 설명하는 그림입니다. 배치와 치수는 잠정이고, 움직임은 실측값이 아닙니다.</p>
+      <p class="hint">제안 내용을 설명하는 그림입니다. 배치와 치수는 잠정이며, 움직임은 실측값이 아닙니다.</p>
     </div>
 
     <aside class="side">
@@ -230,7 +230,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
 
   <section class="block">
     <h2>쉬운 버전과 어려운 버전</h2>
-    <p class="lead">쉬운 버전은 전체가 한 바퀴 도는 것이 목표라 일부러 쉽게 잡았습니다. 어려운 버전은 단계마다 보고 판단할 일을 넣었습니다. 위 그림의 버전 버튼으로 바꿔 볼 수 있습니다.</p>
+    <p class="lead">쉬운 버전은 전체 흐름이 도는 것이 목적이므로 각 단계를 단순하게 둡니다. 어려운 버전에서는 단계마다 인식이나 판단이 필요한 요소를 더합니다. 위 그림의 버전 버튼으로 바꿔 볼 수 있습니다.</p>
     <dl class="pairs">
       <div><dt>주문: 화면 버튼</dt><dd>어려운 버전: 문장 주문. 모호하거나 없는 화물은 되묻거나 거절</dd></div>
       <div><dt>배차: 트럭 1대 고정</dt><dd>어려운 버전: 트럭 2대, 가까운 빈 트럭에 배정, 부두 대기</dd></div>
@@ -241,11 +241,11 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
       <div><dt>통합: 성공하는 흐름 한 바퀴</dt><dd>어려운 버전: 카메라로 결과를 확인하고 실패하면 다시 시도</dd></div>
       <div><dt>충전: 없음</dt><dd>어려운 버전: 충전소에서 OMX가 충전기 꽂기</dd></div>
     </dl>
-    <p class="hint">색 구분은 색 필터로, 고정 자리 싣기는 정해진 동작 재생으로도 풀립니다. 그래서 싣기는 두 방식을 함께 해 보고, 화물 위치와 트럭 정지 오차를 흩뜨릴수록 성공률이 어떻게 갈리는지 잽니다.</p>
+    <p class="hint">싣기는 모방학습 정책과 정해진 동작 재생 두 가지로 수행하고, 화물 위치와 트럭 정지 오차를 흩뜨릴수록 성공률이 어떻게 달라지는지 비교합니다.</p>
   </section>
 
   <section class="block">
-    <h2>세 과정이 들어가는 자리</h2>
+    <h2>세 과정의 역할</h2>
     <div class="roles">
       <div class="role">
         <span class="label">OMX 모방학습 과정</span>
@@ -266,11 +266,11 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
         <p class="techline">Hand-Eye 보정 · YOLO · Pick&amp;Place · dsr_ros2 · Ollama</p>
       </div>
     </div>
-    <p class="link-note">세 과정을 잇는 숫자는 트럭의 정지 오차입니다. 트럭이 얼마나 정확히 서는지가 두 팔이 얼마나 넓게 집어야 하는지를 정합니다. 2차의 시뮬레이션 측정에서는 거리 평균 19~34 mm, 방향 평균 5~7°였습니다(실물은 아직 재지 않았습니다).</p>
+    <p class="link-note">세 과정을 잇는 숫자는 트럭의 정지 오차입니다. 트럭이 얼마나 정확히 서는지가 두 팔이 얼마나 넓게 집어야 하는지를 정합니다. 2차의 시뮬레이션 측정에서는 거리 평균 19~34 mm, 방향 평균 5~7°였습니다. 실물 값은 2차 마무리 기간에 측정합니다.</p>
   </section>
 
   <section class="block">
-    <h2>무엇을 본뜬 것인가</h2>
+    <h2>모델: 자동화 컨테이너 부두</h2>
     <p class="lead">자동화 컨테이너 부두의 축소판입니다. 실제 부두에서는 운영 시스템이 무인 이송 차량에 작업을 지시하고, 한쪽 크레인이 싣고, 차량이 나르고, 반대쪽 크레인이 내려 쌓습니다.</p>
     <dl class="pairs">
       <div><dt>관제센터가 주문을 트럭에 나눠 줌</dt><dd>운영 시스템이 무인 이송 차량에 작업 지시</dd></div>
@@ -290,7 +290,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
 
   <section class="block">
     <h2>도전 과제: 트레일러를 달고 후진으로 부두에 대기</h2>
-    <p class="lead">꺾이는 트레일러는 후진할 때 스스로 접히려 합니다. 꺾인 각도를 계속 재면서 바로잡아야 곧게 들어갑니다. 필수 시연은 후진 없이 돌아가므로, 실패해도 전체에는 영향이 없습니다.</p>
+    <p class="lead">꺾이는 트레일러는 후진할 때 스스로 접히려 합니다. 꺾인 각도를 계속 재면서 바로잡아야 곧게 들어갑니다. 필수 시연은 후진 없이 진행되므로 실패해도 전체에는 영향이 없습니다.</p>
     <div class="rev">
       <figure>
         <canvas id="rev-open" role="img" aria-label="바로잡지 않고 후진하는 트럭. 트레일러가 점점 꺾여 접힙니다."></canvas>
@@ -306,7 +306,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
       <li>곧게 30 cm 후진합니다.</li>
       <li>부두에 후진으로 대고 정지 오차를 잽니다.</li>
     </ol>
-    <p class="hint">원리를 보여 주는 그림입니다. 2차 남은 3일에 상자 트레일러를 손으로 조종해 후진해 보고 시작할지 정합니다.</p>
+    <p class="hint">원리를 보여 주는 그림입니다. 2차 마무리 기간에 상자 트레일러를 수동 조종으로 후진해 보고 착수 여부를 정합니다.</p>
   </section>
 
   <section class="block">
@@ -317,31 +317,31 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
       <div style="flex: 6">최종 6주</div>
     </div>
     <ol class="weeks">
-      <li><span class="wk">0주 · 2차 남은 3일</span><h3>2차 마무리</h3><p>SLAM·Nav2 실측과 튜닝 기록, 실물 정지 오차, 두산 도달 범위 실측, 트레일러 후진 손 실험</p></li>
-      <li><span class="wk">1주 · OMX 과정</span><h3>텔레오퍼레이션</h3><p>3일 안에 화물과 적재함 규격을 정하고 만듭니다</p></li>
+      <li><span class="wk">0주 · 2차 남은 3일</span><h3>2차 마무리</h3><p>SLAM·Nav2 실측과 튜닝 기록, 실물 정지 오차, 두산 도달 범위 실측. 전체 연결의 뼈대를 시뮬레이션에서 확인</p></li>
+      <li><span class="wk">1주 · OMX 과정</span><h3>텔레오퍼레이션</h3><p>3일 안에 화물과 적재함 규격 확정과 제작. 뼈대를 실물 트럭으로 확인</p></li>
       <li><span class="wk">2주 · OMX 과정</span><h3>싣기 정책</h3><p>데이터 수집, 학습, 성공률 보고서</p><span class="tag gate">판단: 두산이 적재함에 닿는가</span></li>
-      <li><span class="wk">3주</span><h3>뼈대</h3><p>각 부분이 혼자서 돕니다. 기지를 만들고 SLAM으로 지도를 만듭니다</p></li>
-      <li><span class="wk">4주</span><h3>구간 연결</h3><p>화물 하나가 끝까지 갑니다 (단계마다 사람이 버튼)</p><span class="tag gate">판단: 적재·하역 각각 5회 중 3회</span></li>
-      <li><span class="wk">5주</span><h3>자동 한 바퀴</h3><p>버튼 없이 연속 3회 성공</p><span class="tag must">필수 목표</span></li>
-      <li><span class="wk">6주</span><h3>복잡도</h3><p>트럭 2대, 분류, 문장 주문, 우회, 사람 인식</p></li>
-      <li><span class="wk">7주</span><h3>측정과 보완</h3><p>20회 이상 반복 측정, 실험 네 가지, 실패 원인 수정. 여유가 있으면 후진 접안</p></li>
+      <li><span class="wk">3주</span><h3>싣기 연결</h3><p>적재소 작업자 연결. 기지 제작과 SLAM 지도 작성</p></li>
+      <li><span class="wk">4주</span><h3>하역 연결</h3><p>하역장 작업자 연결. 화물 하나가 팔 두 대를 거쳐 끝까지 이동</p><span class="tag gate">판단: 적재·하역 각각 5회 중 3회</span></li>
+      <li><span class="wk">5주</span><h3>쉬운 버전</h3><p>사람 손 없이 연속 3회 성공</p><span class="tag must">중간 목표</span></li>
+      <li><span class="wk">6주</span><h3>어려운 버전</h3><p>트럭 2대, 표지 분류, 흩어 놓은 화물, 문장 주문, 우회, 사람 인식</p></li>
+      <li><span class="wk">7주</span><h3>측정과 보완</h3><p>20회 이상 반복 측정, 실험 네 가지, 주요 실패 원인 수정. 일정이 되면 후진 접안</p></li>
       <li><span class="wk">8주</span><h3>시연</h3><p>리허설, 영상, 보고서</p></li>
     </ol>
   </section>
 
   <section class="block">
-    <h2>시간이 모자라면 빼는 순서</h2>
+    <h2>일정이 부족할 때 범위를 줄이는 순서</h2>
     <ol class="cuts">
       <li>트레일러 후진 접안</li>
       <li>충전소</li>
       <li>트럭 2대</li>
-      <li>LLM (화면 버튼으로 대신)</li>
+      <li>LLM (화면 버튼으로 대체)</li>
       <li>분류 (하역만)</li>
       <li>두산 하역 (OMX가 하역까지)</li>
     </ol>
   </section>
 
-  <footer>팀 합의 전의 계획 초안입니다. 자세한 내용은 tinyhaul 저장소의 docs/plan.md에 있습니다.</footer>
+  <footer>자세한 내용은 tinyhaul 저장소의 제안서(docs/plan.md)와 기술 요구사항(docs/trd.md)에 있습니다.</footer>
 </div>
 
 <script>
@@ -373,7 +373,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
   var LEVELS = {
     1: { trucks: 1, light: false, autoBlock: false, typing: false, charge: false, roads: false, hard: false,
       text: '빨간 상자 1개를 A 창고로', orderLabel: '주문 · 화면에서 선택',
-      missions: [['red', 'A', 0]], desc: '쉬운 버전: 트럭 1대, 색으로 구분한 화물 1종, 화면에서 주문. 5주차까지 이것부터 만듭니다.' },
+      missions: [['red', 'A', 0]], desc: '쉬운 버전: 트럭 1대, 색으로 구분한 화물 1종, 화면에서 주문. 5주차의 중간 목표입니다.' },
     2: { trucks: 2, light: true, autoBlock: true, typing: true, charge: true, roads: true, hard: true,
       text: '위험물 두 개는 A 창고로, 냉장 화물 하나는 B 창고로 보내 줘.', orderLabel: '주문 · 문장 입력',
       missions: [['haz', 'A', 0], ['haz', 'A', 0], ['cold', 'B', 1]],
