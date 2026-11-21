@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 780" width="1200" height="780" font-family="'IBM Plex Sans KR', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" font-size="15">
-  <title>tinyhaul 구성도</title>
+  <title>시스템 구성도</title>
   <desc>관제 PC의 임무 관리자가 적재소 작업자, 트럭, 하역장 작업자에 요청을 보내고, 화물은 공급대에서 적재함을 거쳐 창고 칸으로 간다.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
@@ -11,7 +11,7 @@
   </defs>
 
   <rect width="1200" height="780" fill="#f6f8fa"/>
-  <text x="40" y="44" font-size="22" font-weight="700" fill="#16202b">tinyhaul 구성도</text>
+  <text x="40" y="44" font-size="22" font-weight="700" fill="#16202b">시스템 구성도</text>
 
   <!-- 운영자 -->
   <rect x="250" y="92" width="190" height="40" rx="20" fill="#ffffff" stroke="#16202b" stroke-width="1.5"/>
