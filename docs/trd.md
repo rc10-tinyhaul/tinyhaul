@@ -59,6 +59,8 @@
 | 주문 해석 | 관제 PC `[가정]` | Ollama | 임무 관리자가 호출 |
 | 모의 부두 | 관제 PC | `pinky_parking`의 Docker | 작업자와 같은 HTTP API |
 
+![tinyhaul 구성도](architecture.svg)
+
 한 프로세스나 한 launch로 묶지 않는다. 이유는 plan.md 5장에 있다.
 
 ## 4. 기능 요구사항
