@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" font-family="'IBM Plex Sans KR', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" font-size="15">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 780" width="1200" height="780" font-family="'IBM Plex Sans KR', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" font-size="15">
   <title>tinyhaul 구성도</title>
   <desc>관제 PC의 임무 관리자가 적재소 작업자, 트럭, 하역장 작업자에 요청을 보내고, 화물은 공급대에서 적재함을 거쳐 창고 칸으로 간다.</desc>
   <defs>
@@ -10,9 +10,8 @@
     </marker>
   </defs>
 
-  <rect width="1200" height="800" fill="#f6f8fa"/>
+  <rect width="1200" height="780" fill="#f6f8fa"/>
   <text x="40" y="44" font-size="22" font-weight="700" fill="#16202b">tinyhaul 구성도</text>
-  <text x="40" y="68" fill="#566676">로봇 하나는 작업자 하나가 맡고, 서로는 얇은 요청으로만 말한다</text>
 
   <!-- 운영자 -->
   <rect x="250" y="92" width="190" height="40" rx="20" fill="#ffffff" stroke="#16202b" stroke-width="1.5"/>
@@ -27,7 +26,7 @@
 
   <rect x="470" y="190" width="190" height="60" fill="#ffffff" stroke="#16202b" stroke-width="1.5"/>
   <text x="565" y="216" text-anchor="middle" fill="#16202b" font-weight="600">주문 해석</text>
-  <text x="565" y="237" text-anchor="middle" fill="#566676" font-size="13">Ollama · 실패하면 버튼</text>
+  <text x="565" y="237" text-anchor="middle" fill="#566676" font-size="13">Ollama</text>
 
   <rect x="690" y="190" width="260" height="60" fill="#f2b705" stroke="#16202b" stroke-width="1.5"/>
   <text x="820" y="216" text-anchor="middle" fill="#1c1600" font-weight="700">임무 관리자</text>
@@ -38,7 +37,7 @@
 
   <rect x="250" y="272" width="190" height="50" fill="#ffffff" stroke="#16202b" stroke-width="1.5" stroke-dasharray="6 4"/>
   <text x="345" y="293" text-anchor="middle" fill="#16202b" font-weight="600">모의 부두</text>
-  <text x="345" y="312" text-anchor="middle" fill="#566676" font-size="13">작업자와 같은 API</text>
+  <text x="345" y="312" text-anchor="middle" fill="#566676" font-size="13">시험용</text>
 
   <rect x="470" y="272" width="190" height="50" fill="#ffffff" stroke="#16202b" stroke-width="1.5"/>
   <text x="565" y="293" text-anchor="middle" fill="#16202b" font-weight="600">단계 기록</text>
@@ -92,8 +91,8 @@
   <text x="357" y="164" fill="#566676" font-size="13">주문, 확인, 전체 정지</text>
 
   <!-- 기지: 화물의 흐름 -->
-  <rect x="40" y="660" width="1120" height="118" fill="#fff8e1" stroke="#e0c46a"/>
-  <text x="54" y="682" fill="#8a6500" font-size="13">기지 · 화물이 가는 길</text>
+  <rect x="40" y="660" width="1120" height="96" fill="#fff8e1" stroke="#e0c46a"/>
+  <text x="54" y="682" fill="#8a6500" font-size="13">기지 · 화물 흐름</text>
   <rect x="145" y="696" width="130" height="42" fill="#ffffff" stroke="#8a6500" stroke-width="1.5"/>
   <text x="210" y="722" text-anchor="middle" fill="#16202b" font-weight="600">공급대</text>
   <rect x="520" y="696" width="160" height="42" fill="#ffffff" stroke="#8a6500" stroke-width="1.5"/>
@@ -104,7 +103,6 @@
   <text x="397" y="709" text-anchor="middle" fill="#8a6500" font-size="13">OMX가 싣는다</text>
   <line x1="680" y1="717" x2="923" y2="717" stroke="#8a6500" stroke-width="2" marker-end="url(#arrow-cargo)"/>
   <text x="802" y="709" text-anchor="middle" fill="#8a6500" font-size="13">두산이 내려 분류한다</text>
-  <text x="600" y="764" text-anchor="middle" fill="#16202b" font-size="13">트럭이 부두에 서는 정확도(정지 오차)가 두 팔이 받아내야 할 범위를 정한다</text>
 
   <line x1="210" y1="606" x2="210" y2="694" stroke="#8a6500" stroke-width="1.5" stroke-dasharray="4 4"/>
   <line x1="600" y1="606" x2="600" y2="694" stroke="#8a6500" stroke-width="1.5" stroke-dasharray="4 4"/>
