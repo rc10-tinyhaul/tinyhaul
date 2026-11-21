@@ -152,7 +152,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
 <div class="page">
   <header>
     <p class="eyebrow">tinyhaul · 8주 계획 초안 · 2026-11-22</p>
-    <h1>말로 주문하면 싣고, 나르고, 내리는 작은 물류 기지</h1>
+    <h1>싣고, 나르고, 내리는 작은 자율 물류 기지</h1>
     <p class="lead">트럭(Pinky)이 스스로 길을 골라 달리고, 적재소에서는 OMX가 화물을 싣고, 하역장에서는 두산이 내려 분류합니다. 그림을 재생해 보고, 도로를 막거나 쉬운 버전과 어려운 버전을 바꿔 보세요.</p>
   </header>
 
@@ -282,7 +282,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     </dl>
     <p class="hint">실제와 다른 점</p>
     <ul class="differs">
-      <li>말로 주문하기: 실제 작업 지시는 운영 시스템에서 자동으로 나옵니다. 운영자 화면의 편의 기능으로 봅니다.</li>
+      <li>문장으로 주문하기: 실제 작업 지시는 운영 시스템에서 자동으로 나옵니다. 운영자 화면의 편의 기능으로 봅니다.</li>
       <li>막히면 스스로 돌아가기: 실제 부두의 차량은 대체로 정해진 경로로 움직입니다. 창고의 자율 이동 로봇에 가까운 기능입니다.</li>
       <li>모방학습으로 싣기: 현장에서는 아직 연구 단계의 방식입니다.</li>
     </ul>
@@ -333,7 +333,6 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     <h2>시간이 모자라면 빼는 순서</h2>
     <ol class="cuts">
       <li>트레일러 후진 접안</li>
-      <li>음성 입력</li>
       <li>충전소</li>
       <li>트럭 2대</li>
       <li>LLM (화면 버튼으로 대신)</li>
@@ -653,7 +652,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     S.t += dt; S.phaseT += dt;
     var cfg = S.cfg, len = cfg.text.length;
     if (S.phase === 'order') {
-      if (S.phaseT < dt * 1.5) say(level === 1 ? '화면에서 주문을 넣습니다.' : level === 3 ? '운영자가 말로 주문합니다.' : '운영자가 문장으로 주문합니다.');
+      if (S.phaseT < dt * 1.5) say(level === 1 ? '화면에서 주문을 넣습니다.' : '운영자가 문장으로 주문합니다.');
       S.typed = cfg.typing ? Math.min(len, Math.floor(S.phaseT / 0.055)) : len;
       if (S.typed >= len && S.phaseT > (cfg.typing ? len * 0.055 : 0) + 0.7) {
         setPhase('parse');
