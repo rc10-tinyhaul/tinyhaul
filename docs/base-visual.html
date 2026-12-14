@@ -5,7 +5,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
 <style>
-/* 배치: 위에서 내려다본 기지 그림이 중심, 오른쪽에 주문·임무·기술 패널, 아래에 역할과 8주 일정 */
+/* 배치: 위에서 내려다본 기지 그림이 중심, 오른쪽에 주문·임무·기술 패널, 아래에 역할과 6주 일정 */
 :root {
   --bg: #e8ecf0; --panel: #f6f8fa; --ink: #16202b; --muted: #566676; --line: #c3cdd7;
   --board: #dde2e6; --asphalt: #9aa3ab; --lane: #b4bcc3; --tape: #121417; --mark: #f4f6f8;
@@ -151,9 +151,9 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
 
 <div class="page">
   <header>
-    <p class="eyebrow">tinyhaul · 최종 프로젝트 제안 · 2026-11-22</p>
+    <p class="eyebrow">tinyhaul · 최종 프로젝트 제안 · 2026-12-14</p>
     <h1>싣고, 나르고, 내리는 작은 자율 물류 기지</h1>
-    <p class="lead">트럭(Pinky)이 스스로 길을 골라 달리고, 적재소에서는 OMX가 화물을 싣고, 하역장에서는 두산이 내려 분류합니다. 그림을 재생해 보고, 도로를 막거나 쉬운 버전과 어려운 버전을 바꿔 보세요.</p>
+    <p class="lead">트럭(Pinky)이 스스로 길을 골라 달리고, OMX 네 대가 적재소에서 싣고, 하역장에서 내리고, 충전소에서 충전기를 꽂습니다. 그림을 재생해 보고, 도로를 막거나 쉬운 버전과 어려운 버전을 바꿔 보세요.</p>
   </header>
 
   <section class="stage" aria-label="기지 시뮬레이션">
@@ -167,7 +167,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
         <button type="button" data-step="1">2 배차</button>
         <button type="button" data-step="2">3 적재</button>
         <button type="button" data-step="3">4 운반</button>
-        <button type="button" data-step="4">5 하역·분류</button>
+        <button type="button" data-step="4">5 하역</button>
         <button type="button" data-step="5">6 복귀</button>
       </div>
       <div class="controls">
@@ -218,11 +218,9 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
       <div class="box">
         <span class="label">지금 일하는 기술</span>
         <ul class="tech" id="tech">
-          <li data-tech="llm"><i class="lamp"></i><span><b>주문 해석 (LLM)</b><small>두산 과정 · Ollama</small></span></li>
           <li data-tech="nav"><i class="lamp"></i><span><b>SLAM · Nav2 주행</b><small>Pinky 과정</small></span></li>
-          <li data-tech="yolo"><i class="lamp"></i><span><b>YOLO 인식</b><small>Pinky · 두산 과정</small></span></li>
+          <li data-tech="yolo"><i class="lamp"></i><span><b>YOLO 인식 (사람·차단기)</b><small>Pinky 과정</small></span></li>
           <li data-tech="il"><i class="lamp"></i><span><b>모방학습 조작</b><small>OMX 과정</small></span></li>
-          <li data-tech="hand"><i class="lamp"></i><span><b>Hand-Eye · Pick&amp;Place</b><small>두산 과정</small></span></li>
         </ul>
       </div>
     </aside>
@@ -230,43 +228,43 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
 
   <section class="block">
     <h2>쉬운 버전과 어려운 버전</h2>
-    <p class="lead">쉬운 버전은 전체 흐름이 도는 것이 목적이므로 각 단계를 단순하게 둡니다. 어려운 버전에서는 단계마다 인식이나 판단이 필요한 요소를 더합니다. 위 그림의 버전 버튼으로 바꿔 볼 수 있습니다.</p>
+    <p class="lead">쉬운 버전은 전체 흐름이 도는 것이 목적이므로 각 단계를 단순하게 둡니다. 어려운 버전에서는 단계마다 판단이 필요한 요소를 더합니다. 위 그림의 버전 버튼으로 바꿔 볼 수 있습니다.</p>
     <dl class="pairs">
-      <div><dt>주문: 화면 버튼</dt><dd>어려운 버전: 문장 주문. 모호하거나 없는 화물은 되묻거나 거절</dd></div>
+      <div><dt>주문: 화면 버튼</dt><dd>어려운 버전: 여러 화물을 한 번에 주문</dd></div>
       <div><dt>배차: 트럭 1대 고정</dt><dd>어려운 버전: 트럭 2대, 가까운 빈 트럭에 배정, 정차 구역 대기</dd></div>
       <div><dt>주행: 목표까지 Nav2 주행</dt><dd>어려운 버전: 막힌 길 우회, 사람을 보면 정지</dd></div>
       <div><dt>정차: 통과형 정차 구역에 정지</dt><dd>어려운 버전: 벽 마커로 정지 오차 줄이기</dd></div>
-      <div><dt>싣기: 고정 자리에서 집어 적재함 안 어디든</dt><dd>어려운 버전: 흩어 놓은 화물을 보고 집어 정해진 칸에 넣기</dd></div>
-      <div><dt>하역·분류: 색으로 구분</dt><dd>어려운 버전: 표지를 YOLO로 인식, 비뚤게 놓인 상자의 각도를 보고 집기</dd></div>
+      <div><dt>싣기: 고정 자리에서 집어 적재함에 놓기</dt><dd>어려운 버전: 종류별 공급 칸에서 골라 싣기, 흩어 놓은 화물 집기</dd></div>
+      <div><dt>하역: 적재함에서 집어 창고 칸에 내리기</dt><dd>어려운 버전: 주문한 창고 칸(A, B)에 내리기</dd></div>
       <div><dt>통합: 성공하는 흐름 한 바퀴</dt><dd>어려운 버전: 카메라로 결과를 확인하고 실패하면 다시 시도</dd></div>
-      <div><dt>충전: 없음</dt><dd>어려운 버전: 충전소에서 OMX가 충전기 꽂기</dd></div>
+      <div><dt>충전: 없음</dt><dd>어려운 버전: OMX 한 대가 잡고 다른 한 대가 충전기 꽂기</dd></div>
     </dl>
-    <p class="hint">싣기는 모방학습 정책과 정해진 동작 재생 두 가지로 수행하고, 화물 위치와 트럭 정지 오차를 흩뜨릴수록 성공률이 어떻게 달라지는지 비교합니다.</p>
+    <p class="hint">싣기와 하역은 모방학습 정책과 정해진 동작 재생 두 가지로 수행하고, 화물 위치와 트럭 정지 오차를 흩뜨릴수록 성공률이 어떻게 달라지는지 비교합니다.</p>
   </section>
 
   <section class="block">
-    <h2>세 과정의 역할</h2>
+    <h2>로봇의 역할</h2>
     <div class="roles">
       <div class="role">
         <span class="label">OMX 모방학습 과정</span>
-        <h3>적재소 · OMX</h3>
-        <p>선반의 화물을 집어 트럭 적재함에 싣습니다. 트럭이 서는 자리가 매번 조금씩 달라도 학습한 정책으로 맞춥니다.</p>
-        <p class="techline">텔레오퍼레이션 · LeRobot 데이터셋 · Diffusion Policy</p>
+        <h3>적재소와 하역장 · OMX 2대</h3>
+        <p>한 대는 공급대의 화물을 집어 트럭 적재함에 싣고, 다른 한 대는 적재함의 화물을 집어 주문한 창고 칸에 내립니다. 트럭이 서는 자리가 매번 조금씩 달라도 학습한 정책으로 맞춥니다.</p>
+        <p class="techline">텔레오퍼레이션 · LeRobot 데이터셋 · ACT · Diffusion Policy</p>
       </div>
       <div class="role">
         <span class="label">실물 주행로봇 SLAM · Nav2 과정</span>
-        <h3>트럭 · Pinky</h3>
+        <h3>트럭 · Pinky 2대</h3>
         <p>기지 지도를 만들고 도로망에서 길을 골라 달립니다. 막히면 돌아가고, 사람을 보면 멈추고, 정차 구역에 정밀하게 섭니다.</p>
         <p class="techline">SLAM · Nav2 · LiDAR · Odom · OpenCV · YOLO</p>
       </div>
       <div class="role">
-        <span class="label">두산 로봇팔 과정</span>
-        <h3>하역장 · 두산</h3>
-        <p>카메라로 적재함과 화물을 찾아 집고, 종류별 창고 칸에 분류합니다. 주문 문장을 임무로 바꾸는 일에는 Ollama를 씁니다.</p>
-        <p class="techline">Hand-Eye 보정 · YOLO · Pick&amp;Place · dsr_ros2 · Ollama</p>
+        <span class="label">OMX 모방학습 과정</span>
+        <h3>충전소 · OMX 2대</h3>
+        <p>한 대가 충전구 쪽을 잡아 주고 다른 한 대가 충전기를 꽂습니다. 한 팔 꽂기부터 시작해 잡는 팔을 더합니다.</p>
+        <p class="techline">접촉이 있는 작업의 모방학습 · 두 팔 협동</p>
       </div>
     </div>
-    <p class="link-note">세 과정을 잇는 숫자는 트럭의 정지 오차입니다. 트럭이 얼마나 정확히 서는지가 두 팔이 얼마나 넓게 집어야 하는지를 정합니다. 2차의 시뮬레이션 측정에서는 거리 평균 19~34 mm, 방향 평균 5~7°였습니다. 실물 값은 2차 마무리 기간에 측정합니다.</p>
+    <p class="link-note">두 과정을 잇는 숫자는 트럭의 정지 오차입니다. 트럭이 얼마나 정확히 서는지가 팔이 얼마나 넓게 받아내야 하는지를 정합니다. 2차의 실물 측정에서는 옆으로 평균 5 mm, 앞뒤로 평균 51 mm, 방향 0~4°였습니다.</p>
   </section>
 
   <section class="block">
@@ -274,7 +272,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     <p class="lead">자동화 컨테이너 터미널의 축소판입니다. 실제 터미널에서는 운영 시스템이 무인 이송 차량에 작업을 지시하고, 한쪽 크레인이 싣고, 차량이 나르고, 반대쪽 크레인이 내려 쌓습니다.</p>
     <dl class="pairs">
       <div><dt>관제센터가 주문을 트럭에 나눠 줌</dt><dd>운영 시스템이 무인 이송 차량에 작업 지시</dd></div>
-      <div><dt>적재소에서 싣고, 하역장에서 내려 분류</dt><dd>안벽 크레인이 싣고, 야드 크레인이 내려 쌓음</dd></div>
+      <div><dt>적재소에서 싣고, 하역장에서 내림</dt><dd>안벽 크레인이 싣고, 야드 크레인이 내려 쌓음</dd></div>
       <div><dt>트럭이 팔 앞에 정확히 섬</dt><dd>차량이 크레인 아래 정해진 자리에 섬</dd></div>
       <div><dt>정차 구역이 차 있으면 대기선에서 기다림</dt><dd>구간 점유와 대기 관리</dd></div>
       <div><dt>앞으로 들어와 앞으로 나가는 정차 구역</dt><dd>크레인 아래 차로도 통과형</dd></div>
@@ -282,9 +280,8 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     </dl>
     <p class="hint">실제와 다른 점</p>
     <ul class="differs">
-      <li>문장으로 주문하기: 실제 작업 지시는 운영 시스템에서 자동으로 나옵니다. 운영자 화면의 편의 기능으로 봅니다.</li>
       <li>막히면 스스로 돌아가기: 실제 터미널의 차량은 대체로 정해진 경로로 움직입니다. 창고의 자율 이동 로봇에 가까운 기능입니다.</li>
-      <li>모방학습으로 싣기: 현장에서는 아직 연구 단계의 방식입니다.</li>
+      <li>모방학습으로 싣고 내리기: 현장에서는 아직 연구 단계의 방식입니다.</li>
     </ul>
   </section>
 
@@ -306,38 +303,31 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
       <li>곧게 30 cm 후진합니다.</li>
       <li>정차 구역에 후진으로 대고 정지 오차를 잽니다.</li>
     </ol>
-    <p class="hint">원리를 보여 주는 그림입니다. 2차 마무리 기간에 상자 트레일러를 수동 조종으로 후진해 보고 착수 여부를 정합니다.</p>
+    <p class="hint">원리를 보여 주는 그림입니다. 1주차에 상자 트레일러를 수동 조종으로 후진해 보고 착수 여부를 정합니다.</p>
   </section>
 
   <section class="block">
-    <h2>8주 일정</h2>
-    <div class="scale" aria-label="기간 비율">
-      <div style="flex: 0.6">2차 3일</div>
-      <div style="flex: 2">OMX 과정 2주</div>
-      <div style="flex: 6">최종 6주</div>
-    </div>
+    <h2>6주 일정</h2>
     <ol class="weeks">
-      <li><span class="wk">0주 · 2차 남은 3일</span><h3>2차 마무리</h3><p>SLAM·Nav2 실측과 튜닝 기록, 실물 정지 오차, 두산 도달 범위 실측. 전체 연결의 뼈대를 시뮬레이션에서 확인</p></li>
-      <li><span class="wk">1주 · OMX 과정</span><h3>텔레오퍼레이션</h3><p>3일 안에 화물과 적재함 규격 확정과 제작. 뼈대를 실물 트럭으로 확인</p></li>
-      <li><span class="wk">2주 · OMX 과정</span><h3>싣기 정책</h3><p>데이터 수집, 학습, 성공률 보고서</p><span class="tag gate">판단: 두산이 적재함에 닿는가</span></li>
-      <li><span class="wk">3주</span><h3>싣기 연결</h3><p>적재소 제어기 연결. 기지 제작과 SLAM 지도 작성</p></li>
-      <li><span class="wk">4주</span><h3>하역 연결</h3><p>하역장 제어기 연결. 화물 하나가 팔 두 대를 거쳐 끝까지 이동</p><span class="tag gate">판단: 적재·하역 각각 5회 중 3회</span></li>
-      <li><span class="wk">5주</span><h3>쉬운 버전</h3><p>사람 손 없이 연속 3회 성공</p><span class="tag must">중간 목표</span></li>
-      <li><span class="wk">6주</span><h3>어려운 버전</h3><p>트럭 2대, 표지 분류, 흩어 놓은 화물, 문장 주문, 우회, 사람 인식</p></li>
-      <li><span class="wk">7주</span><h3>측정과 보완</h3><p>20회 이상 반복 측정, 실험 네 가지, 주요 실패 원인 수정. 일정이 되면 후진 접안</p></li>
-      <li><span class="wk">8주</span><h3>시연</h3><p>리허설, 영상, 보고서</p></li>
+      <li><span class="wk">1주</span><h3>뼈대</h3><p>사람이 팔 역할을 하며 실물 트럭으로 한 바퀴. 화물·적재함·충전구 규격 확정, 팔 네 대 연결 확인</p><span class="tag gate">판단: 뼈대가 한 바퀴 도는가</span></li>
+      <li><span class="wk">2주</span><h3>기지와 정책</h3><p>기지 제작과 SLAM 지도 작성. 실제 트럭으로 싣기·하역 데이터 수집과 학습</p><span class="tag gate">판단: 싣기 5회 중 3회</span></li>
+      <li><span class="wk">3주</span><h3>팔 연결</h3><p>적재소·하역장 제어기 연결. 화물 하나가 팔 두 대를 거쳐 끝까지 이동</p><span class="tag gate">판단: 적재·하역 각각 5회 중 3회</span></li>
+      <li><span class="wk">4주</span><h3>쉬운 버전</h3><p>사람 손 없이 연속 3회 성공. 충전 한 팔 꽂기 수집과 학습</p><span class="tag must">중간 목표</span></li>
+      <li><span class="wk">5주</span><h3>어려운 버전</h3><p>트럭 2대, 종류별 공급 칸과 창고 칸, 흩어 놓은 화물, 우회, 사람 인식, 두 팔 충전</p></li>
+      <li><span class="wk">6주</span><h3>측정과 시연</h3><p>20회 이상 반복 측정, 실험 네 가지, 리허설, 영상, 보고서</p></li>
     </ol>
   </section>
 
   <section class="block">
     <h2>일정이 부족할 때 범위를 줄이는 순서</h2>
     <ol class="cuts">
-      <li>트레일러 후진 접안</li>
+      <li>도전 과제 (후진 접안, 두 팔을 한 정책으로, 문장 주문)</li>
+      <li>충전의 잡는 팔 (한 팔 꽂기만)</li>
       <li>충전소</li>
+      <li>흩어 놓은 화물</li>
       <li>트럭 2대</li>
-      <li>LLM (화면 버튼으로 대체)</li>
-      <li>분류 (하역만)</li>
-      <li>두산 하역 (OMX가 하역까지)</li>
+      <li>화물 종류 (1종만)</li>
+      <li>하역 정책 (정해진 동작 재생으로 대체)</li>
     </ol>
   </section>
 
@@ -373,11 +363,11 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
   var LEVELS = {
     1: { trucks: 1, light: false, autoBlock: false, typing: false, charge: false, roads: false, hard: false,
       text: '빨간 상자 1개를 A 창고로', orderLabel: '주문 · 화면에서 선택',
-      missions: [['red', 'A', 0]], desc: '쉬운 버전: 트럭 1대, 색으로 구분한 화물 1종, 화면에서 주문. 5주차의 중간 목표입니다.' },
-    2: { trucks: 2, light: true, autoBlock: true, typing: true, charge: true, roads: true, hard: true,
-      text: '위험물 두 개는 A 창고로, 냉장 화물 하나는 B 창고로 보내 줘.', orderLabel: '주문 · 문장 입력',
+      missions: [['red', 'A', 0]], desc: '쉬운 버전: 트럭 1대, 화물 1종, 창고 칸 1개, 화면에서 주문. 4주차의 중간 목표입니다.' },
+    2: { trucks: 2, light: true, autoBlock: true, typing: false, charge: true, roads: true, hard: true,
+      text: '위험물 2개 → A 창고, 냉장 화물 1개 → B 창고', orderLabel: '주문 · 화면에서 선택',
       missions: [['haz', 'A', 0], ['haz', 'A', 0], ['cold', 'B', 1]],
-      desc: '어려운 버전: 표지로 분류, 흩어 놓은 화물 싣기, 실패하면 다시 시도, 트럭 2대와 정차 구역 대기, 문장 주문, 사람 인식, 우회, 충전.' }
+      desc: '어려운 버전: 화물 2종을 골라 싣고 주문한 창고 칸에 내리기, 흩어 놓은 화물 싣기, 실패하면 다시 시도, 트럭 2대와 정차 구역 대기, 사람 인식, 우회, 두 팔 충전.' }
   };
   var COLOR_NAME = { red: '빨간 상자', blue: '파란 상자', green: '초록 상자', haz: '위험물', cold: '냉장 화물' };
   var COLOR_SHORT = { red: '빨강', blue: '파랑', green: '초록', haz: '위험물', cold: '냉장' };
@@ -408,7 +398,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
   }
 
   // ---- 상태
-  var level = 2, S = null, omx, doosan, omx2;
+  var level = 2, S = null, omx, omxU, omx2, omx3;
   function makeArm(base, len, rest, sign) { return { base: base, l1: len, l2: len, rest: rest, sign: sign, tip: rest.slice(), phases: [], ph: null, busy: false, held: null }; }
   function armRun(arm, phases) { arm.phases = phases.slice(); arm.ph = null; arm.busy = true; }
   function tickArm(arm, dt) {
@@ -429,8 +419,9 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
   function reset() {
     var cfg = LEVELS[level];
     omx = makeArm([196, 392], 125, [236, 300], 1);
-    doosan = makeArm([1640, 470], 140, [1575, 300], -1);
+    omxU = makeArm([1640, 470], 140, [1575, 300], -1);
     omx2 = makeArm([1392, 78], 110, [1346, 62], -1);
+    omx3 = makeArm([1168, 78], 110, [1214, 62], 1);
     S = { cfg: cfg, t: 0, phase: 'order', phaseT: 0, ready: true, typed: 0, parsed: false, assigned: false,
       missions: cfg.missions.map(function (m) { return { c: m[0], dest: m[1], truck: m[2], onShelf: true, loaded: false, done: false }; }),
       trucks: [], docks: { LD: null, UD: null }, blocks: { mid: false, south: false }, autoBlockDone: false,
@@ -598,27 +589,31 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     armRun(omx, ph);
   }
   function startUnload(tr) {
-    S.detect = tr.i;
-    say('두산의 카메라가 적재함과 화물을 찾습니다.');
     var n = tr.manifest.length;
-    var ph = [{ dur: 1.4, end: function () { say(S.cfg.hard ? '두산이 표지를 읽고 화물을 집어 창고 칸에 분류합니다.' : S.cfg.trucks > 1 ? '두산이 화물을 집어 색깔별 창고 칸에 분류합니다.' : '두산이 화물을 집어 창고 칸에 내립니다.'); } }];
+    say(S.cfg.hard ? '하역장의 OMX가 화물을 집어 주문한 창고 칸에 내립니다.' : '하역장의 OMX가 화물을 집어 창고 칸에 내립니다.');
+    var ph = [{ dur: 0.5 }];
     tr.cargo.slice().reverse().forEach(function (item) {
       var m = S.missions[item.m];
       ph.push({ to: function () { return trayPos(tr, item.k, n); }, dur: 0.9 },
-        { dur: 0.28, end: function () { item.gone = true; doosan.held = item.c; S.detect = null; } },
+        { dur: 0.28, end: function () { item.gone = true; omxU.held = item.c; } },
         { to: function () { return binPos(m.dest); }, dur: 1.1 },
-        { dur: 0.28, end: function () { doosan.held = null; S.bins[m.dest].push(item.c); m.done = true; } });
+        { dur: 0.28, end: function () { omxU.held = null; S.bins[m.dest].push(item.c); m.done = true; } });
     });
-    ph.push({ to: function () { return doosan.rest; }, dur: 0.6, end: function () { nextTask(tr); } });
-    armRun(doosan, ph);
+    ph.push({ to: function () { return omxU.rest; }, dur: 0.6, end: function () { nextTask(tr); } });
+    armRun(omxU, ph);
   }
   function startCharge(tr) {
-    say('충전소에서 OMX가 충전기를 꽂습니다.');
+    say('충전소에서 OMX 한 대가 잡고, 다른 한 대가 충전기를 꽂습니다.');
+    var hold = function () {
+      var dx = omx3.base[0] - tr.x, dy = omx3.base[1] - tr.y, d = Math.hypot(dx, dy);
+      return [tr.x + dx / d * 40, tr.y + dy / d * 40];
+    };
+    armRun(omx3, [{ to: hold, dur: 0.8 }, { dur: 4.4 }, { to: function () { return omx3.rest; }, dur: 0.7 }]);
     var port = function () {
       var dx = omx2.base[0] - tr.x, dy = omx2.base[1] - tr.y, d = Math.hypot(dx, dy);
       return [tr.x + dx / d * 74, tr.y + dy / d * 74];
     };
-    armRun(omx2, [{ to: port, dur: 0.9, end: function () { S.charging = tr.i; } }, { dur: 2.4, end: function () { S.charging = null; } },
+    armRun(omx2, [{ dur: 0.9 }, { to: port, dur: 0.9, end: function () { S.charging = tr.i; } }, { dur: 2.4, end: function () { S.charging = null; } },
       { to: function () { return omx2.rest; }, dur: 0.7, end: function () { nextTask(tr); } }]);
   }
   function setBlock(key, on) {
@@ -652,7 +647,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     S.t += dt; S.phaseT += dt;
     var cfg = S.cfg, len = cfg.text.length;
     if (S.phase === 'order') {
-      if (S.phaseT < dt * 1.5) say(level === 1 ? '화면에서 주문을 넣습니다.' : '운영자가 문장으로 주문합니다.');
+      if (S.phaseT < dt * 1.5) say(level === 1 ? '화면에서 주문을 넣습니다.' : '화면에서 화물 세 개를 주문합니다.');
       S.typed = cfg.typing ? Math.min(len, Math.floor(S.phaseT / 0.055)) : len;
       if (S.typed >= len && S.phaseT > (cfg.typing ? len * 0.055 : 0) + 0.7) {
         setPhase('parse');
@@ -672,7 +667,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     } else if (S.phase === 'done') {
       S.trucks.forEach(function (tr) { tickTruck(tr, dt); });
     }
-    tickArm(omx, dt); tickArm(doosan, dt); tickArm(omx2, dt);
+    tickArm(omx, dt); tickArm(omxU, dt); tickArm(omx2, dt); tickArm(omx3, dt);
   }
   function advance(dt) { var n = Math.max(1, Math.ceil(dt / 0.025)); for (var i = 0; i < n; i++) tick(dt / n); }
   function stepIndex() {
@@ -721,11 +716,9 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     var doneN = S.missions.filter(function (m) { return m.done; }).length;
     $('#mission-label').textContent = S.parsed ? '임무 · 완료 ' + doneN + '/' + S.missions.length : '임무';
     var on = {
-      llm: S.phase === 'parse' && cfg.typing,
       nav: S.trucks.some(function (tr) { return tr.mode === 'drive'; }),
-      yolo: S.yoloLight || S.detect !== null || (S.check !== null && S.check !== undefined),
-      il: omx.busy || omx2.busy,
-      hand: doosan.busy
+      yolo: S.yoloLight,
+      il: omx.busy || omxU.busy || omx2.busy || omx3.busy
     };
     $$('#tech li').forEach(function (li) { li.classList.toggle('on', !!on[li.getAttribute('data-tech')]); });
     var si = stepIndex();
@@ -821,16 +814,14 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     S.missions.forEach(function (m, mi) { if (m.onShelf) { var p = shelfPos(mi); cargoBox(p[0], p[1], m.c, 0, p[2] || 0); } });
     text('적재소 · OMX', 40, 250, { size: 32, weight: 700 });
     text(S.cfg.hard ? '공급대 · 흩어 놓음' : '선반', S.cfg.hard ? 40 : 96, 520, { size: 24, color: C.muted, align: S.cfg.hard ? 'left' : 'center' });
-    // 하역장: 카메라 시야, 창고 칸, 두산
-    ctx.strokeStyle = C.muted; ctx.lineWidth = 4; ctx.setLineDash([12, 10]); ctx.strokeRect(1340, 492, 160, 140); ctx.setLineDash([]);
-    text('카메라 시야', 1420, 664, { size: 22, color: C.muted, align: 'center' });
+    // 하역장: 창고 칸
     [['A', 270], ['B', 600]].forEach(function (b) {
       if (b[0] === 'B' && S.cfg.trucks < 2) return;
       ctx.fillStyle = C.panel; ctx.fillRect(1653, b[1], 110, 110); ctx.strokeStyle = C.muted; ctx.lineWidth = 5; ctx.strokeRect(1653, b[1], 110, 110);
       S.bins[b[0]].forEach(function (c, i) { cargoBox(1683 + (i % 2) * 48, b[1] + 28 + Math.floor(i / 2) * 48, c); });
       text(b[0] + ' 창고', 1708, b[1] + 146, { size: 26, align: 'center', weight: 600 });
     });
-    text('하역장 · 두산', 1766, 222, { size: 32, weight: 700, align: 'right' });
+    text('하역장 · OMX', 1766, 222, { size: 32, weight: 700, align: 'right' });
     // 건널목의 사람 (길에 들어왔다가 돌아간다)
     if (S.cfg.light) {
       var py = 1092;
@@ -893,7 +884,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
       ctx.fillStyle = C.red; rr(cp[0] + 80, cp[1] - ch / 2, cw, ch, 6); ctx.fill();
       text(msg, cp[0] + 94, cp[1], { size: 26, weight: 600, color: '#fff', base: 'middle' });
     }
-    if (S.detect === tr.i) {                                                     // 두산 카메라의 검출 상자
+    if (S.detect === tr.i) {                                                     // 쓰지 않음 (검출 표시)
       tr.cargo.forEach(function (it) {
         if (it.gone) return;
         var p = trayPos(tr, it.k, n);
@@ -926,8 +917,8 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     S.trucks.forEach(drawRoute);
     S.trucks.forEach(drawTruck);
     drawArm(omx, false, '모방학습 정책');
-    drawArm(doosan, true, S.detect !== null ? '카메라로 찾는 중' : '집어서 분류');
-    ctx.globalAlpha = S.cfg.charge ? 1 : 0.35; drawArm(omx2, false, ''); ctx.globalAlpha = 1;
+    drawArm(omxU, false, '모방학습 정책');
+    ctx.globalAlpha = S.cfg.charge ? 1 : 0.35; drawArm(omx2, false, '꽂기'); drawArm(omx3, false, '잡기'); ctx.globalAlpha = 1;
   }
   function resize() {
     var w = wrapEl.clientWidth, dpr = Math.min(2, window.devicePixelRatio || 1);
