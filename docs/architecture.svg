@@ -67,7 +67,7 @@
 
   <!-- 하역장 -->
   <rect x="820" y="440" width="340" height="190" fill="#e8ecf0" stroke="#c3cdd7"/>
-  <text x="834" y="462" fill="#566676" font-size="13">하역장, 충전소 · 자리별 PC</text>
+  <text x="834" y="462" fill="#566676" font-size="13">하역장 PC · 충전소 PC (자리마다)</text>
   <rect x="840" y="480" width="300" height="56" fill="#ffffff" stroke="#16202b" stroke-width="1.5"/>
   <text x="990" y="504" text-anchor="middle" fill="#16202b" font-weight="600">하역장 제어기 · 충전소 제어기</text>
   <text x="990" y="524" text-anchor="middle" fill="#566676" font-size="13">LeRobot 환경 · 모방학습 정책</text>
