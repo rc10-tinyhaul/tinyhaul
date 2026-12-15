@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+*.egg-info/
+CLAUDE.local.md
+.env
+
+# 데이터셋, 가중치, 영상은 저장소에 넣지 않습니다 (docs/trd.md 6장)
+data/
+outputs/
+videos/
+*.mp4
+*.safetensors
+trial_*/

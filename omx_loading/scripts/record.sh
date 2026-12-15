@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# 시연 기록. 사용: scripts/record.sh <데이터셋 이름> <시연 수> [추가 옵션]
+# 예: scripts/record.sh load_easy_mon1 30
+# 키: → 다음 시연, ← 방금 것 다시, ESC 끝
+set -eu
+source "$(dirname "$0")/env.sh"
+name="${1:?데이터셋 이름}"; count="${2:?시연 수}"; shift 2
+python3 "$(dirname "$0")/camera_setup.py"
+echo "데이터셋 $name 에 시연 $count 개를 기록합니다."
+lerobot-record \
+  --robot.type=omx_follower --robot.port="$OMX_FOLLOWER_PORT" --robot.id="$OMX_FOLLOWER_ID" \
+  --robot.cameras="$OMX_CAMERAS" \
+  --teleop.type=omx_leader --teleop.port="$OMX_LEADER_PORT" --teleop.id="$OMX_LEADER_ID" \
+  --display_data=true \
+  --dataset.repo_id="local/$name" --dataset.root="$OMX_DATA_ROOT/$name" \
+  --dataset.num_episodes="$count" --dataset.single_task="$OMX_TASK" \
+  --dataset.episode_time_s="$OMX_EPISODE_S" --dataset.reset_time_s="$OMX_RESET_S" \
+  --dataset.push_to_hub=false "$@"
