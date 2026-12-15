@@ -9,3 +9,6 @@ data
 outputs
 .run
 CLAUDE.local.md
+**/data
+**/outputs
+**/trial_*

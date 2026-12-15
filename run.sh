@@ -1,17 +1,22 @@
 #!/usr/bin/env bash
-# 그래픽 환경을 감지해 알맞은 compose 설정으로 ROS 컨테이너를 실행한다.
+# 그래픽 환경을 감지해 알맞은 compose 설정으로 컨테이너를 실행한다.
 #
-#   ./run.sh          컨테이너를 띄우고(이미 떠 있으면 그대로) 셸로 들어감
-#   ./run.sh up       컨테이너만 띄움
-#   ./run.sh down     종료
-#   ./run.sh check    감지 결과와 고를 설정만 출력
+#   ./run.sh [ros|arm]          컨테이너를 띄우고(이미 떠 있으면 그대로) 셸로 들어감. 기본은 ros
+#   ./run.sh [ros|arm] up       컨테이너만 띄움
+#   ./run.sh [ros|arm] down     종료 (서비스를 적지 않으면 모두)
+#   ./run.sh check              감지 결과, 고를 설정, 버전을 출력 (PC 끼리 비교용)
+#
+#   ros  트럭 주행, 시뮬레이션, 임무 관리자, 관제 화면 (ROS 2 Jazzy)
+#   arm  로봇팔 수집·학습·제어기 (LeRobot). 팔과 카메라의 USB 장치를 넘긴다
 #
 # 그래픽을 직접 고르려면: TINYHAUL_GPU=nvidia|intel|cpu ./run.sh
-# 실물 로봇과 통신하려면 호스트 네트워크로: PINKY_NETWORK=host ./run.sh   (compose.real.yaml)
+# 실물 트럭과 통신하려면 호스트 네트워크로: PINKY_NETWORK=host ./run.sh   (compose.real.yaml)
 set -euo pipefail
 cd "$(dirname "$0")"
 
-IMAGE=tinyhaul-ros:jazzy
+SERVICE=ros; EXPLICIT=0
+case "${1:-}" in ros|arm) SERVICE=$1; EXPLICIT=1; shift ;; esac
+image() { case "$1" in ros) echo tinyhaul-ros:jazzy ;; arm) echo tinyhaul-arm:lerobot-0.7.1 ;; esac; }
 # 컨테이너 사용자를 호스트 사용자와 같은 UID/GID 로 만든다 (compose.yaml 의 build args)
 USER_UID=$(id -u)
 USER_GID=$(id -g)
@@ -74,6 +79,10 @@ choose_mode() {   # nvidia | intel | cpu
 
 compose_args() {   # 모드별 compose 파일 (그래픽 + 네트워크)
   local files
+  if [ "$SERVICE" = arm ]; then   # 로봇팔은 NVIDIA 만 가려 쓰고, 네트워크는 늘 격리(포트만 연다)
+    [ "$1" = nvidia ] && echo "-f compose.yaml -f compose.gpu.yaml" || echo "-f compose.yaml"
+    return
+  fi
   case "$1" in
     nvidia) files="-f compose.yaml -f compose.gpu.yaml" ;;
     intel)  write_dri_compose; files="-f compose.yaml -f $LOCAL_COMPOSE" ;;
@@ -95,6 +104,10 @@ describe_network() {
 }
 
 describe() {
+  if [ "$SERVICE" = arm ]; then
+    [ "$1" = nvidia ] && echo "NVIDIA GPU로 실행합니다." || echo "NVIDIA GPU 없이 실행합니다. 조종과 기록은 되지만 학습과 추론은 느립니다."
+    return
+  fi
   case "$1" in
     nvidia) echo "NVIDIA GPU로 실행합니다." ;;
     intel)  echo "Intel·AMD 그래픽으로 실행합니다." ;;
@@ -111,9 +124,9 @@ check_docker() {
   fi
 }
 
-running() { [ -n "$(docker compose ps -q ros 2>/dev/null)" ]; }
+running() { [ -n "$(docker compose ps -q "${1:-$SERVICE}" 2>/dev/null)" ]; }
 
-running_network() {   # 떠 있는 컨테이너의 네트워크: host | isolated
+running_network() {   # 떠 있는 ros 컨테이너의 네트워크: host | isolated
   local mode
   mode=$(docker inspect -f '{{.HostConfig.NetworkMode}}' "$(docker compose ps -q ros)" 2>/dev/null)
   [ "$mode" = host ] && echo host || echo isolated
@@ -122,24 +135,48 @@ running_network() {   # 떠 있는 컨테이너의 네트워크: host | isolated
 up() {
   check_docker
   if running; then
-    if [ "$(running_network)" != "$NETWORK" ]; then
-      say "컨테이너가 다른 네트워크($(running_network))로 실행 중입니다. 바꾸려면 먼저 ./run.sh down"
+    if [ "$SERVICE" = ros ] && [ "$(running_network)" != "$NETWORK" ]; then
+      say "컨테이너가 다른 네트워크($(running_network))로 실행 중입니다. 바꾸려면 먼저 ./run.sh ros down"
       exit 1
     fi
     say "이미 실행 중입니다."; return
   fi
   mode=$(choose_mode)
   say "$(describe "$mode")"
-  say "$(describe_network "$NETWORK")"
+  if [ "$SERVICE" = ros ]; then
+    say "$(describe_network "$NETWORK")"
+  else
+    # 연결할 호스트 폴더가 없으면 docker 가 root 소유로 만들므로 미리 만든다
+    mkdir -p "${HF_HOME:-$HOME/.cache/huggingface}"
+  fi
+  docker image inspect "$(image "$SERVICE")" >/dev/null 2>&1 \
+    || { say "이미지가 없어 먼저 빌드합니다 (처음 한 번, 수 분. arm 은 수 GB 를 내려받습니다)."; docker compose build "$SERVICE"; }
   # shellcheck disable=SC2046
-  docker image inspect "$IMAGE" >/dev/null 2>&1 || { say "이미지가 없어 먼저 빌드합니다 (처음 한 번, 수 분)."; docker compose build; }
-  docker compose $(compose_args "$mode") up -d
+  docker compose $(compose_args "$mode") up -d "$SERVICE"
+}
+
+versions() {   # 고정한 버전과, 떠 있는 컨테이너에서 실제로 읽은 버전
+  local svc
+  echo "pinky_pro: $(sed -n 's/^ *version: *//p' tinyhaul.repos | cut -c1-7)"
+  echo "LeRobot:   $(sed -n 's/^LEROBOT_COMMIT=\([0-9a-f]\{7\}\).*/\1/p' scripts/setup_lerobot.sh)"
+  for svc in ros arm; do
+    docker image inspect "$(image $svc)" >/dev/null 2>&1 \
+      && echo "이미지 $(image $svc): $(docker image inspect -f '{{.Created}}' "$(image $svc)" | cut -c1-10) 에 만듦" \
+      || echo "이미지 $(image $svc): 없음"
+  done
+  if running ros; then
+    docker compose exec -T ros bash -c 'echo "ros 컨테이너: ROS $ROS_DISTRO, pinky_pro $(git -C /ws/src/pinky_pro rev-parse --short HEAD)"'
+  fi
+  if running arm; then
+    docker compose exec -T arm python -c 'import lerobot, torch
+print(f"arm 컨테이너: lerobot {lerobot.__version__}, torch {torch.__version__}, cuda {torch.cuda.is_available()}")'
+  fi
 }
 
 case "${1:-shell}" in
-  shell) up; docker compose exec ros bash ;;
+  shell) up; docker compose exec "$SERVICE" bash ;;
   up)    up ;;
-  down)  docker compose down ;;
+  down)  if [ "$EXPLICIT" = 1 ]; then docker compose rm -sf "$SERVICE"; else docker compose down; fi ;;
   check)
     echo "그래픽 장치 제조사: $(gpu_vendors | tr '\n' ' ')"
     echo "NVIDIA GPU: $(has_nvidia_gpu && echo 있음 || echo 없음)"
@@ -147,8 +184,9 @@ case "${1:-shell}" in
     echo "Intel·AMD 그래픽: $(has_other_gpu && echo 있음 || echo 없음)"
     mode=$(choose_mode check); echo "선택: $mode — $(describe "$mode")"
     echo "네트워크: $NETWORK — $(describe_network "$NETWORK")"
-    running && echo "실행 중인 컨테이너의 네트워크: $(running_network)"
+    running ros && echo "실행 중인 ros 컨테이너의 네트워크: $(running_network)"
     echo "compose: docker compose $(compose_args "$mode")"
+    versions
     ;;
-  *) sed -n '2,10p' "$0"; exit 1 ;;
+  *) sed -n '2,13p' "$0"; exit 1 ;;
 esac

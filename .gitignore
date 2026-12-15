@@ -26,3 +26,4 @@ videos/
 # run.sh 가 만드는 설정과 실행 기록
 .run/
 logs/
+trial_*/
