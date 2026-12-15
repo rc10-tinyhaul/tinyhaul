@@ -40,7 +40,24 @@ cd tinyhaul
 - 그래픽은 `run.sh`가 감지합니다(NVIDIA, Intel·AMD, CPU). 직접 고르려면 `TINYHAUL_GPU=nvidia|intel|cpu ./run.sh`입니다.
 - 관제 화면은 호스트 브라우저에서 `http://localhost:8080`입니다. 포트가 겹치면 `CONTROL_PORT=8081 ./run.sh up`으로 바꿉니다.
 
-## 3. 확인
+## 3. 눈으로 보기
+
+터미널 두 개에서 각각 `./run.sh`로 들어가 실행합니다.
+
+```bash
+ros2 launch pinky_parking_bringup sim.launch.py              # 터미널 1: Gazebo 창, 트럭 두 대, Nav2
+ros2 launch pinky_parking_control control.launch.py          # 터미널 2: 관제 서버
+```
+
+- 호스트 브라우저에서 `http://localhost:8080`을 엽니다. 두 대가 "준비"가 되면(20초쯤) 시나리오 단계를 눌러 움직여 봅니다.
+- 1단계(주차 구역에서 시작)는 트럭이 이미 칸에 서 있어 움직임 없이 끝납니다. 2단계부터 움직입니다.
+- 서 있는 동안 "위치 미확인"이 나오는 것은 정상입니다. 위치 추정은 트럭이 움직일 때 새 값을 냅니다.
+- Gazebo 창은 닫아도 시뮬레이션이 계속 돕니다. 다시 열려면 `./run.sh`로 들어가 `gz sim -g`를 실행합니다.
+- 끄려면 터미널 1에서 `Ctrl + C`입니다. Gazebo 서버와 창도 함께 꺼집니다.
+- 카메라 영상이 필요하면 `camera:=true`를 붙입니다. 무거워서 기본은 꺼져 있습니다.
+- 화면이 버거운 PC에서는 `gui:=false`로 Gazebo 창 없이 띄우고 관제 화면만 봅니다.
+
+## 4. 확인
 
 컨테이너의 `/ws`에서 실행합니다.
 
@@ -53,7 +70,7 @@ src/tinyhaul/scripts/smoke_test.sh        # 마지막 줄이 "SMOKE TEST PASSED"
 - smoke test는 화면 없이 시뮬레이션을 띄워 트럭 두 대를 움직입니다. 지금은 2차 경기장의 출차·주행·주차를 검사하고, 가상 로봇팔이 생기면 임무 한 바퀴로 바꿉니다(기능명세 INT-3).
 - 실패하면 실패한 단계가 나오고 로그는 컨테이너의 `/tmp/pinky_smoke/`에 있습니다.
 
-## 4. 구조
+## 5. 구조
 
 ```
 tinyhaul/               컨테이너의 /ws/src/tinyhaul 에 연결됩니다
@@ -77,7 +94,7 @@ tinyhaul/               컨테이너의 /ws/src/tinyhaul 에 연결됩니다
 - 트럭과 관제의 ROS 2 패키지는 2차 프로젝트 [pinky_parking](https://github.com/rc10-tinyhaul/pinky_parking)에서 가져왔고 이름(`pinky_parking_*`)을 그대로 씁니다.
 - 컨테이너에서 빌드하고 시험하는 패키지는 `scripts/ros_packages.sh`가 고릅니다: `pinky_parking_*`와 조종판 `loading_ui`입니다. 적재소 가상 환경(`ros/loading_sim`, `loading_bringup`, `loading_lane`)은 이미지에 없는 외부 패키지(`loading.repos`)가 필요해 호스트에서 빌드합니다. 순서는 [README](../README.md)의 "적재소 가상 환경 빌드하기"에 있습니다.
 
-## 5. 네트워크
+## 6. 네트워크
 
 | 모드 | 실행 | 쓰임 |
 |---|---|---|
@@ -88,12 +105,15 @@ tinyhaul/               컨테이너의 /ws/src/tinyhaul 에 연결됩니다
 - 모드를 바꾸려면 `./run.sh down` 뒤에 다시 띄웁니다.
 - 실물 트럭을 켜는 순서는 `scripts/real_up.sh`의 머리말에 있고, 자세한 절차는 2차의 [실물 로봇 문서](https://github.com/rc10-tinyhaul/pinky_parking/blob/main/docs/real_robot.md)에 있습니다(그 문서의 경로는 2차 저장소 기준입니다). **실물 로봇을 움직이는 명령은 사람이 확인한 뒤 실행합니다.**
 
-## 6. 문제가 생기면
+## 7. 문제가 생기면
 
 | 증상 | 확인할 것 |
 |---|---|
 | `docker 에 접속할 수 없습니다` | `docker` 그룹에 넣은 뒤 다시 로그인했는지 |
 | Gazebo·RViz 창이 뜨지 않음 | 호스트 터미널의 `echo $DISPLAY`가 비어 있지 않은지. 원격 접속(SSH)에서는 창이 뜨지 않습니다 |
+| 한 대만 "준비"가 되고 다른 한 대는 Nav2가 켜지다 멈춤 | PC가 버거운 것입니다. 시뮬레이션을 끄고 `camera:=false`(기본), `nav_delay:=25.0`으로 다시 띄웁니다. 그래도 되면 `gui:=false` |
+| 시뮬레이션을 다시 띄웠더니 주행이 실패하거나 시간이 이상함 | 앞선 Gazebo가 남아 있을 수 있습니다. 컨테이너에서 `pgrep -af "gz sim"`으로 확인하고 남은 것을 끕니다. 그래도 이상하면 `./run.sh down` 뒤 다시 띄웁니다 |
+| 관제 화면에 "로봇 응답 없음" | 시뮬레이션(터미널 1)이 꺼진 것입니다. 다시 띄우면 관제 서버는 그대로 둬도 다시 붙습니다. 하던 작업은 "Nav2 가 꺼졌습니다"로 끝나 있습니다 |
 | 창이 깨지거나 매우 느림 | `./run.sh check`로 고른 그래픽을 보고 `TINYHAUL_GPU=cpu`로 바꿔 비교 |
 | 커널 업데이트 뒤 NVIDIA가 동작하지 않음 | 호스트의 `nvidia-smi`. 드라이버 문제는 컨테이너가 해결하지 못합니다. 드라이버를 다시 설치하거나 이전 커널로 부팅합니다 |
 | 포트 8080이 이미 쓰임 | 2차의 `pinky_parking` 컨테이너가 떠 있는지. `CONTROL_PORT`로 바꿉니다 |
