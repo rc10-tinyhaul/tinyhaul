@@ -78,6 +78,9 @@ class FakeLink:
     def teleop_watchdog(self, now, timeout_s):
         pass
 
+    def nav2_watchdog(self, now):
+        pass
+
     def set_pose(self, pose):
         self.pose = dict(pose)
 
@@ -651,6 +654,19 @@ def test_stall_watch_counts_only_while_not_moving():
     assert watch.update(7, {'x': 0.05, 'y': 0.0, 'yaw': 0.0}, 16.0) == 0.0     # 움직였다
     assert watch.update(7, {'x': 0.05, 'y': 0.0, 'yaw': 0.2}, 17.0) == 0.0     # 제자리 회전도 움직임
     assert watch.update(8, {'x': 0.05, 'y': 0.0, 'yaw': 0.2}, 30.0) == 0.0     # 새 작업은 다시 센다
+
+
+def test_nav2_watch_counts_only_while_nav2_is_gone():
+    from pinky_parking_control.health import Nav2Watch, NAV2_GONE_S
+    watch = Nav2Watch()
+    assert watch.update(None, False, 0.0) == 0.0                # 작업이 없으면 세지 않는다
+    assert watch.update(7, True, 10.0) == 0.0                   # Nav2 가 응답한다
+    assert watch.update(7, False, 11.0) == 0.0                  # 끊긴 순간부터 센다
+    assert watch.update(7, False, 12.0) == 1.0
+    assert watch.update(7, True, 12.5) == 0.0                   # 잠깐 끊겼다 돌아오면 다시 센다
+    assert watch.update(7, False, 13.0) == 0.0
+    assert watch.update(7, False, 13.0 + NAV2_GONE_S) >= NAV2_GONE_S     # 이만큼 끊기면 실패로 끝낸다
+    assert watch.update(8, False, 30.0) == 0.0                  # 새 작업은 다시 센다
 
 
 def test_alerts_order_and_texts():

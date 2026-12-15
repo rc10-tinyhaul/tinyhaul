@@ -388,7 +388,7 @@ class Fleet:
                              for name, segs in self.references.items()}
         return out
 
-    # ---- 감시: 시간 초과, 직접 운전 끊김 --------------------------------
+    # ---- 감시: 시간 초과, 직접 운전 끊김, Nav2 꺼짐 ---------------------
     def _watch_loop(self):
         expired = set()   # 이미 취소를 보낸 작업 (한 번만 보낸다)
         while not self._stop.wait(0.1):
@@ -399,6 +399,7 @@ class Fleet:
                     expired.add(task.id)
                     link.cancel(f'시간 초과 ({task.timeout_s:.0f}s)')
                 link.teleop_watchdog(now, TELEOP_TIMEOUT_S)
+                link.nav2_watchdog(now)
             for name, link in self.links.items():      # 명령을 받았는데 움직이지 않는지
                 task = link.task
                 running = task is not None and not task.done

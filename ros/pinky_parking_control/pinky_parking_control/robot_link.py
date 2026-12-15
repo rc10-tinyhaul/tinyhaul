@@ -11,6 +11,7 @@ import threading
 import time
 
 from action_msgs.msg import GoalStatus
+from action_msgs.srv import CancelGoal
 from geometry_msgs.msg import PoseStamped
 from geometry_msgs.msg import PoseWithCovarianceStamped
 from geometry_msgs.msg import Twist
@@ -80,6 +81,8 @@ class RobotLink:
         self.task = None
         self._handle = None
         self._cancel_wanted = False
+        self._client = None                       # 지금 작업을 보낸 액션 클라이언트
+        self._nav2_watch = health.Nav2Watch()
         self.pose, self.pose_time = None, 0.0
         self.teleop_time = 0.0   # 마지막 직접 운전 명령 시각 (0 = 직접 운전 아님)
         self.speed = {'linear': 0.0, 'angular': 0.0}
@@ -234,7 +237,7 @@ class RobotLink:
             self._handle = handle
             cancel_now = self._cancel_wanted
         if cancel_now:
-            handle.cancel_goal_async()
+            self._send_cancel(task, handle)
         handle.get_result_async().add_done_callback(
             lambda f: self._on_result(task, f))
 
@@ -281,6 +284,7 @@ class RobotLink:
             if not client.server_is_ready():
                 raise NotReady(f'{self.name} 의 Nav2 가 아직 켜지지 않았습니다')
             self.task, self._handle, self._cancel_wanted = task, None, False
+            self._client = client
         if kind == 'pose':
             goal = NavigateToPose.Goal()
             goal.pose = pose_stamped(task.poses[0])
@@ -305,10 +309,35 @@ class RobotLink:
             if task is None or task.done:
                 return False
             task.detail = reason
-            handle, self._cancel_wanted = self._handle, True
-        if handle is not None:
-            handle.cancel_goal_async()
+            handle, client, self._cancel_wanted = self._handle, self._client, True
+        if client is None or not client.server_is_ready():
+            # Nav2 가 꺼져 있으면 취소 응답도 결과도 오지 않는다. 기다리지 않고 끝낸다
+            self._finish(task, CANCELED, reason)
+        elif handle is not None:
+            self._send_cancel(task, handle)
         return True
+
+    def _send_cancel(self, task, handle):
+        handle.cancel_goal_async().add_done_callback(
+            lambda f: self._on_cancel_response(task, f))
+
+    def _on_cancel_response(self, task, future):
+        """Nav2 가 그 목표를 모르면(다시 켜졌다) 결과가 오지 않으므로 여기서 끝낸다."""
+        response = future.result()
+        if response is None or response.return_code in (
+                CancelGoal.Response.ERROR_UNKNOWN_GOAL_ID,
+                CancelGoal.Response.ERROR_GOAL_TERMINATED):
+            self._finish(task, CANCELED, task.detail or '취소했습니다')
+
+    def nav2_watchdog(self, now):
+        """작업 중에 Nav2 가 꺼지면 결과가 오지 않아 작업이 끝나지 않는다. 그때 실패로 끝낸다."""
+        with self._lock:
+            task, client = self.task, self._client
+        running = task is not None and not task.done and client is not None
+        gone = self._nav2_watch.update(
+            task.id if running else None, client.server_is_ready() if running else True, now)
+        if gone >= health.NAV2_GONE_S:
+            self._finish(task, FAILED, 'Nav2 가 꺼졌습니다')
 
     def stop(self):
         """작업을 취소하고 바로 멈춘다 (속도 0)."""

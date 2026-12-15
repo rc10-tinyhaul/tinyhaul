@@ -11,6 +11,7 @@ import math
 
 ERROR, WARNING = 'error', 'warning'
 BATTERY_EMPTY_V, BATTERY_LOW_V = 7.0, 7.3    # 공식 안내: 7 V 아래로 내려가면 충전이 안 될 수 있다
+NAV2_GONE_S = 3.0          # 작업 중인데 이 시간 동안 Nav2 가 응답하지 않으면 작업을 실패로 끝낸다
 STALL_S = 4.0              # 작업 중인데 이 시간 동안 움직이지 않으면 '멈춤'
 STALL_MOVE = 0.02          # 이만큼 [m] 은 움직여야 움직인 것
 STALL_TURN = 0.08          # 또는 이만큼 [rad] 돌아야
@@ -81,6 +82,22 @@ class StallWatch:
                               math.cos(pose['yaw'] - self.anchor['yaw']))) > STALL_TURN)
         if task_id != self.task_id or self.anchor is None or moved:
             self.task_id, self.anchor, self.since = task_id, dict(pose), now
+        return now - self.since
+
+
+class Nav2Watch:
+    """작업 중인데 Nav2 가 응답하지 않는 시간을 잰다. 작업이 바뀌거나 응답이 돌아오면 다시 센다."""
+
+    def __init__(self):
+        self.task_id, self.since = None, None
+
+    def update(self, task_id, ready, now):
+        """지금 작업과 Nav2 응답 여부를 알려 준다. 돌려준다: 응답이 없던 시간 [s] (작업이 없으면 0)."""
+        if task_id is None or ready:
+            self.task_id, self.since = task_id, None
+            return 0.0
+        if task_id != self.task_id or self.since is None:
+            self.task_id, self.since = task_id, now
         return now - self.since
 
 

@@ -70,7 +70,9 @@ def generate_launch_description():
         DeclareLaunchArgument('map', default_value=str(default_map), description='지도 YAML'),
         DeclareLaunchArgument('gui', default_value='true', description='Gazebo 창'),
         DeclareLaunchArgument('headless', default_value='false', description='화면 없는 환경용'),
-        DeclareLaunchArgument('camera', default_value='true', description='카메라 영상 브리지'),
+        DeclareLaunchArgument(
+            'camera', default_value='false',
+            description='카메라 영상 브리지 (켜면 무겁다. 두 대의 Nav2 가 켜지다 멈출 수 있다)'),
         DeclareLaunchArgument('nav', default_value='true', description='Nav2 실행'),
         DeclareLaunchArgument(
             'localization', default_value='amcl',
