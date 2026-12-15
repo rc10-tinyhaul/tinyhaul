@@ -122,8 +122,8 @@ Pinky 트레일러(`models/trailer.sdf`)는 2026-12-12에 170 × 70 × 85로 바
 
 ```bash
 ros2 launch loading_sim loading_station.launch.py omx_only:=true gui:=false   # 다른 창
-source /opt/ros/jazzy/setup.bash; source ~/tinyhaul/ros2_ws/install/setup.bash
-cd ~/tinyhaul/ros2_ws/src/loading_sim/omx_demo
+source /opt/ros/jazzy/setup.bash; source ~/tinyhaul_ws/install/setup.bash
+cd ~/tinyhaul_ws/src/tinyhaul/ros/loading_sim/omx_demo
 ~/lerobot/.venv/bin/python simrec.py --name sim_pick_v1 --episodes 50          # ~/omx_data/omx1/sim/sim_pick_v1
 ```
 
@@ -141,7 +141,7 @@ cd ~/tinyhaul/ros2_ws/src/loading_sim/omx_demo
 
 ### 학습과 저장 위치
 
-옵션은 `omx_loading/scripts/train.sh`와 같습니다. 실물 데이터셋으로 바꿀 때는 `repo_id`, `root`, 이름만 바꿉니다.
+옵션은 `arm/scripts/train.sh`와 같습니다. 실물 데이터셋으로 바꿀 때는 `repo_id`, `root`, 이름만 바꿉니다.
 
 ```bash
 ~/lerobot/.venv/bin/lerobot-train \
@@ -161,7 +161,7 @@ cd ~/tinyhaul/ros2_ws/src/loading_sim/omx_demo
 가상에서 가중치 시험(시뮬레이션을 `omx_only:=true`로 띄운 뒤):
 
 ```bash
-cd ~/tinyhaul/ros2_ws/src/loading_sim/omx_demo
+cd ~/tinyhaul_ws/src/tinyhaul/ros/loading_sim/omx_demo
 ~/lerobot/.venv/bin/python simrun.py ~/omx_data/omx1/outputs/train/act_sim_pick_v1/checkpoints/last/pretrained_model --trials 10
 ```
 
@@ -196,7 +196,7 @@ ros2 topic echo /pinky1/trailer/state                             # attached / d
 
 두 OMX는 같은 설명(`urdf/omx_f_station.urdf.xacro`)을 쓰고 각자 네임스페이스 아래에 둡니다(`config/robots/omxN.yaml`의 `namespace`): `/omxN/controller_manager`, `/omxN/arm_controller/joint_trajectory`, `/omxN/gripper_controller/gripper_cmd`, `/omxN/joint_states`, `/omxN/wrist_camera/image_raw`, `/omxN/camera_tilt`. TF 프레임은 `omxN/link0`처럼 앞에 `omxN/`가 붙고, `omxN/world`는 그 팔 밑동이라 아레나의 `world`와 이어져 있지 않습니다. 런처(`launch/robots.py`)가 설명의 `/omx/` 토픽을 `/omxN/`으로 바꾸고 gz_ros2_control 플러그인에 `<ros><namespace>/omxN</namespace></ros>`를 넣습니다(컨트롤러 yaml은 `/**` 키라 그대로 맞음). 관제 지도(`loading_ui`)는 두 팔의 `joint_states`를 받아 그립니다. 데이터 기록·시험 스크립트(`omx_demo/`)는 omx1만 씁니다(`armio.ARM_NS`). 2026-12-15 전까지 omx1은 네임스페이스 없이(`/joint_states`, `/omx/...`) 떴습니다.
 
-- 손목(link5) 위, 그리퍼 쪽을 바라봄. 640 × 480, 30 Hz (실물 기록 설정 `omx_loading/scripts/env.sh`와 같게)
+- 손목(link5) 위, 그리퍼 쪽을 바라봄. 640 × 480, 30 Hz (실물 기록 설정 `arm/scripts/env.sh`와 같게)
 - 위아래 각도 관절(`omx_camera_tilt_joint`): -0.3 ~ 1.5 rad(+ = 아래), 처음 0.6 rad. Gazebo의 JointPositionController가 `/omx1/camera_tilt`를 따라 돌립니다
 - 이 관절은 ros2_control에 들어 있지 않아 팔 제어기와 따로 움직입니다
 

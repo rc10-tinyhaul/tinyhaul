@@ -1,4 +1,4 @@
-# 적재소 패키지가 기대는 외부 패키지. 받기: vcs import src < deps.repos (ros2_ws 에서)
+# 적재소 패키지가 기대는 외부 패키지. 받기: vcs import < tinyhaul/loading.repos (작업공간의 src 에서)
 # 버전은 2026-12-15 에 빌드·실행을 확인한 커밋입니다.
 repositories:
   open_manipulator:

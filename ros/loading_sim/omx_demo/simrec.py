@@ -5,7 +5,7 @@ The dataset has the same features as a real `lerobot-record` with omx_loading's 
 640 x 480, 30 fps, the same task sentence), so a real dataset can replace it later.
 
 Run with LeRobot's python after sourcing ROS, with the sim up (omx_only:=true):
-    source /opt/ros/jazzy/setup.bash; source ~/tinyhaul/ros2_ws/install/setup.bash
+    source /opt/ros/jazzy/setup.bash; source ~/tinyhaul_ws/install/setup.bash
     export ROS_DOMAIN_ID=88 GZ_PARTITION=lanetest      # same as the sim
     ~/lerobot/.venv/bin/python simrec.py --name sim_pick_v1 --episodes 50
 
@@ -36,7 +36,7 @@ import pickplace as pp
 from armio import ARM_JOINTS, ARM_NS, DATA_ROOT, N_PARTS, PART_HOME, Arm, base_dist, go, random_layout
 
 FPS = 30
-TASK = 'Pick the cube and place it in the tray'   # = OMX_TASK in omx_loading/scripts/env.sh
+TASK = 'Pick the cube and place it in the tray'   # = OMX_TASK in arm/scripts/env.sh
 MOTORS = ['shoulder_pan', 'shoulder_lift', 'elbow_flex', 'wrist_flex', 'wrist_roll', 'gripper']
 CAMERAS = {'top': '/omx1/top_camera/image_raw', 'wrist': '/omx1/wrist_camera/image_raw'}
 H, W = 480, 640

@@ -21,7 +21,7 @@ sim:=false  real robots. The real Pinkies run their own bringup on their boards;
             the fake executor for now, so the real arm does not move yet.
 
     ros2 launch loading_bringup loading.launch.py sim:=false station:=false   # omx-station elsewhere
-    ros2 launch loading_bringup loading.launch.py sim:=false omx_loading_dir:=/path/to/omx_loading
+    ros2 launch loading_bringup loading.launch.py sim:=false omx_loading_dir:=/path/to/tinyhaul/arm
 """
 
 import os
@@ -143,8 +143,8 @@ def generate_launch_description():
         DeclareLaunchArgument('station_url', default_value='http://localhost:8091',
                               description='omx-station address for the panel (real only)'),
         DeclareLaunchArgument('omx_loading_dir',
-                              default_value=os.path.expanduser('~/omx_loading'),
-                              description='omx_loading repository (real only)'),
+                              default_value=os.path.expanduser('~/tinyhaul_ws/src/tinyhaul/arm'),
+                              description='arm/ folder of this repository (real only)'),
         simulation,
         navigation,
         ui_sim,
