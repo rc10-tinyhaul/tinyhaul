@@ -28,6 +28,16 @@
 
 ![시스템 구성도](docs/architecture.svg)
 
+## 시작하기
+
+Docker가 설치된 Ubuntu에서 실행합니다. 자세한 준비와 확인 방법은 [개발 환경](docs/setup.md)에 있습니다.
+
+```bash
+git clone -b dev https://github.com/rc10-tinyhaul/tinyhaul.git
+cd tinyhaul
+./run.sh        # 처음에는 이미지를 빌드하고, 컨테이너의 셸로 들어갑니다
+```
+
 ## 문서
 
 | 문서 | 내용 |
@@ -36,6 +46,7 @@
 | [기능명세](docs/functional-spec.md) | 기능별 동작, 요구사항 번호와 합격 기준, 우선순위 |
 | [기술 요구사항](docs/trd.md) | 성능 목표, 인터페이스, 안전, 검증 방법 |
 | [수행 계획](docs/plan.md) | 기지 배치, 시스템 구조, 6주 일정, 측정, 위험과 대비 |
+| [개발 환경](docs/setup.md) | 준비, 실행, 확인, 폴더 구조 |
 
 ## 일정
 
@@ -56,11 +67,16 @@
 tinyhaul/
 ├── ros/              ROS 2 패키지 (Jazzy, Gazebo Harmonic)
 ├── arm/              실물 OMX 모방학습 (LeRobot)
+├── docs/             기획 문서와 개발 환경 안내
+├── docker/           컨테이너 이미지 정의
+├── scripts/          smoke test, 실물 연결, 측정 도구
+├── run.sh            컨테이너 실행
 └── loading.repos     적재소 패키지가 기대는 외부 패키지 목록 (vcs import 로 받음)
 ```
 
 | 위치 | 내용 |
 |---|---|
+| `ros/pinky_parking_*` | 트럭과 관제: Gazebo 경기장, Nav2 주행, 주차·정차, 웹 관제 서버. [pinky_parking](https://github.com/rc10-tinyhaul/pinky_parking)에서 가져옴 |
 | [ros/loading_sim](ros/loading_sim) | 적재소 가상 환경: Gazebo 월드, 로봇 설정(`config/robots/*.yaml`, 로봇마다 한 파일), OMX 가상 시연·학습 스크립트(`omx_demo/`) |
 | [ros/loading_bringup](ros/loading_bringup) | 전체 런처와 아레나 지도(`maps/`) |
 | [ros/loading_ui](ros/loading_ui) | 관제 UI: 2D 지도, Pinky 주행, OMX 팔(omx1, omx2) 조종, 카메라 |
@@ -69,7 +85,9 @@ tinyhaul/
 
 데이터셋과 가중치는 저장소에 넣지 않습니다.
 
-## 받아서 빌드하기
+## 적재소 가상 환경 빌드하기
+
+적재소 가상 환경(`loading_sim`, `loading_bringup`, `loading_lane`)은 공용 컨테이너에 들어 있지 않습니다. 외부 패키지를 받아 호스트에서 빌드합니다.
 
 ROS 2 Jazzy, `python3-vcstool`, `python3-rosdep` 이 깔린 Ubuntu 24.04 기준입니다.
 
@@ -93,7 +111,7 @@ ros2 launch loading_bringup loading.launch.py  # Gazebo + 관제 UI
 
 | 저장소 | 내용 |
 |---|---|
-| [pinky_parking](https://github.com/rc10-tinyhaul/pinky_parking) | Pinky Pro 두 대의 자율주행과 주차. 트럭과 관제센터의 바탕 |
+| [pinky_parking](https://github.com/rc10-tinyhaul/pinky_parking) | Pinky Pro 두 대의 자율주행과 주차. `ros/`의 패키지를 여기서 가져왔습니다 |
 | [omx_loading](https://github.com/rc10-tinyhaul/omx_loading) | OMX 모방학습으로 트럭 모형에 화물 싣기. 로봇팔 제어기의 바탕 |
 
 ## 라이선스
