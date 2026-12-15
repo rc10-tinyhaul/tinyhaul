@@ -1,0 +1,19 @@
+# 적재소 패키지가 기대는 외부 패키지. 받기: vcs import src < deps.repos (ros2_ws 에서)
+# 버전은 2026-12-15 에 빌드·실행을 확인한 커밋입니다.
+repositories:
+  open_manipulator:
+    type: git
+    url: https://github.com/ROBOTIS-GIT/open_manipulator.git
+    version: 17efe42bd1df178fa44d49c43250fc4304343dbb
+  pinky_pro:
+    type: git
+    url: https://github.com/pinklab-art/pinky_pro.git
+    version: b1600c30b49b572fefed7dcad57527948da88b45
+  robotis_interfaces:
+    type: git
+    url: https://github.com/ROBOTIS-GIT/robotis_interfaces.git
+    version: a292e7bc89b1edc7403735decae48c3abb1d0c81
+  utils/dynamixel_hardware_interface:
+    type: git
+    url: https://github.com/ROBOTIS-GIT/dynamixel_hardware_interface.git
+    version: 1172ab0a9c54190e9f85433f6d5484452813d713
