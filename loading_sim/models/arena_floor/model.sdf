@@ -1,0 +1,30 @@
+<?xml version="1.0" ?>
+<!--
+  Arena floor drawing, 2.000 x 2.000 m, visual only (no collision).
+  Texture = loading_bringup/maps/area_map.svg rendered at 1 mm/px.
+  Model origin = centre of the drawing. In the arena frame (origin = track centre)
+  the drawing spans x -1.2..0.8, y -1.0..1.0, so the world places this at (-0.2, 0).
+-->
+<sdf version="1.10">
+  <model name="arena_floor">
+    <static>true</static>
+    <link name="link">
+      <visual name="drawing">
+        <!-- yaw +90°: Gazebo maps the texture on a box top rotated -90°, checked with an
+             overhead camera (fuel zone ended up at +y instead of -x). -->
+        <pose>0 0 0.0005 0 0 1.5708</pose>
+        <geometry><box><size>2.0 2.0 0.001</size></box></geometry>
+        <material>
+          <ambient>1 1 1 1</ambient>
+          <diffuse>1 1 1 1</diffuse>
+          <specular>0 0 0 1</specular>
+          <pbr><metal>
+            <albedo_map>model://arena_floor/materials/textures/arena.png</albedo_map>
+            <roughness>1.0</roughness>
+            <metalness>0.0</metalness>
+          </metal></pbr>
+        </material>
+      </visual>
+    </link>
+  </model>
+</sdf>

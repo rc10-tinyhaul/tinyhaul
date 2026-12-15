@@ -1,0 +1,52 @@
+<?xml version="1.0" ?>
+<!--
+  Fixed truck bed for OMX data collection (launch omx_only:=true): the trailer's body from
+  models/trailer.sdf (same sizes) without wheels, tongue, hitch or Pinky, static.
+  Model origin = on the ground under the body centre; +x = the trailer's front (toward the Pinky).
+  Sizes [사용자 지정, 2026-12-12]: body 0.170 x 0.070, rim top 0.085, bed floor 0.040 above the
+  ground, top covered from the front back to 0.070 (opening = rear 0.100).
+  [가정] underside 0.010, walls and lid 0.005: bed inside 0.160 x 0.060, opening inside 0.095 x 0.060
+  centred 0.0325 behind the body centre.
+-->
+<sdf version="1.10">
+  <model name="truck_bed">
+    <static>true</static>
+    <link name="body">
+      <!-- link frame = centre of the bed floor (0.040 above the ground) -->
+      <pose>0 0 0.040 0 0 0</pose>
+      <collision name="base"><pose>0 0 -0.015 0 0 0</pose>
+        <geometry><box><size>0.170 0.070 0.030</size></box></geometry></collision>
+      <visual name="base_vis"><pose>0 0 -0.015 0 0 0</pose>
+        <geometry><box><size>0.170 0.070 0.030</size></box></geometry>
+        <material><ambient>0.55 0.55 0.6 1</ambient><diffuse>0.55 0.55 0.6 1</diffuse></material></visual>
+      <visual name="bed_floor_vis"><pose>0 0 0.0005 0 0 0</pose>
+        <geometry><box><size>0.160 0.060 0.001</size></box></geometry>
+        <material><ambient>0.15 0.35 0.75 1</ambient><diffuse>0.15 0.35 0.75 1</diffuse></material></visual>
+      <collision name="wall_front"><pose>0.0825 0 0.0225 0 0 0</pose>
+        <geometry><box><size>0.005 0.070 0.045</size></box></geometry></collision>
+      <visual name="wall_front_vis"><pose>0.0825 0 0.0225 0 0 0</pose>
+        <geometry><box><size>0.005 0.070 0.045</size></box></geometry>
+        <material><ambient>0.55 0.55 0.6 1</ambient><diffuse>0.55 0.55 0.6 1</diffuse></material></visual>
+      <collision name="wall_back"><pose>-0.0825 0 0.0225 0 0 0</pose>
+        <geometry><box><size>0.005 0.070 0.045</size></box></geometry></collision>
+      <visual name="wall_back_vis"><pose>-0.0825 0 0.0225 0 0 0</pose>
+        <geometry><box><size>0.005 0.070 0.045</size></box></geometry>
+        <material><ambient>0.55 0.55 0.6 1</ambient><diffuse>0.55 0.55 0.6 1</diffuse></material></visual>
+      <collision name="wall_left"><pose>0 0.0325 0.0225 0 0 0</pose>
+        <geometry><box><size>0.160 0.005 0.045</size></box></geometry></collision>
+      <visual name="wall_left_vis"><pose>0 0.0325 0.0225 0 0 0</pose>
+        <geometry><box><size>0.160 0.005 0.045</size></box></geometry>
+        <material><ambient>0.55 0.55 0.6 1</ambient><diffuse>0.55 0.55 0.6 1</diffuse></material></visual>
+      <collision name="wall_right"><pose>0 -0.0325 0.0225 0 0 0</pose>
+        <geometry><box><size>0.160 0.005 0.045</size></box></geometry></collision>
+      <visual name="wall_right_vis"><pose>0 -0.0325 0.0225 0 0 0</pose>
+        <geometry><box><size>0.160 0.005 0.045</size></box></geometry>
+        <material><ambient>0.55 0.55 0.6 1</ambient><diffuse>0.55 0.55 0.6 1</diffuse></material></visual>
+      <collision name="lid"><pose>0.05 0 0.0425 0 0 0</pose>
+        <geometry><box><size>0.070 0.070 0.005</size></box></geometry></collision>
+      <visual name="lid_vis"><pose>0.05 0 0.0425 0 0 0</pose>
+        <geometry><box><size>0.070 0.070 0.005</size></box></geometry>
+        <material><ambient>0.45 0.45 0.5 1</ambient><diffuse>0.45 0.45 0.5 1</diffuse></material></visual>
+    </link>
+  </model>
+</sdf>

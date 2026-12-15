@@ -1,0 +1,48 @@
+<?xml version="1.0"?>
+<!--
+  Pinky Pro for the loading station.
+  trailer:=true adds a DetachableJoint that couples the separate trailer model
+  (models/trailer.sdf, spawned by the launch file as trailer_model) at its hitch.
+  The trailer itself is not part of this model.
+
+  Coupling topics (gz.msgs.Empty / gz.msgs.StringMsg, bridged to ROS):
+    /<ns>trailer/detach   /<ns>trailer/attach   /<ns>trailer/state
+-->
+<robot xmlns:xacro="http://ros.org/wiki/xacro" name="pinky_truck">
+  <xacro:include filename="$(find pinky_description)/urdf/pinky.urdf.xacro"/>
+
+  <xacro:arg name="namespace" default=""/>
+  <xacro:arg name="is_sim" default="false"/>
+  <xacro:arg name="cam_tilt_deg" default="8"/>
+  <xacro:arg name="screen_tilt_deg" default="-25"/>
+  <xacro:arg name="trailer" default="false"/>
+  <xacro:arg name="trailer_model" default="trailer"/>
+
+  <xacro:property name="ns" value="$(arg namespace)"/>
+
+  <!-- is_sim=false here: upstream's Gazebo block breaks with a namespace,
+       so the fixed copy (pinky_gz_ns.urdf.xacro) is added below instead. -->
+  <xacro:insert_robot namespace="$(arg namespace)"
+                      is_sim="false"
+                      cam_tilt_deg="$(arg cam_tilt_deg)"
+                      screen_tilt_deg="$(arg screen_tilt_deg)"/>
+  <xacro:if value="$(arg is_sim)">
+    <xacro:include filename="$(find loading_sim)/urdf/pinky_gz_ns.urdf.xacro"/>
+    <xacro:insert_gz_sim_ns namespace="$(arg namespace)"/>
+  </xacro:if>
+
+  <xacro:if value="${'$(arg trailer)' == 'true' and '$(arg is_sim)' == 'true'}">
+    <gazebo>
+      <!-- Gazebo merges base_link into base_footprint (fixed joint), so couple to that. -->
+      <plugin filename="gz-sim-detachable-joint-system" name="gz::sim::systems::DetachableJoint">
+        <parent_link>base_footprint</parent_link>
+        <child_model>$(arg trailer_model)</child_model>
+        <child_link>hitch</child_link>
+        <detach_topic>/${ns}trailer/detach</detach_topic>
+        <attach_topic>/${ns}trailer/attach</attach_topic>
+        <output_topic>/${ns}trailer/state</output_topic>
+        <suppress_child_warning>true</suppress_child_warning>
+      </plugin>
+    </gazebo>
+  </xacro:if>
+</robot>

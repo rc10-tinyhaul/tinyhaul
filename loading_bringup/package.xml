@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>loading_bringup</name>
+  <version>0.1.0</version>
+  <description>One launch for the loading station: sim:=true (Gazebo) or sim:=false (real robots), plus the control panel.</description>
+  <maintainer email="noreply@example.com">rc10-tinyhaul</maintainer>
+  <license>Apache-2.0</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <exec_depend>loading_sim</exec_depend>
+  <exec_depend>loading_ui</exec_depend>
+  <exec_depend>loading_lane</exec_depend>
+  <exec_depend>pinky_navigation</exec_depend>
+  <exec_depend>nav2_bringup</exec_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

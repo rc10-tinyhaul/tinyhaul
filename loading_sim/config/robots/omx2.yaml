@@ -1,0 +1,10 @@
+# omx2: second OMX-F, same model as omx1, everything under /omx2 (TF frames omx2/<link>).
+# 담당: (이름)
+type: omx
+namespace: omx2            # /omx2/controller_manager, /omx2/arm_controller/..., /omx2/joint_states,
+                           # /omx2/wrist_camera/..., /omx2/camera_tilt
+model: omx2                # Gazebo model name
+# Lower end of the black bracket line beside the floor notes (about x -1.09, y +0.55), base plate
+# +x edge on it, same x as omx1, facing +x [사용자 지정, 2026-12-15]
+pose: [-1.15, 0.55, 0.0]
+rest: [0.0, -1.57, 1.57, 1.57, 0.0]

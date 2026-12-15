@@ -1,0 +1,9 @@
+# pinky1: Pinky Pro truck that pulls the trailer (area_map.yaml T10).
+# 담당: (이름)
+# Read by launch/loading_station.launch.py through launch/robots.py. Change only this robot here.
+type: pinky
+namespace: pinky1          # topics /pinky1/cmd_vel, /pinky1/odom, /pinky1/scan, /pinky1/camera/...
+pose: [0.0, -0.245, -90.0] # x, y [m], yaw [deg] of base_footprint: parking slot P_DN, facing -y
+trailer: true              # spawn models/trailer.sdf coupled at the hitch (/pinky1/trailer/...)
+# omx_only:=true parks this robot with the trailer bed on the dock instead of `pose`
+docked_for_omx: true
