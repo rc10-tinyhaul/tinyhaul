@@ -363,7 +363,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     arm.tip = [ph.from[0] + (ph.to[0] - ph.from[0]) * e, ph.from[1] + (ph.to[1] - ph.from[1]) * e];
     if (u >= 1) { arm.ph = null; if (ph.end) ph.end(); if (!arm.phases.length && !arm.ph) arm.busy = false; }
   }
-  function say(text) { if (S.check !== null && S.check !== undefined && text.indexOf('적재함이 비어') < 0) return; S.caption = text; }
+  function say(text) { S.caption = text; }
 
   function reset() {
     var cfg = LEVELS[level];
@@ -634,13 +634,6 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
   function startLoad(tr) {
     say('적재소의 OMX가 주문한 화물을 종류별 칸에서 집어 적재함에 싣습니다.');
     var n = tr.manifest.length, ph = [];
-    if (S.cfg.hard && tr.i === 0) {
-      var first = tr.manifest[0];
-      ph.push({ to: function () { return shelfPos(first); }, dur: 0.8 }, { dur: 0.28 },
-        { to: function () { return trayPos(tr, 0, n); }, dur: 1.0,
-          end: function () { S.check = tr.i; say('카메라로 보니 적재함이 비어 있습니다. 화물을 놓쳤습니다. 다시 시도합니다.'); } },
-        { dur: 3.0, end: function () { S.check = null; } });
-    }
     tr.manifest.forEach(function (mi, k) {
       var m = S.missions[mi];
       ph.push({ to: function () { return shelfPos(mi); }, dur: 0.8 },
@@ -952,14 +945,6 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
       ctx.fillStyle = C.ink; rr(tr.x - tw / 2, tr.y - 100 - bh / 2, tw, bh, 6); ctx.fill();
       text(badge, tr.x, tr.y - 100, { size: 26, weight: 600, color: C.panel, align: 'center', base: 'middle' });
     }
-    if (S.check === tr.i) {                                                      // 싣기 결과 확인: 비어 있음
-      var cp = trayPos(tr, 0, 1), msg = '적재함 확인: 비어 있음 · 다시 시도';
-      ctx.strokeStyle = C.red; ctx.lineWidth = 7; ctx.setLineDash([14, 10]); ctx.strokeRect(cp[0] - 48, cp[1] - 46, 96, 92); ctx.setLineDash([]);
-      ctx.font = '600 ' + fs(26) + 'px "IBM Plex Sans KR", system-ui, sans-serif';
-      var cw = ctx.measureText(msg).width + 28, ch = fs(26) * 1.6;
-      ctx.fillStyle = C.red; rr(cp[0] + 80, cp[1] - ch / 2, cw, ch, 6); ctx.fill();
-      text(msg, cp[0] + 94, cp[1], { size: 26, weight: 600, color: '#fff', base: 'middle' });
-    }
     if (S.detect === tr.i) {                                                     // 쓰지 않음 (검출 표시)
       tr.cargo.forEach(function (it) {
         if (it.gone) return;
@@ -1036,7 +1021,6 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     b.addEventListener('click', function () { jumpTo(+b.getAttribute('data-step')); });
   });
   function fromHash() {
-    if (location.hash === '#retry') { level = 2; jumpTo(2); for (var i = 0; i < 70; i++) tick(0.025); syncUI(); draw(); return true; }
     var k = STEP_NAMES.indexOf((location.hash || '').replace('#', ''));
     if (k >= 0) { jumpTo(k); return true; }
     return false;
