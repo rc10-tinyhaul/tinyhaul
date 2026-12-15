@@ -1,0 +1,7 @@
+# 외부 의존 저장소 (vcstool). 작업공간 src/ 에서:  vcs import < tinyhaul/tinyhaul.repos
+# 버전은 pinky_parking 에서 빌드와 실물 주행을 확인한 커밋입니다.
+repositories:
+  pinky_pro:
+    type: git
+    url: https://github.com/pinklab-art/pinky_pro.git
+    version: 014a09f289e6988894fbffde2624fdb1e257815b
