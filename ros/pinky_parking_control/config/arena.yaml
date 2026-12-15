@@ -1,0 +1,60 @@
+# 경기장 도면(docs/arena 도면, 2026-11 팀 기획)을 좌표로 옮긴 것. 단위 m, rad.
+# 원점 = 트랙 타원 중심, x 오른쪽, y 위쪽. 차량은 반시계 방향으로 돈다.
+# 경기장 좌표의 원본이다. 경기장 월드와 지도(scripts/make_arena_sim.py), park·lap 명령의 칸·경로
+# (pinky_parking_docking/config/slots.yaml, pinky_parking_driving/config/route.yaml)가 이 값을 따른다.
+name: 경기장
+# 실제 바닥 2000 x 2000 mm. x, y = 바닥 왼쪽 아래 모서리. 원점(트랙 중심)이 바닥 가운데가 아니다:
+# 왼쪽에 주유구역이 있어 x 는 -1.2 ~ +0.8 (양쪽 여백 100 mm), y 는 -1.0 ~ +1.0.
+board: {x: -1.2, y: -1.0, width: 2.0, height: 2.0}
+
+# 트랙은 직선 + 반원 두 개로 된 경기장 모양. radius 는 차선 중심선의 반원 반지름.
+# 직선 구간 600 mm 는 y = -0.3 ~ +0.3 (반원 중심이 (0, ±0.3)).
+straight: 0.6
+lane_width: 0.19                           # 차선 폭 190 mm (테이프 20 mm 포함 바깥선 사이)
+tape_width: 0.02
+tracks:
+  - {id: 1, name: 1번 트랙 (안쪽), radius: 0.405, vehicles: [T00]}
+  - {id: 2, name: 2번 트랙 (바깥쪽), radius: 0.595, vehicles: [T10, T15]}
+
+# 주차 칸 (초록). x, y = 칸 중심, yaw = 칸에 들어가 섰을 때 방향. marker = 칸 앞의 ArUco 번호(#2).
+slots:
+  slot_10: {x: 0.0, y: -0.15, yaw: 1.5708, width: 0.19, length: 0.30, marker: 10}
+  slot_11: {x: 0.0, y: 0.15, yaw: 1.5708, width: 0.19, length: 0.30, marker: 11}
+
+# 출차 경로 (Fleet.unpark): 칸의 열린 끝으로 나와 1번 트랙에 반시계 방향으로 올라탄다.
+# 11번은 위로 나가 위쪽 반원(120°), 10번은 아래로 나가 아래쪽 반원(-60°)에 선다. 두 대가 서로
+# 반대쪽으로 나가므로 동시에 출차해도 같은 직선에서 만나지 않는다. 목록 = 차례로 지나는 자리.
+exits:
+  slot_10:
+    - {x: 0.0, y: -0.45, yaw: -1.5708}       # 칸 아래 끝 밖
+    - {x: 0.2025, y: -0.6507, yaw: 0.5236}   # 1번 트랙 아래쪽 반원 (-60°), 오른쪽 위로 진행
+  slot_11:
+    - {x: 0.0, y: 0.45, yaw: 1.5708}         # 칸 위 끝 밖
+    - {x: -0.2025, y: 0.6507, yaw: -2.618}   # 1번 트랙 위쪽 반원 (120°), 왼쪽 아래로 진행
+
+# 주유구역 (빨강, 190 x 350 mm)과 진입 대기선 (파랑). 2번 트랙 왼쪽 직선 바깥.
+fuel:
+  zone: {id: 20, x: -0.995, y: -0.195, width: 0.19, length: 0.35, marker: 20}
+  wait_line: {id: 30, x: -0.995, y: 0.045, width: 0.19, marker: 30}
+  wait: {x: -0.995, y: 0.17, yaw: -1.5708}    # 대기선 앞에 멈추는 자리
+  enter: {x: -0.995, y: -0.195, yaw: -1.5708} # 주유구역 안
+  leave: {x: -0.595, y: -0.28, yaw: -1.5708}  # 2번 트랙 왼쪽 직선으로 복귀
+
+# ArUco 마커 (도면의 번호 사각형). x, y = 마커 가운데, yaw = 마커 오른쪽 변의 방향(0 이면 마커 위쪽이 +y).
+# 위치는 하은 데이터셋(dataset/configs/arena.yaml 의 markers)과 같다. size = 검은 정사각형 한 변 [m].
+# 월드에는 scripts/make_arena_sim.py 가 그림으로 넣는다. 실물은 scripts/make_markers.py --ids 10,11,20,30
+# --size 50 으로 인쇄해 위쪽 화살표를 도면 위(+y)로 붙인다.
+markers:
+  dictionary: DICT_4X4_50       # 로봇 카메라 서버(pinky_camera.py)와 같은 사전
+  size: 0.05
+  items:
+    10: {x: 0.0, y: 0.0, yaw: 0.0}        # 두 주차 칸 경계
+    11: {x: 0.0, y: 0.30, yaw: 0.0}       # 11번 칸 위 끝
+    20: {x: -0.995, y: -0.34, yaw: 0.0}   # 주유구역 아래쪽
+    30: {x: -0.995, y: 0.095, yaw: 0.0}   # 대기선 위
+
+# 차종: 핑키프로 130 x 140 x 162 mm 에 트레일러를 단 전체 길이.
+vehicles:
+  T00: {length: 0.14, width: 0.13, trailer: 0.0, name: 트레일러 없음}
+  T10: {length: 0.24, width: 0.13, trailer: 0.10, name: 트레일러 10 cm}
+  T15: {length: 0.29, width: 0.13, trailer: 0.15, name: 트레일러 15 cm}

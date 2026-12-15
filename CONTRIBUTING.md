@@ -4,8 +4,9 @@
 
 1. 이슈를 고릅니다. 이슈에는 [기능명세](docs/functional-spec.md)의 요구사항 번호(`LOD-1` 등)가 적혀 있습니다.
 2. `dev`에서 개인 브랜치를 만듭니다. 이름은 `이름/기능`입니다(예: `minsu/dock-reverse`).
-3. `dev`로 PR을 엽니다. `dev`와 `main`에는 직접 push 하지 않습니다.
-4. `main`에는 `dev`가 안정됐을 때만 병합합니다.
+3. 코드를 바꿨으면 [개발 환경](docs/setup.md)의 확인(`colcon test`, smoke test)을 통과시킵니다.
+4. `dev`로 PR을 엽니다. `dev`와 `main`에는 직접 push 하지 않습니다.
+5. `main`에는 `dev`가 안정됐을 때만 병합합니다.
 
 기능 단위 브랜치는 병합한 뒤에도 남겨 둡니다. 작은 문서 수정 브랜치만 지웁니다.
 
