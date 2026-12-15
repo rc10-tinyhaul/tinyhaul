@@ -28,6 +28,16 @@
 
 ![시스템 구성도](docs/architecture.svg)
 
+## 시작하기
+
+Docker가 설치된 Ubuntu에서 실행합니다. 자세한 준비와 확인 방법은 [개발 환경](docs/setup.md)에 있습니다.
+
+```bash
+git clone -b dev https://github.com/rc10-tinyhaul/tinyhaul.git
+cd tinyhaul
+./run.sh        # 처음에는 이미지를 빌드하고, 컨테이너의 셸로 들어갑니다
+```
+
 ## 문서
 
 | 문서 | 내용 |
@@ -36,6 +46,7 @@
 | [기능명세](docs/functional-spec.md) | 기능별 동작, 요구사항 번호와 합격 기준, 우선순위 |
 | [기술 요구사항](docs/trd.md) | 성능 목표, 인터페이스, 안전, 검증 방법 |
 | [수행 계획](docs/plan.md) | 기지 배치, 시스템 구조, 6주 일정, 측정, 위험과 대비 |
+| [개발 환경](docs/setup.md) | 준비, 실행, 확인, 폴더 구조 |
 
 ## 일정
 
@@ -54,7 +65,7 @@
 
 | 저장소 | 내용 |
 |---|---|
-| [pinky_parking](https://github.com/rc10-tinyhaul/pinky_parking) | Pinky Pro 두 대의 자율주행과 주차. 트럭과 관제센터의 바탕 |
+| [pinky_parking](https://github.com/rc10-tinyhaul/pinky_parking) | Pinky Pro 두 대의 자율주행과 주차. `ros/`의 패키지를 여기서 가져왔습니다 |
 | [omx_loading](https://github.com/rc10-tinyhaul/omx_loading) | OMX 모방학습으로 트럭 모형에 화물 싣기. 로봇팔 제어기의 바탕 |
 
 ## 라이선스

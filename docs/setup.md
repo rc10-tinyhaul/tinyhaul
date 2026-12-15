@@ -1,0 +1,98 @@
+# 개발 환경
+
+팀원이 모두 같은 환경에서 개발하도록 ROS 쪽은 Docker 컨테이너에서 돌립니다. PC에 ROS를 따로 설치하지 않습니다.
+
+| 환경 | 쓰임 | 상태 |
+|---|---|---|
+| `ros` 컨테이너 | 트럭 주행, 시뮬레이션, 임무 관리자, 관제 화면 | 이 문서 |
+| `arm` 컨테이너 | 로봇팔 수집·학습·제어기 (LeRobot) | 준비 중 |
+
+## 1. 준비
+
+- Ubuntu 24.04를 권합니다 `[확인 필요: 다른 배포판에서는 돌려 보지 않았습니다]`.
+- [Docker Engine](https://docs.docker.com/engine/install/ubuntu/)과 Compose 플러그인을 설치하고, 사용자를 `docker` 그룹에 넣습니다.
+
+  ```bash
+  sudo usermod -aG docker $USER    # 그 뒤 로그아웃하고 다시 로그인
+  ```
+
+- NVIDIA GPU가 있으면 드라이버가 동작해야 합니다(`nvidia-smi`). NVIDIA Container Toolkit은 `run.sh`가 없을 때 설치할지 묻습니다.
+- 디스크는 이미지에 약 8 GB가 듭니다.
+
+## 2. 실행
+
+```bash
+git clone -b dev https://github.com/rc10-tinyhaul/tinyhaul.git
+cd tinyhaul
+./run.sh
+```
+
+- 처음에는 이미지를 빌드합니다(수 분). 끝나면 컨테이너의 셸(`/ws`)에 들어갑니다.
+- 터미널이 더 필요하면 새 터미널에서 `./run.sh`를 다시 실행합니다. 같은 컨테이너에 들어갑니다.
+
+| 명령 | 하는 일 |
+|---|---|
+| `./run.sh` | 컨테이너를 띄우고 셸로 들어감 |
+| `./run.sh up` | 컨테이너만 띄움 |
+| `./run.sh down` | 종료 |
+| `./run.sh check` | 감지한 그래픽과 고를 설정을 출력 |
+
+- 그래픽은 `run.sh`가 감지합니다(NVIDIA, Intel·AMD, CPU). 직접 고르려면 `TINYHAUL_GPU=nvidia|intel|cpu ./run.sh`입니다.
+- 관제 화면은 호스트 브라우저에서 `http://localhost:8080`입니다. 포트가 겹치면 `CONTROL_PORT=8081 ./run.sh up`으로 바꿉니다.
+
+## 3. 확인
+
+컨테이너의 `/ws`에서 실행합니다.
+
+```bash
+colcon build --symlink-install --packages-up-to $(colcon list --base-paths src/tinyhaul --names-only)
+colcon test --packages-select $(colcon list --base-paths src/tinyhaul --names-only) && colcon test-result
+src/tinyhaul/scripts/smoke_test.sh        # 마지막 줄이 "SMOKE TEST PASSED"
+```
+
+- smoke test는 화면 없이 시뮬레이션을 띄워 트럭 두 대를 움직입니다. 지금은 2차 경기장의 출차·주행·주차를 검사하고, 가상 로봇팔이 생기면 임무 한 바퀴로 바꿉니다(기능명세 INT-3).
+- 실패하면 실패한 단계가 나오고 로그는 컨테이너의 `/tmp/pinky_smoke/`에 있습니다.
+
+## 4. 구조
+
+```
+tinyhaul/               컨테이너의 /ws/src/tinyhaul 에 연결됩니다
+├── ros/                ROS 2 패키지
+├── scripts/            smoke test, 실물 연결, 측정 도구
+├── docker/ros/         이미지 정의
+├── compose*.yaml       컨테이너 설정
+├── tinyhaul.repos      외부 저장소와 고정한 버전
+└── run.sh
+```
+
+- 저장소 폴더가 컨테이너에 연결되어 있어, 호스트의 편집기로 고친 코드가 바로 반영되고 저장한 지도와 기록(`logs/`)이 호스트에 남습니다.
+- `/ws/build`와 `/ws/install`은 컨테이너 안에만 있습니다. `./run.sh down` 뒤에는 이미지를 빌드했을 때의 상태로 돌아가므로, 새 파일(launch, 설정, 월드)이나 새 실행 파일을 추가했으면 `colcon build`를 다시 합니다. 파이썬 코드 수정은 빌드 없이 반영됩니다.
+- `docker/ros/Dockerfile`, `package.xml`의 의존성, `tinyhaul.repos`를 바꿨으면 이미지를 다시 빌드합니다.
+
+  ```bash
+  ./run.sh down && docker compose build ros
+  ```
+
+- ROS 2 패키지는 2차 프로젝트 [pinky_parking](https://github.com/rc10-tinyhaul/pinky_parking)에서 가져왔고 이름(`pinky_parking_*`)을 그대로 씁니다.
+
+## 5. 네트워크
+
+| 모드 | 실행 | 쓰임 |
+|---|---|---|
+| 격리 (기본) | `./run.sh` | 시뮬레이션. ROS 2 통신이 컨테이너 안에만 머물러 같은 와이파이의 실물 로봇과 섞이지 않습니다 |
+| 호스트 | `PINKY_NETWORK=host ./run.sh` | 실물 트럭. 이 모드에서는 시뮬레이션을 띄우지 않습니다 |
+
+- 호스트의 `ros2` 명령으로는 격리 모드의 토픽이 보이지 않습니다. 모든 터미널은 `./run.sh`로 같은 컨테이너에 들어갑니다.
+- 모드를 바꾸려면 `./run.sh down` 뒤에 다시 띄웁니다.
+- 실물 트럭을 켜는 순서는 `scripts/real_up.sh`의 머리말에 있습니다. **실물 로봇을 움직이는 명령은 사람이 확인한 뒤 실행합니다.**
+
+## 6. 문제가 생기면
+
+| 증상 | 확인할 것 |
+|---|---|
+| `docker 에 접속할 수 없습니다` | `docker` 그룹에 넣은 뒤 다시 로그인했는지 |
+| Gazebo·RViz 창이 뜨지 않음 | 호스트 터미널의 `echo $DISPLAY`가 비어 있지 않은지. 원격 접속(SSH)에서는 창이 뜨지 않습니다 |
+| 창이 깨지거나 매우 느림 | `./run.sh check`로 고른 그래픽을 보고 `TINYHAUL_GPU=cpu`로 바꿔 비교 |
+| 커널 업데이트 뒤 NVIDIA가 동작하지 않음 | 호스트의 `nvidia-smi`. 드라이버 문제는 컨테이너가 해결하지 못합니다. 드라이버를 다시 설치하거나 이전 커널로 부팅합니다 |
+| 포트 8080이 이미 쓰임 | 2차의 `pinky_parking` 컨테이너가 떠 있는지. `CONTROL_PORT`로 바꿉니다 |
+| `colcon build`가 `catkin_pkg` 오류로 실패 | 파이썬 가상환경이 켜진 셸입니다. 컨테이너 안에서 빌드합니다 |
