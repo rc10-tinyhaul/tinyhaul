@@ -768,3 +768,22 @@ def test_usage_counts_distance_and_wheels():
     assert math.isclose(out['distance_m'], 0.1, abs_tol=1e-6)
     assert out['wheel_rev'][0] == out['wheel_rev'][1] == round(0.1 / (2 * math.pi * 0.028), 1)
     assert out['battery_used_v'] == 0.1 and out['drive_s'] == 1
+
+
+def test_ui_launch_fills_qt_panel_settings_from_robots():
+    """조종판 연결 값: 도메인은 robots.yaml 것으로, 이름공간은 비우고, 적어 둔 IP 는 남긴다."""
+    import importlib.util
+    path = Path(__file__).resolve().parents[1] / 'launch/ui.launch.py'
+    spec = importlib.util.spec_from_file_location('ui_launch', path)
+    ui_launch = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(ui_launch)
+
+    robots = [{'name': 'pinky1', 'domain_id': 11}, {'name': 'pinky2', 'domain_id': 12}]
+    saved = {'pinky1': {'ip': '10.0.0.5', 'domain_id': 0, 'namespace': 'pinky1'},
+             'other': {'ip': '', 'domain_id': 3, 'namespace': 'x'}}
+    settings = ui_launch.qt_settings(robots, saved)
+
+    assert settings['pinky1'] == {'ip': '10.0.0.5', 'domain_id': 11, 'namespace': ''}
+    assert settings['pinky2'] == {'ip': '', 'domain_id': 12, 'namespace': ''}
+    assert settings['other'] == saved['other']
+    assert saved['pinky1']['domain_id'] == 0     # 받은 값을 바꾸지 않는다
