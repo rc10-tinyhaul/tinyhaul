@@ -95,6 +95,7 @@ button:focus-visible { outline: 3px solid var(--wait); outline-offset: 2px; }
 .dot { width: 14px; height: 14px; }
 .dot.haz { background: var(--red); transform: rotate(45deg) scale(0.8); } .dot.cold { background: var(--blue); border-radius: 50%; }
 .dot.red { background: var(--red); } .dot.blue { background: var(--blue); } .dot.green { background: var(--green); }
+.dot.sort { border: 2px solid var(--muted); }
 .m-what { min-width: 0; }
 .m-truck { font-family: var(--mono); font-size: 12px; color: var(--muted); }
 .m-state { font-size: 12px; padding: 2px 7px; border: 1px solid var(--line); border-radius: 2px; white-space: nowrap; }
@@ -745,8 +746,11 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
       orderEl.textContent = cfg.text.slice(0, S.typed);
       if (S.phase === 'order' && cfg.typing) { var c = document.createElement('i'); c.className = 'caret'; orderEl.appendChild(c); }
     }
-    var html = '';
-    if (!S.parsed) html = '<li class="empty" style="display:block">' + (S.phase === 'parse' ? '주문을 임무로 바꾸는 중입니다.' : '주문이 들어오면 임무가 여기에 나옵니다.') + '</li>';
+    var nSorted = S.missions.filter(function (m) { return m.sorted; }).length, nAll = S.missions.length;
+    var sortSt = nSorted === nAll ? ['완료', 'done'] : (omx.busy || nSorted ? ['분류 중 ' + nSorted + '/' + nAll, 'busy'] : ['대기', '']);
+    var html = '<li><i class="dot sort"></i><span class="m-what">입고 분류 <span class="m-truck">적재소</span></span>' +
+      '<span class="m-state ' + sortSt[1] + '">' + sortSt[0] + '</span></li>';
+    if (!S.parsed) html += '<li class="empty" style="display:block">' + (S.phase === 'parse' ? '주문을 임무로 바꾸는 중입니다.' : '주문이 들어오면 임무가 여기에 나옵니다.') + '</li>';
     else S.missions.forEach(function (m) {
       var st = missionState(m);
       html += '<li><i class="dot ' + m.c + '"></i><span class="m-what">' + COLOR_NAME[m.c] + ' → ' + m.dest + ' 창고 ' +
@@ -755,7 +759,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     });
     if (html !== lastMissionHtml) { missionsEl.innerHTML = html; lastMissionHtml = html; }
     var doneN = S.missions.filter(function (m) { return m.done; }).length;
-    $('#mission-label').textContent = S.parsed ? '임무 · 완료 ' + doneN + '/' + S.missions.length : '임무';
+    $('#mission-label').textContent = S.parsed ? '임무 · 운송 완료 ' + doneN + '/' + S.missions.length : '임무';
     var on = {
       nav: S.trucks.some(function (tr) { return (tr.mode === 'drive' || tr.mode === 'back' || tr.mode === 'curve') && !tr.wait; }),
       yolo: S.yoloLight,
