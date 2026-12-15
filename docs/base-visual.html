@@ -688,7 +688,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
         say('트럭 ' + tr.name + '가 카메라로 사람을 보고 건널목 앞에 멈춥니다.');
       }
     });
-    if (L.red && S.t >= L.until) { L.red = false; say('사람이 지나갔습니다. 다시 출발합니다.'); }
+    if (L.red && S.t >= L.until) { L.red = false; L.side = 1 - (L.side || 0); say('사람이 지나갔습니다. 다시 출발합니다.'); }
   }
 
   // ---- 한 걸음
@@ -893,8 +893,8 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     text('하역장 · OMX', 1766, 222, { size: 32, weight: 700, align: 'right' });
     // 건널목의 사람 (길에 들어왔다가 돌아간다)
     if (S.cfg.light) {
-      var py = 1092;
-      if (S.light.red) py -= 150 * Math.sin(Math.PI * Math.max(0, Math.min(1, 1 - (S.light.until - S.t) / 3.4)));
+      var sides = [1092, 826], sd = S.light.side || 0, py = sides[sd];        // 건넌 뒤에는 건너편에 서 있다가, 다음에는 반대로 건넌다
+      if (S.light.red) { var pu = Math.max(0, Math.min(1, 1 - (S.light.until - S.t) / 3.4)); py += (sides[1 - sd] - py) * pu * pu * (3 - 2 * pu); }
       ctx.fillStyle = C.wait; ctx.beginPath(); ctx.ellipse(STOPX, py, 24, 13, 0, 0, 7); ctx.fill();
       ctx.fillStyle = C.tape; ctx.beginPath(); ctx.arc(STOPX, py, 11, 0, 7); ctx.fill();
       if (S.yoloLight) {
