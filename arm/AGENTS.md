@@ -16,7 +16,7 @@ omx-eval positions            # 평가 위치
 omx-station --port 8091       # 적재소 제어기 (가짜 실행)
 ```
 
-- `omx_loading/`은 표준 라이브러리만 씁니다. LeRobot에 기대는 코드는 장비로 확인한 뒤에 더하고, 그때도 가져오기(import)를 실행 시점으로 미뤄 시험이 LeRobot 없이 돌게 합니다.
+- `omx_loading/`은 표준 라이브러리와 PyYAML만 씁니다. LeRobot에 기대는 코드는 장비로 확인한 뒤에 더하고, 그때도 가져오기(import)를 실행 시점으로 미뤄 시험이 LeRobot 없이 돌게 합니다.
 - `scripts/*.sh`는 LeRobot의 가상환경을 켠 셸에서 실행합니다. LeRobot은 저장소 밖에 설치합니다(`docs/setup.md`).
 
 ## 구조
@@ -25,7 +25,9 @@ omx-station --port 8091       # 적재소 제어기 (가짜 실행)
 |---|---|
 | `omx_loading/evaluation.py` | 평가 기록(`omx-eval`). 평가 위치 `POSITIONS`와 실패 종류 `FAILURES`가 여기 있고, `docs/sessions/2_sat.md`의 조건표와 같아야 합니다 |
 | `omx_loading/station.py` | 적재소 제어기(`omx-station`). `Station`이 요청과 상태를 맡고, 팔을 움직이는 부분은 실행기(`FakeExecutor`)로 나뉘어 있습니다. 동작 재생과 정책은 같은 모양(`run`, `stop`)의 실행기로 더합니다 |
-| `scripts/env.sh` | 포트, 카메라, 노출, 작업 문장. 기록과 추론에서 같아야 하는 값은 여기에만 둡니다 |
+| `config/sets.yaml` | OMX 쌍 목록: 보드 일련번호, 카메라 이름, 노출. 장비에 딸린 값이라 어느 PC에서나 같습니다 |
+| `omx_loading/sets.py` | 꽂힌 쌍 알아내기와 데이터·학습 이름의 쌍 규칙(끝에 `_A`). 쌍 이름은 대문자 한 글자 |
+| `scripts/env.sh` | 공통 값(작업 문장, 해상도, 시연 길이)과 쌍 인식. 포트와 카메라 경로는 여기에 적지 않습니다 |
 | `docs/sessions/` | 오프라인 날의 순서표와 기록 칸 |
 | `results/` | 평가 기록 CSV |
 
@@ -37,4 +39,5 @@ omx-station --port 8091       # 적재소 제어기 (가짜 실행)
 - 문서의 숫자에는 출처 표시(`[문서]`, `[가정]`, `[확인 필요]`, `[실물]`)를 붙입니다. 실측하지 않은 값을 실측한 것처럼 쓰지 않습니다.
 - **팔을 움직이는 명령(조종, 기록, 재생, 추론)은 사람이 확인한 뒤 실행합니다.** 여분 장비가 없습니다.
 - **스크립트를 시험할 때 `record.sh`, `replay.sh`, `rollout.sh`, `teleop.sh`를 그대로 실행하지 않습니다.** 기록도 작업용 팔에 힘을 넣고 조종용 팔을 따라 움직이게 합니다. 앞의 검사만 확인하려면 `PATH` 맨 앞에 인자만 출력하는 가짜 `lerobot-*` 명령을 두고 실행합니다.
+- 두 쌍의 데이터를 섞지 않습니다. 이름 규칙을 바꿀 때는 `tests/test_sets.py`를 함께 고칩니다.
 - 이 기간에는 Pinky와 두산을 쓸 수 없습니다. 트럭은 모형이고, 그 치수는 `docs/jig.md`에 있습니다.
