@@ -84,8 +84,8 @@
   <text x="612" y="424" fill="#16202b" font-size="13">ROS 2 액션 · 로봇 도메인에 직접</text>
 
   <polyline points="900,250 900,375 990,375 990,478" fill="none" stroke="#16202b" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <text x="1002" y="400" fill="#16202b" font-size="13">HTTP · /unload 8092 · /charge 8093</text>
-  <text x="1002" y="418" fill="#16202b" font-size="13">/state /stop</text>
+  <text x="1002" y="400" fill="#16202b" font-size="13">HTTP · /unload 8092</text>
+  <text x="1002" y="418" fill="#16202b" font-size="13">/charge 8093 · /state /stop</text>
 
   <line x1="345" y1="132" x2="345" y2="188" stroke="#16202b" stroke-width="1.5" marker-end="url(#arrow)"/>
   <text x="357" y="164" fill="#566676" font-size="13">주문, 확인, 전체 정지</text>
@@ -93,18 +93,22 @@
   <!-- 기지: 화물의 흐름 -->
   <rect x="40" y="660" width="1120" height="96" fill="#fff8e1" stroke="#e0c46a"/>
   <text x="54" y="682" fill="#8a6500" font-size="13">기지 · 화물 흐름</text>
-  <rect x="145" y="696" width="130" height="42" fill="#ffffff" stroke="#8a6500" stroke-width="1.5"/>
-  <text x="210" y="722" text-anchor="middle" fill="#16202b" font-weight="600">종류별 칸</text>
+  <rect x="60" y="696" width="120" height="42" fill="#ffffff" stroke="#8a6500" stroke-width="1.5"/>
+  <text x="120" y="722" text-anchor="middle" fill="#16202b" font-weight="600">입고 트레이</text>
+  <rect x="240" y="696" width="120" height="42" fill="#ffffff" stroke="#8a6500" stroke-width="1.5"/>
+  <text x="300" y="722" text-anchor="middle" fill="#16202b" font-weight="600">종류별 칸</text>
+  <line x1="180" y1="717" x2="238" y2="717" stroke="#8a6500" stroke-width="2" marker-end="url(#arrow-cargo)"/>
+  <text x="210" y="737" text-anchor="middle" fill="#8a6500" font-size="13">나눈다</text>
   <rect x="520" y="696" width="160" height="42" fill="#ffffff" stroke="#8a6500" stroke-width="1.5"/>
   <text x="600" y="722" text-anchor="middle" fill="#16202b" font-weight="600">트럭의 적재함</text>
   <rect x="925" y="696" width="130" height="42" fill="#ffffff" stroke="#8a6500" stroke-width="1.5"/>
   <text x="990" y="722" text-anchor="middle" fill="#16202b" font-weight="600">창고 칸 A·B</text>
-  <line x1="275" y1="717" x2="518" y2="717" stroke="#8a6500" stroke-width="2" marker-end="url(#arrow-cargo)"/>
-  <text x="397" y="709" text-anchor="middle" fill="#8a6500" font-size="13">OMX 1이 나누고 싣는다</text>
+  <line x1="360" y1="717" x2="518" y2="717" stroke="#8a6500" stroke-width="2" marker-end="url(#arrow-cargo)"/>
+  <text x="439" y="709" text-anchor="middle" fill="#8a6500" font-size="13">OMX 1이 싣는다</text>
   <line x1="680" y1="717" x2="923" y2="717" stroke="#8a6500" stroke-width="2" marker-end="url(#arrow-cargo)"/>
   <text x="802" y="709" text-anchor="middle" fill="#8a6500" font-size="13">OMX 2가 내린다</text>
 
-  <line x1="210" y1="606" x2="210" y2="694" stroke="#8a6500" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <line x1="210" y1="606" x2="210" y2="704" stroke="#8a6500" stroke-width="1.5" stroke-dasharray="4 4"/>
   <line x1="600" y1="606" x2="600" y2="694" stroke="#8a6500" stroke-width="1.5" stroke-dasharray="4 4"/>
   <line x1="990" y1="606" x2="990" y2="694" stroke="#8a6500" stroke-width="1.5" stroke-dasharray="4 4"/>
 </svg>
