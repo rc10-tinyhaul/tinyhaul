@@ -239,7 +239,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
       <div class="role">
         <span class="label">OMX 과정 · 두산 로봇팔 과정</span>
         <h3>충전소 · OMX 3</h3>
-        <p>자석으로 붙는 충전기를 트럭의 충전구에 꽂습니다. 붙으면 트럭의 불이 켜집니다. OMX로 시작하고, 두산 로봇팔을 쓸 수 있게 되면 같은 충전구에 두산이 꽂습니다.</p>
+        <p>트럭이 길가 충전 자리에 그대로 서면, 자석으로 붙는 충전기를 트럭의 충전구에 꽂습니다. 붙으면 트럭의 불이 켜집니다. OMX로 시작하고, 두산 로봇팔을 쓸 수 있게 되면 같은 충전구에 두산이 꽂습니다.</p>
         <p class="techline">모방학습 · (두산) Hand-Eye 보정 · 마커 기준 꽂기</p>
       </div>
     </div>
@@ -291,14 +291,14 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
 
   // ---- 도로 그래프 (일방통행: 서쪽 도로는 아래로, 가운데·남쪽 도로는 오른쪽으로, 동쪽 도로는 위로, 북쪽 도로는 왼쪽으로)
   var NODES = {
-    NE: [1420, 330], CI: [1300, 330], CO: [940, 330], AO: [780, 330], LW: [560, 330], NW: [380, 330],
+    NE: [1420, 330], CH: [1220, 330], AO: [780, 330], LW: [560, 330], NW: [380, 330],
     LD: [380, 500], WM: [380, 640], SW: [380, 950], SE: [1420, 950], UWs: [1420, 830], EM: [1420, 640], UWm: [1180, 640], UD: [1420, 440],
-    bayA: [880, 155], bayB: [640, 155], bayC: [1120, 155]
+    bayA: [880, 155], bayB: [640, 155]
   };
-  var EDGES = [['NE', 'CI'], ['CI', 'CO'], ['CO', 'AO'], ['AO', 'LW'], ['LW', 'NW'],
+  var EDGES = [['NE', 'CH'], ['CH', 'AO'], ['AO', 'LW'], ['LW', 'NW'],
     ['NW', 'LD'], ['LD', 'WM'], ['WM', 'SW'], ['WM', 'UWm'], ['UWm', 'EM'], ['SW', 'SE'], ['SE', 'UWs'], ['UWs', 'EM'],
     ['EM', 'UD'], ['UD', 'NE']];
-  var BAYS = { bayA: 1, bayB: 1, bayC: 1 };
+  var BAYS = { bayA: 1, bayB: 1 };
   var ADJ = {};
   EDGES.forEach(function (e) { (ADJ[e[0]] = ADJ[e[0]] || []).push(e[1]); });
   var BLOCKS = {
@@ -363,7 +363,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     var cfg = LEVELS[level];
     omx = makeArm([196, 392], 125, [236, 300], 1);
     omxU = makeArm([1700, 470], 140, [1660, 392], -1);
-    omx2 = makeArm([1262, 78], 110, [1216, 62], -1);
+    omx2 = makeArm([1250, 150], 110, [1300, 120], -1);
     S = { cfg: cfg, t: 0, phase: 'order', phaseT: 0, ready: true, typed: 0, parsed: false, assigned: false,
       missions: cfg.missions.map(function (m) { return { c: m[0], dest: m[1], truck: m[2], onShelf: true, sorted: false, inHand: false, loaded: false, done: false }; }),
       trucks: [], docks: { LD: null, UD: null }, blocks: { mid: false, south: false }, autoBlockDone: false,
@@ -375,7 +375,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     var bay = i === 0 ? 'bayA' : 'bayB', p = NODES[bay];
     var out = i === 0 ? 'AO' : 'LW';
     var tasks = [{ k: 'curve', to: [p[0] - (i === 0 ? 230 : 150), 330], node: out, gate: 'LD' }, { k: 'goto', to: 'LD' }, { k: 'load' }, { k: 'goto', to: 'UD' }, { k: 'back' }, { k: 'unload' }];
-    if (cfg.charge) tasks.push({ k: 'goto', to: 'CI' }, { k: 'curve', to: NODES.bayC, node: 'bayC', charger: true }, { k: 'charge' }, { k: 'curve', to: NODES.CO, node: 'CO' });
+    if (cfg.charge) tasks.push({ k: 'goto', to: 'CH' }, { k: 'charge' });   // 충전소는 길가: 북쪽 도로에 그대로 선다
     tasks.push({ k: 'goto', to: i === 0 ? 'AO' : 'LW' }, { k: 'back', bay: bay }, { k: 'park' });   // 차고를 지나친 뒤 후진으로 넣는다
     var manifest = [];
     cfg.missions.forEach(function (m, mi) { if (m[2] === i) manifest.push(mi); });
@@ -417,7 +417,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
       tr.goal = task.to; tr.mode = 'drive';
       if (task.to === 'LD') { tr.stage = 'toLoad'; say('트럭 ' + tr.name + '가 차고를 나와 적재소로 갑니다.'); }
       else if (task.to === 'UD') { tr.stage = 'haul'; say('트럭 ' + tr.name + '가 화물을 싣고 하역장으로 출발합니다.'); }
-      else if (task.to === 'CI') { tr.stage = 'return'; say('트럭 ' + tr.name + '가 충전소에 들릅니다.'); }
+      else if (task.to === 'CH') { tr.stage = 'return'; say('트럭 ' + tr.name + '가 길가 충전소에 섭니다.'); }
       else { tr.stage = 'return'; say('트럭 ' + tr.name + '가 차고로 돌아갑니다.'); }
       plan(tr);
     } else if (task.k === 'curve') { tr.mode = 'curve'; tr.curve = { to: task.to, node: task.node, charger: task.charger, gate: task.gate, t: -1 }; }
@@ -825,7 +825,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
       var g = L[1];
       ctx.strokeStyle = L[0]; ctx.fillStyle = L[0];
       roadsPath(); ctx.lineWidth = 230 + 2 * g; ctx.stroke();
-      ctx.fillRect(400 - g / 2, 48 - g / 2, 1022 + g, 202 + g / 2);                // 차고 앞마당
+      ctx.fillRect(400 - g / 2, 48 - g / 2, 660 + g, 202 + g / 2);                // 차고 앞마당
       ctx.fillRect(1500, 355 - g / 2, 145 + g / 2, 225 + g);                      // 하역장 도크 (후진으로 들어오는 자리)
     });
     [[980, 330, Math.PI], [680, 330, Math.PI], [380, 790, Math.PI / 2], [560, 950, 0], [1250, 950, 0], [930, 640, 0], [1420, 745, -Math.PI / 2]]
@@ -840,12 +840,16 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
       text('후진 도크', 1572, 566, { size: 20, color: C.lane, weight: 600, align: 'center' });
     }
     // 차고와 충전소 칸
-    [['bayA', '차고 A', C.park, 1], ['bayB', '차고 B', C.park, S.cfg.trucks > 1 ? 1 : 0.4], ['bayC', '충전소', C.accent, S.cfg.charge ? 1 : 0.4]].forEach(function (b) {
+    [['bayA', '차고 A', C.park, 1], ['bayB', '차고 B', C.park, S.cfg.trucks > 1 ? 1 : 0.4]].forEach(function (b) {
       var p = NODES[b[0]];
       ctx.globalAlpha = b[3]; ctx.strokeStyle = b[2]; ctx.lineWidth = 8; ctx.strokeRect(p[0] - 70, p[1] - 80, 220, 160);
       text(b[1], p[0] + 143, p[1] + 74, { size: 22, color: C.mark, weight: 600, align: 'right' });
       ctx.globalAlpha = 1;
     });
+    // 길가 충전소: 도로에 그대로 서고, 판 가장자리 쪽의 팔이 옆에서 꽂는다
+    ctx.globalAlpha = S.cfg.charge ? 1 : 0.4; ctx.strokeStyle = C.accent; ctx.lineWidth = 8; ctx.setLineDash([26, 16]);
+    ctx.strokeRect(NODES.CH[0] - 62, 268, 204, 124); ctx.setLineDash([]); ctx.globalAlpha = 1;
+    text('충전소 · OMX', 1205, 160, { size: 32, weight: 700, align: 'right' });
     // 대기선, 정지선
     ctx.fillStyle = C.wait; ctx.fillRect(478, 217, 14, 226); ctx.fillRect(1255, 527, 14, 226); ctx.fillRect(1307, 741, 226, 14);
     if (S.cfg.light) { ctx.fillStyle = C.mark; for (var zy = 846; zy < 1054; zy += 30) ctx.fillRect(STOPX - 34, zy, 68, 15); }
