@@ -425,7 +425,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
       else { tr.stage = 'unload'; say('트럭 ' + tr.name + '가 하역장 도크를 지나친 뒤 후진으로 붙입니다.'); }
     }
     else if (task.k === 'unload') { tr.mode = 'dock'; tr.stage = 'unload'; startUnload(tr); }
-    else if (task.k === 'charge') { tr.mode = 'dock'; startCharge(tr); }
+    else if (task.k === 'charge') { tr.mode = 'dock'; tr.align = true; startCharge(tr); }
     else { tr.mode = 'parked'; tr.stage = 'parked'; }
   }
   function gateHold(tr, dock, text) {
@@ -525,6 +525,8 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     if (tr.mode === 'idle') { if (S.t >= tr.startAt) nextTask(tr); return; }
     if (tr.mode === 'drive') { driveTruck(tr, dt); return; }
     if (tr.mode === 'back') { backTruck(tr, dt); return; }
+    if (tr.mode === 'dock' && tr.align) { var da = wrapAngle(Math.PI - tr.th); tr.th = wrapAngle(tr.th + Math.max(-TURN * dt, Math.min(TURN * dt, da))); }
+    if (tr.mode !== 'dock') tr.align = false;
     if (tr.mode === 'parked') { var diff = wrapAngle(Math.PI - tr.th); tr.th = wrapAngle(tr.th + Math.max(-TURN * dt, Math.min(TURN * dt, diff))); }
   }
   function proximity() {
@@ -773,18 +775,24 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
   function drawGround() {
     ctx.fillStyle = C.board; ctx.fillRect(0, 0, W, H);
     ctx.lineJoin = 'round'; ctx.lineCap = 'butt'; ctx.setLineDash([]);
-    roadsPath(); ctx.strokeStyle = C.tape; ctx.lineWidth = 210; ctx.stroke();
-    ctx.fillStyle = C.tape; ctx.fillRect(550, 38, 882, 212);                    // 차고 앞마당 테두리
-    ctx.fillStyle = C.asphalt; ctx.fillRect(560, 48, 862, 202);
-    roadsPath(); ctx.strokeStyle = C.asphalt; ctx.lineWidth = 170; ctx.stroke();
-    ctx.fillStyle = C.tape; ctx.fillRect(1505, 345, 150, 245);                  // 하역장 도크 (후진으로 들어오는 자리)
-    ctx.fillStyle = C.asphalt; ctx.fillRect(1500, 355, 145, 225);
+    // 테두리를 먼저 모두 그리고 그 위에 바닥을 덮는다. 도로 폭은 트레일러를 단 트럭이 제자리에서 돌 수 있는 너비
+    [[C.tape, 20], [C.asphalt, 0]].forEach(function (L) {
+      var g = L[1];
+      ctx.strokeStyle = L[0]; ctx.fillStyle = L[0];
+      roadsPath(); ctx.lineWidth = 230 + 2 * g; ctx.stroke();
+      ctx.fillRect(560 - g / 2, 48 - g / 2, 862 + g, 202 + g / 2);                // 차고 앞마당
+      ctx.fillRect(1500, 355 - g / 2, 145 + g / 2, 225 + g);                      // 하역장 도크 (후진으로 들어오는 자리)
+    });
     [[980, 330, Math.PI], [680, 330, Math.PI], [380, 790, Math.PI / 2], [560, 950, 0], [1250, 950, 0], [930, 640, 0], [1420, 745, -Math.PI / 2]]
       .forEach(function (a) { chevron(a[0], a[1], a[2]); });
     if (scale > 0.3) {
       text('북쪽 도로 · 복귀', 1040, 392, { size: 26, color: C.lane, weight: 600 });
       text('가운데 도로 · 지름길', 500, 702, { size: 26, color: C.lane, weight: 600 });
       text('남쪽 도로 · 우회', 500, 1012, { size: 26, color: C.lane, weight: 600 });
+      text('대기선', 522, 240, { size: 20, color: C.lane, weight: 600 });
+      text('대기선', 1186, 548, { size: 20, color: C.lane, weight: 600 });
+      text('대기선', 1312, 780, { size: 20, color: C.lane, weight: 600 });
+      text('후진 도크', 1572, 566, { size: 20, color: C.lane, weight: 600, align: 'center' });
     }
     // 차고와 충전소 칸
     [['bayA', '차고 A', C.park, 1], ['bayB', '차고 B', C.park, S.cfg.trucks > 1 ? 1 : 0.4], ['bayC', '충전소', C.accent, S.cfg.charge ? 1 : 0.4]].forEach(function (b) {
@@ -794,13 +802,13 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
       ctx.globalAlpha = 1;
     });
     // 대기선, 정지선
-    ctx.fillStyle = C.wait; ctx.fillRect(471, 247, 14, 166); ctx.fillRect(1255, 557, 14, 166); ctx.fillRect(1337, 741, 166, 14);
-    if (S.cfg.light) { ctx.fillStyle = C.mark; for (var zy = 876; zy < 1024; zy += 30) ctx.fillRect(STOPX - 34, zy, 68, 15); }
+    ctx.fillStyle = C.wait; ctx.fillRect(500, 217, 14, 226); ctx.fillRect(1255, 527, 14, 226); ctx.fillRect(1307, 741, 226, 14);
+    if (S.cfg.light) { ctx.fillStyle = C.mark; for (var zy = 846; zy < 1054; zy += 30) ctx.fillRect(STOPX - 34, zy, 68, 15); }
     // 정차 구역
     ctx.strokeStyle = C.accent; ctx.lineWidth = 8; ctx.setLineDash([26, 16]);
-    ctx.strokeRect(300, 318, 160, 262); ctx.strokeRect(1518, 378, 118, 124); ctx.setLineDash([]);
+    ctx.strokeRect(316, 352, 128, 216); ctx.strokeRect(1518, 378, 118, 124); ctx.setLineDash([]);
     // 건물
-    [[500, 452, 440, 66], [990, 452, 310, 66], [500, 762, 300, 66], [850, 762, 450, 66]].forEach(function (b) {
+    [[520, 467, 420, 36], [990, 467, 290, 36], [520, 777, 280, 36], [850, 777, 430, 36]].forEach(function (b) {
       ctx.fillStyle = C.building; ctx.fillRect(b[0], b[1], b[2], b[3]);
       ctx.strokeStyle = C.roof; ctx.lineWidth = 6; ctx.strokeRect(b[0] + 10, b[1] + 10, b[2] - 20, b[3] - 20);
     });
