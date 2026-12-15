@@ -5,7 +5,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
 <style>
-/* 배치: 위에서 내려다본 기지 그림이 중심, 오른쪽에 주문·임무·기술 패널, 아래에 역할과 8주 일정 */
+/* 배치: 위에서 내려다본 기지 그림이 중심, 오른쪽에 주문·임무·기술 패널, 아래에 역할과 6주 일정 */
 :root {
   --bg: #e8ecf0; --panel: #f6f8fa; --ink: #16202b; --muted: #566676; --line: #c3cdd7;
   --board: #dde2e6; --asphalt: #9aa3ab; --lane: #b4bcc3; --tape: #121417; --mark: #f4f6f8;
@@ -50,7 +50,7 @@ h2 { font-size: 1.2rem; font-weight: 700; text-wrap: balance; }
 h3 { font-size: 1rem; font-weight: 600; }
 .eyebrow, .label { font-family: var(--mono); font-size: 12px; letter-spacing: 0.04em; color: var(--muted); }
 header { display: flex; flex-direction: column; gap: 10px; }
-.lead { max-width: 62ch; color: var(--muted); }
+.lead { color: var(--muted); }
 
 /* 주 화면 */
 .stage { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; align-items: start; }
@@ -95,6 +95,7 @@ button:focus-visible { outline: 3px solid var(--wait); outline-offset: 2px; }
 .dot { width: 14px; height: 14px; }
 .dot.haz { background: var(--red); transform: rotate(45deg) scale(0.8); } .dot.cold { background: var(--blue); border-radius: 50%; }
 .dot.red { background: var(--red); } .dot.blue { background: var(--blue); } .dot.green { background: var(--green); }
+.dot.sort { border: 2px solid var(--muted); }
 .m-what { min-width: 0; }
 .m-truck { font-family: var(--mono); font-size: 12px; color: var(--muted); }
 .m-state { font-size: 12px; padding: 2px 7px; border: 1px solid var(--line); border-radius: 2px; white-space: nowrap; }
@@ -133,7 +134,6 @@ section.block { display: flex; flex-direction: column; gap: 16px; }
 .pairs div { border-top: 1px solid var(--line); padding: 8px 0; min-width: 0; }
 .pairs dt { font-weight: 600; }
 .pairs dd { margin: 0; color: var(--muted); font-size: 14px; }
-.differs { padding-left: 1.2em; display: flex; flex-direction: column; gap: 4px; max-width: 78ch; }
 .rev { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
 .rev figure { margin: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .rev canvas { aspect-ratio: 2 / 1; border: 1px solid var(--line); background: var(--board); }
@@ -151,9 +151,10 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
 
 <div class="page">
   <header>
-    <p class="eyebrow">tinyhaul · 최종 프로젝트 제안 · 2026-11-22</p>
+    <p class="eyebrow">tinyhaul · 최종 프로젝트 시나리오 · 2026-12-15</p>
     <h1>싣고, 나르고, 내리는 작은 자율 물류 기지</h1>
-    <p class="lead">트럭(Pinky)이 스스로 길을 골라 달리고, 적재소에서는 OMX가 화물을 싣고, 하역장에서는 두산이 내려 분류합니다. 그림을 재생해 보고, 도로를 막거나 쉬운 버전과 어려운 버전을 바꿔 보세요.</p>
+    <p class="lead">트럭(Pinky)이 스스로 길을 골라 달리고, 팔(OMX)이 적재소에서 섞여 들어온 화물을 나눠 싣고, 하역장에서 내리고, 충전소에서 충전기를 꽂습니다.<br>
+      그림을 재생해 보고, 도로를 막아 보세요.</p>
   </header>
 
   <section class="stage" aria-label="기지 시뮬레이션">
@@ -163,12 +164,12 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
       </div>
       <p class="caption" id="caption" aria-live="polite">재생을 누르면 주문부터 복귀까지 한 바퀴를 보여 줍니다.</p>
       <div class="steps" id="steps" role="group" aria-label="단계 (트럭 A 기준)">
-        <button type="button" data-step="0">1 주문</button>
+        <button type="button" data-step="0">1 분류·주문</button>
         <button type="button" data-step="1">2 배차</button>
-        <button type="button" data-step="2">3 적재</button>
+        <button type="button" data-step="2">3 상차</button>
         <button type="button" data-step="3">4 운반</button>
-        <button type="button" data-step="4">5 하역·분류</button>
-        <button type="button" data-step="5">6 복귀</button>
+        <button type="button" data-step="4">5 하차</button>
+        <button type="button" data-step="5">6 충전·복귀</button>
       </div>
       <div class="controls">
         <div class="group">
@@ -176,9 +177,6 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
           <div class="row">
             <button type="button" class="btn primary" id="play">재생</button>
             <button type="button" class="btn" id="restart">처음부터</button>
-            <button type="button" class="btn" data-speed="1" aria-pressed="true">1×</button>
-            <button type="button" class="btn" data-speed="2" aria-pressed="false">2×</button>
-            <button type="button" class="btn" data-speed="4" aria-pressed="false">4×</button>
           </div>
         </div>
         <div class="group">
@@ -189,21 +187,19 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
           </div>
         </div>
         <div class="group">
-          <span class="label">버전</span>
+          <span class="label">사람 건너기</span>
           <div class="row">
-            <button type="button" class="btn" data-level="1" aria-pressed="false">쉬운 버전</button>
-            <button type="button" class="btn" data-level="2" aria-pressed="true">어려운 버전</button>
+            <button type="button" class="btn" data-walk="mid">가운데 도로</button>
+            <button type="button" class="btn" data-walk="south">남쪽 도로</button>
           </div>
         </div>
       </div>
-      <p class="hint" id="level-desc"></p>
       <div class="legend" aria-label="범례">
         <span><i class="sw dock"></i>정차 구역</span>
         <span><i class="sw wait"></i>대기선</span>
         <span><i class="sw route"></i>트럭이 계획한 경로</span>
         <span><i class="sw block"></i>장애물</span>
       </div>
-      <p class="hint">제안 내용을 설명하는 그림입니다. 배치와 치수는 잠정이며, 움직임은 실측값이 아닙니다.</p>
     </div>
 
     <aside class="side">
@@ -218,136 +214,83 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
       <div class="box">
         <span class="label">지금 일하는 기술</span>
         <ul class="tech" id="tech">
-          <li data-tech="llm"><i class="lamp"></i><span><b>주문 해석 (LLM)</b><small>두산 과정 · Ollama</small></span></li>
           <li data-tech="nav"><i class="lamp"></i><span><b>SLAM · Nav2 주행</b><small>Pinky 과정</small></span></li>
-          <li data-tech="yolo"><i class="lamp"></i><span><b>YOLO 인식</b><small>Pinky · 두산 과정</small></span></li>
+          <li data-tech="yolo"><i class="lamp"></i><span><b>YOLO 객체 인식</b><small>Pinky 과정</small></span></li>
           <li data-tech="il"><i class="lamp"></i><span><b>모방학습 조작</b><small>OMX 과정</small></span></li>
-          <li data-tech="hand"><i class="lamp"></i><span><b>Hand-Eye · Pick&amp;Place</b><small>두산 과정</small></span></li>
         </ul>
       </div>
     </aside>
   </section>
 
   <section class="block">
-    <h2>쉬운 버전과 어려운 버전</h2>
-    <p class="lead">쉬운 버전은 전체 흐름이 도는 것이 목적이므로 각 단계를 단순하게 둡니다. 어려운 버전에서는 단계마다 인식이나 판단이 필요한 요소를 더합니다. 위 그림의 버전 버튼으로 바꿔 볼 수 있습니다.</p>
-    <dl class="pairs">
-      <div><dt>주문: 화면 버튼</dt><dd>어려운 버전: 문장 주문. 모호하거나 없는 화물은 되묻거나 거절</dd></div>
-      <div><dt>배차: 트럭 1대 고정</dt><dd>어려운 버전: 트럭 2대, 가까운 빈 트럭에 배정, 정차 구역 대기</dd></div>
-      <div><dt>주행: 목표까지 Nav2 주행</dt><dd>어려운 버전: 막힌 길 우회, 사람을 보면 정지</dd></div>
-      <div><dt>정차: 통과형 정차 구역에 정지</dt><dd>어려운 버전: 벽 마커로 정지 오차 줄이기</dd></div>
-      <div><dt>싣기: 고정 자리에서 집어 적재함 안 어디든</dt><dd>어려운 버전: 흩어 놓은 화물을 보고 집어 정해진 칸에 넣기</dd></div>
-      <div><dt>하역·분류: 색으로 구분</dt><dd>어려운 버전: 표지를 YOLO로 인식, 비뚤게 놓인 상자의 각도를 보고 집기</dd></div>
-      <div><dt>통합: 성공하는 흐름 한 바퀴</dt><dd>어려운 버전: 카메라로 결과를 확인하고 실패하면 다시 시도</dd></div>
-      <div><dt>충전: 없음</dt><dd>어려운 버전: 충전소에서 OMX가 충전기 꽂기</dd></div>
-    </dl>
-    <p class="hint">싣기는 모방학습 정책과 정해진 동작 재생 두 가지로 수행하고, 화물 위치와 트럭 정지 오차를 흩뜨릴수록 성공률이 어떻게 달라지는지 비교합니다.</p>
-  </section>
-
-  <section class="block">
-    <h2>세 과정의 역할</h2>
+    <h2>로봇의 역할</h2>
     <div class="roles">
       <div class="role">
         <span class="label">OMX 모방학습 과정</span>
-        <h3>적재소 · OMX</h3>
-        <p>선반의 화물을 집어 트럭 적재함에 싣습니다. 트럭이 서는 자리가 매번 조금씩 달라도 학습한 정책으로 맞춥니다.</p>
-        <p class="techline">텔레오퍼레이션 · LeRobot 데이터셋 · Diffusion Policy</p>
+        <h3>적재소 · OMX 1</h3>
+        <p>섞여 들어온 화물을 종류별 칸에 나누고, 주문한 화물을 트럭 적재함에 싣습니다. 트럭이 서는 자리가 매번 조금씩 달라도 학습한 정책으로 맞춥니다.</p>
+        <p class="techline">텔레오퍼레이션 · LeRobot 데이터셋 · ACT · Diffusion Policy</p>
       </div>
       <div class="role">
         <span class="label">실물 주행로봇 SLAM · Nav2 과정</span>
-        <h3>트럭 · Pinky</h3>
+        <h3>트럭 · Pinky 2대</h3>
         <p>기지 지도를 만들고 도로망에서 길을 골라 달립니다. 막히면 돌아가고, 사람을 보면 멈추고, 정차 구역에 정밀하게 섭니다.</p>
-        <p class="techline">SLAM · Nav2 · LiDAR · Odom · OpenCV · YOLO</p>
+        <p class="techline">SLAM · Nav2 · LiDAR · Odom · YOLO</p>
       </div>
       <div class="role">
-        <span class="label">두산 로봇팔 과정</span>
-        <h3>하역장 · 두산</h3>
-        <p>카메라로 적재함과 화물을 찾아 집고, 종류별 창고 칸에 분류합니다. 주문 문장을 임무로 바꾸는 일에는 Ollama를 씁니다.</p>
-        <p class="techline">Hand-Eye 보정 · YOLO · Pick&amp;Place · dsr_ros2 · Ollama</p>
+        <span class="label">OMX 모방학습 과정</span>
+        <h3>하역장 · OMX 2</h3>
+        <p>트럭이 도크에 후진으로 붙이면, 트레일러의 화물을 집어 주문한 창고 칸에 내립니다. 팔이 내리지 못하면 도크에 붙인 것으로 임무를 마칩니다.</p>
+        <p class="techline">텔레오퍼레이션 · LeRobot 데이터셋 · ACT · Diffusion Policy</p>
+      </div>
+      <div class="role">
+        <span class="label">OMX 모방학습 과정</span>
+        <h3>충전소 · OMX 3</h3>
+        <p>트럭이 길가 충전 자리에 그대로 서면, 자석으로 붙는 충전기를 트럭의 충전구에 꽂습니다. 붙으면 트럭의 불이 켜집니다.</p>
+        <p class="techline">텔레오퍼레이션 · LeRobot 데이터셋 · ACT · 자석 충전구 모형</p>
       </div>
     </div>
-    <p class="link-note">세 과정을 잇는 숫자는 트럭의 정지 오차입니다. 트럭이 얼마나 정확히 서는지가 두 팔이 얼마나 넓게 집어야 하는지를 정합니다. 2차의 시뮬레이션 측정에서는 거리 평균 19~34 mm, 방향 평균 5~7°였습니다. 실물 값은 2차 마무리 기간에 측정합니다.</p>
   </section>
 
   <section class="block">
     <h2>모델: 자동화 컨테이너 터미널</h2>
-    <p class="lead">자동화 컨테이너 터미널의 축소판입니다. 실제 터미널에서는 운영 시스템이 무인 이송 차량에 작업을 지시하고, 한쪽 크레인이 싣고, 차량이 나르고, 반대쪽 크레인이 내려 쌓습니다.</p>
+    <p class="lead">자동화 컨테이너 터미널의 축소판입니다.<br>
+      실제 터미널에서는 운영 시스템이 무인 이송 차량에 작업을 지시하고, 한쪽 크레인이 싣고, 차량이 나르고, 반대쪽 크레인이 내려 쌓습니다.<br>
+      다만 터미널의 차량은 대체로 정해진 경로로만 움직이고 후진으로 대지 않습니다.<br>
+      막힌 길을 돌아가는 것은 창고의 자율 이동 로봇에서, 도크와 차고에 후진으로 대는 것은 물류센터의 트럭에서 가져왔습니다.</p>
     <dl class="pairs">
       <div><dt>관제센터가 주문을 트럭에 나눠 줌</dt><dd>운영 시스템이 무인 이송 차량에 작업 지시</dd></div>
-      <div><dt>적재소에서 싣고, 하역장에서 내려 분류</dt><dd>안벽 크레인이 싣고, 야드 크레인이 내려 쌓음</dd></div>
+      <div><dt>적재소에서 나눠 싣고, 하역장에서 내림</dt><dd>안벽 크레인이 싣고, 야드 크레인이 내려 쌓음</dd></div>
       <div><dt>트럭이 팔 앞에 정확히 섬</dt><dd>차량이 크레인 아래 정해진 자리에 섬</dd></div>
       <div><dt>정차 구역이 차 있으면 대기선에서 기다림</dt><dd>구간 점유와 대기 관리</dd></div>
-      <div><dt>앞으로 들어와 앞으로 나가는 정차 구역</dt><dd>크레인 아래 차로도 통과형</dd></div>
+      <div><dt>길이 막히면 스스로 돌아감</dt><dd>터미널 차량은 정해진 경로. 창고의 자율 이동 로봇에 가까운 기능</dd></div>
+      <div><dt>적재소와 충전소는 앞으로 들어와 앞으로 나감</dt><dd>크레인 아래 차로도 통과형</dd></div>
+      <div><dt>하역장 도크와 차고에는 후진으로 댐</dt><dd>터미널에는 없는 동작. 물류센터의 트럭 도크 방식</dd></div>
       <div><dt>사람을 보면 멈춤, 충전소</dt><dd>안전 정지, 배터리 충전·교체소</dd></div>
     </dl>
-    <p class="hint">실제와 다른 점</p>
-    <ul class="differs">
-      <li>문장으로 주문하기: 실제 작업 지시는 운영 시스템에서 자동으로 나옵니다. 운영자 화면의 편의 기능으로 봅니다.</li>
-      <li>막히면 스스로 돌아가기: 실제 터미널의 차량은 대체로 정해진 경로로 움직입니다. 창고의 자율 이동 로봇에 가까운 기능입니다.</li>
-      <li>모방학습으로 싣기: 현장에서는 아직 연구 단계의 방식입니다.</li>
-    </ul>
   </section>
 
   <section class="block">
-    <h2>도전 과제: 트레일러를 달고 후진으로 정차 구역에 대기</h2>
-    <p class="lead">꺾이는 트레일러는 후진할 때 스스로 접히려 합니다. 꺾인 각도를 계속 재면서 바로잡아야 곧게 들어갑니다. 필수 시연은 후진 없이 진행되므로 실패해도 전체에는 영향이 없습니다.</p>
-    <div class="rev">
-      <figure>
-        <canvas id="rev-open" role="img" aria-label="바로잡지 않고 후진하는 트럭. 트레일러가 점점 꺾여 접힙니다."></canvas>
-        <figcaption><b>바로잡지 않을 때</b><span id="rev-open-cap">조금 틀어진 채 후진하면 점점 더 꺾입니다.</span></figcaption>
-      </figure>
-      <figure>
-        <canvas id="rev-ctrl" role="img" aria-label="꺾인 각도를 재며 후진하는 트럭. 트레일러가 정차 구역에 곧게 들어갑니다."></canvas>
-        <figcaption><b>꺾인 각도를 재며 바로잡을 때</b><span id="rev-ctrl-cap">트레일러의 기둥을 라이다로 읽어 각도를 잽니다.</span></figcaption>
-      </figure>
-    </div>
-    <ol class="stages">
-      <li>꺾이는 트레일러를 만들고 꺾인 각도를 잽니다. 기둥을 라이다로 읽는 방법은 실물 확인이 필요합니다.</li>
-      <li>곧게 30 cm 후진합니다.</li>
-      <li>정차 구역에 후진으로 대고 정지 오차를 잽니다.</li>
-    </ol>
-    <p class="hint">원리를 보여 주는 그림입니다. 2차 마무리 기간에 상자 트레일러를 수동 조종으로 후진해 보고 착수 여부를 정합니다.</p>
-  </section>
-
-  <section class="block">
-    <h2>8주 일정</h2>
-    <div class="scale" aria-label="기간 비율">
-      <div style="flex: 0.6">2차 3일</div>
-      <div style="flex: 2">OMX 과정 2주</div>
-      <div style="flex: 6">최종 6주</div>
-    </div>
+    <h2>6주 일정</h2>
     <ol class="weeks">
-      <li><span class="wk">0주 · 2차 남은 3일</span><h3>2차 마무리</h3><p>SLAM·Nav2 실측과 튜닝 기록, 실물 정지 오차, 두산 도달 범위 실측. 전체 연결의 뼈대를 시뮬레이션에서 확인</p></li>
-      <li><span class="wk">1주 · OMX 과정</span><h3>텔레오퍼레이션</h3><p>3일 안에 화물과 적재함 규격 확정과 제작. 뼈대를 실물 트럭으로 확인</p></li>
-      <li><span class="wk">2주 · OMX 과정</span><h3>싣기 정책</h3><p>데이터 수집, 학습, 성공률 보고서</p><span class="tag gate">판단: 두산이 적재함에 닿는가</span></li>
-      <li><span class="wk">3주</span><h3>싣기 연결</h3><p>적재소 제어기 연결. 기지 제작과 SLAM 지도 작성</p></li>
-      <li><span class="wk">4주</span><h3>하역 연결</h3><p>하역장 제어기 연결. 화물 하나가 팔 두 대를 거쳐 끝까지 이동</p><span class="tag gate">판단: 적재·하역 각각 5회 중 3회</span></li>
-      <li><span class="wk">5주</span><h3>쉬운 버전</h3><p>사람 손 없이 연속 3회 성공</p><span class="tag must">중간 목표</span></li>
-      <li><span class="wk">6주</span><h3>어려운 버전</h3><p>트럭 2대, 표지 분류, 흩어 놓은 화물, 문장 주문, 우회, 사람 인식</p></li>
-      <li><span class="wk">7주</span><h3>측정과 보완</h3><p>20회 이상 반복 측정, 실험 네 가지, 주요 실패 원인 수정. 일정이 되면 후진 접안</p></li>
-      <li><span class="wk">8주</span><h3>시연</h3><p>리허설, 영상, 보고서</p></li>
+      <li><span class="wk">1주</span><h3>뼈대</h3><p>사람이 팔 역할을 하며 실물 트럭으로 한 바퀴. 화물·적재함·충전구 규격 확정</p><span class="tag gate">판단: 뼈대가 한 바퀴 도는가</span></li>
+      <li><span class="wk">2주</span><h3>기지와 정책</h3><p>기지 제작과 SLAM 지도 작성. 실제 트럭으로 상차 데이터 수집과 학습. 도크에 후진으로 붙이기</p><span class="tag gate">판단: 상차 5회 중 3회</span></li>
+      <li><span class="wk">3주</span><h3>팔 연결</h3><p>적재소 제어기 연결. 하차와 충전기 꽂기의 수집, 첫 학습, 단독 시험. 분류 데이터 수집</p><span class="tag gate">판단: 하차와 충전을 넣을 수 있는가</span></li>
+      <li><span class="wk">4주</span><h3>첫 자동 한 바퀴</h3><p>트럭 1대, 화물 1종으로 주문부터 상차, 운반, 하역장 도크 접안까지 사람 손 없이 연속 3회</p><span class="tag must">시연의 최소선</span></li>
+      <li><span class="wk">5주</span><h3>전체 시나리오</h3><p>분류, 화물 2~3종, 트럭 2대, 우회, 사람 인식, 하차, 충전, 차고 후진 주차를 하나씩 더함</p></li>
+      <li><span class="wk">6주</span><h3>측정과 시연</h3><p>20회 이상 반복 측정, 실험 네 가지, 리허설, 영상, 보고서</p></li>
     </ol>
   </section>
 
-  <section class="block">
-    <h2>일정이 부족할 때 범위를 줄이는 순서</h2>
-    <ol class="cuts">
-      <li>트레일러 후진 접안</li>
-      <li>충전소</li>
-      <li>트럭 2대</li>
-      <li>LLM (화면 버튼으로 대체)</li>
-      <li>분류 (하역만)</li>
-      <li>두산 하역 (OMX가 하역까지)</li>
-    </ol>
-  </section>
-
-  <footer>자세한 내용은 tinyhaul 저장소의 제안서(docs/plan.md)와 기술 요구사항(docs/trd.md)에 있습니다.</footer>
+  <footer>자세한 내용은 tinyhaul 저장소의 PRD(docs/prd.md), 기능명세(docs/functional-spec.md), 기술 요구사항(docs/trd.md), 수행 계획(docs/plan.md)에 있습니다.</footer>
 </div>
 
 <script>
 (function () {
   'use strict';
-  var W = 1800, H = 1200, SPEED = 260, TURN = 5.2, STOPX = 1050;
+  var FIL = 95;                                                               // 모퉁이를 돌기 시작하는 거리
+  var TK = 0.75;                                                               // 트럭 크기 비율. 판을 2400 × 1600 mm로 키운 것에 해당
+  var W = 1800, H = 1200, SPEED = 260, TURN = 5.2, STOPX = 1050, WALK = 3.2;   // 건널목 위치, 길 하나를 건너는 시간
   var $ = function (s) { return document.querySelector(s); };
   var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
   var canvas = $('#yard'), ctx = canvas.getContext('2d'), wrapEl = $('#wrap'), captionEl = $('#caption');
@@ -355,14 +298,14 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
 
   // ---- 도로 그래프 (일방통행: 서쪽 도로는 아래로, 가운데·남쪽 도로는 오른쪽으로, 동쪽 도로는 위로, 북쪽 도로는 왼쪽으로)
   var NODES = {
-    NE: [1420, 330], CI: [1400, 330], CO: [1140, 330], AI: [1120, 330], BI: [830, 330], AO: [780, 330], LW: [560, 330], NW: [380, 330],
+    NE: [1420, 330], CH: [1220, 330], AO: [780, 330], LW: [560, 330], NW: [380, 330],
     LD: [380, 500], WM: [380, 640], SW: [380, 950], SE: [1420, 950], UWs: [1420, 830], EM: [1420, 640], UWm: [1180, 640], UD: [1420, 440],
-    bayA: [940, 140], bayB: [650, 140], bayC: [1230, 140]
+    bayA: [960, 155], bayB: [640, 155]
   };
-  var EDGES = [['NE', 'CI'], ['CI', 'CO'], ['CO', 'AI'], ['AI', 'BI'], ['BI', 'AO'], ['AO', 'LW'], ['LW', 'NW'],
+  var EDGES = [['NE', 'CH'], ['CH', 'AO'], ['AO', 'LW'], ['LW', 'NW'],
     ['NW', 'LD'], ['LD', 'WM'], ['WM', 'SW'], ['WM', 'UWm'], ['UWm', 'EM'], ['SW', 'SE'], ['SE', 'UWs'], ['UWs', 'EM'],
-    ['EM', 'UD'], ['UD', 'NE'], ['CI', 'bayC'], ['bayC', 'CO'], ['AI', 'bayA'], ['bayA', 'AO'], ['BI', 'bayB'], ['bayB', 'LW']];
-  var BAYS = { bayA: 1, bayB: 1, bayC: 1 };
+    ['EM', 'UD'], ['UD', 'NE']];
+  var BAYS = { bayA: 1, bayB: 1 };
   var ADJ = {};
   EDGES.forEach(function (e) { (ADJ[e[0]] = ADJ[e[0]] || []).push(e[1]); });
   var BLOCKS = {
@@ -371,13 +314,9 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
   };
   var STEP_NAMES = ['order', 'dispatch', 'load', 'haul', 'unload', 'return'];
   var LEVELS = {
-    1: { trucks: 1, light: false, autoBlock: false, typing: false, charge: false, roads: false, hard: false,
-      text: '빨간 상자 1개를 A 창고로', orderLabel: '주문 · 화면에서 선택',
-      missions: [['red', 'A', 0]], desc: '쉬운 버전: 트럭 1대, 색으로 구분한 화물 1종, 화면에서 주문. 5주차의 중간 목표입니다.' },
-    2: { trucks: 2, light: true, autoBlock: true, typing: true, charge: true, roads: true, hard: true,
-      text: '위험물 두 개는 A 창고로, 냉장 화물 하나는 B 창고로 보내 줘.', orderLabel: '주문 · 문장 입력',
-      missions: [['haz', 'A', 0], ['haz', 'A', 0], ['cold', 'B', 1]],
-      desc: '어려운 버전: 표지로 분류, 흩어 놓은 화물 싣기, 실패하면 다시 시도, 트럭 2대와 정차 구역 대기, 문장 주문, 사람 인식, 우회, 충전.' }
+    2: { trucks: 2, light: true, autoBlock: true, typing: false, charge: true, roads: true, hard: true,
+      text: '위험물 1개 → A 창고, 냉장 화물 1개 → B 창고', orderLabel: '주문 · 화면에서 선택',
+      missions: [['haz', 'A', 0], ['cold', 'B', 1]] }
   };
   var COLOR_NAME = { red: '빨간 상자', blue: '파란 상자', green: '초록 상자', haz: '위험물', cold: '냉장 화물' };
   var COLOR_SHORT = { red: '빨강', blue: '파랑', green: '초록', haz: '위험물', cold: '냉장' };
@@ -408,9 +347,10 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
   }
 
   // ---- 상태
-  var level = 2, S = null, omx, doosan, omx2;
+  var level = 2, S = null, omx, omxU, omx2;
   function makeArm(base, len, rest, sign) { return { base: base, l1: len, l2: len, rest: rest, sign: sign, tip: rest.slice(), phases: [], ph: null, busy: false, held: null }; }
   function armRun(arm, phases) { arm.phases = phases.slice(); arm.ph = null; arm.busy = true; }
+  function armQueue(arm, phases) { if (arm.busy) arm.phases = arm.phases.concat(phases); else armRun(arm, phases); }
   function tickArm(arm, dt) {
     if (!arm.ph) {
       if (!arm.phases.length) { arm.busy = false; return; }
@@ -424,25 +364,26 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     arm.tip = [ph.from[0] + (ph.to[0] - ph.from[0]) * e, ph.from[1] + (ph.to[1] - ph.from[1]) * e];
     if (u >= 1) { arm.ph = null; if (ph.end) ph.end(); if (!arm.phases.length && !arm.ph) arm.busy = false; }
   }
-  function say(text) { if (S.check !== null && S.check !== undefined && text.indexOf('적재함이 비어') < 0) return; S.caption = text; }
+  function say(text) { S.caption = text; }
 
   function reset() {
     var cfg = LEVELS[level];
     omx = makeArm([196, 392], 125, [236, 300], 1);
-    doosan = makeArm([1640, 470], 140, [1575, 300], -1);
-    omx2 = makeArm([1392, 78], 110, [1346, 62], -1);
+    omxU = makeArm([1700, 470], 140, [1660, 392], -1);
+    omx2 = makeArm([1250, 150], 110, [1300, 120], -1);
     S = { cfg: cfg, t: 0, phase: 'order', phaseT: 0, ready: true, typed: 0, parsed: false, assigned: false,
-      missions: cfg.missions.map(function (m) { return { c: m[0], dest: m[1], truck: m[2], onShelf: true, loaded: false, done: false }; }),
+      missions: cfg.missions.map(function (m) { return { c: m[0], dest: m[1], truck: m[2], onShelf: true, sorted: false, inHand: false, loaded: false, done: false }; }),
       trucks: [], docks: { LD: null, UD: null }, blocks: { mid: false, south: false }, autoBlockDone: false,
-      light: { red: false, until: 0, served: {} }, yoloLight: false, bins: { A: [], B: [] }, detect: null, charging: null,
+      walk: { south: { ys: [1092, 822], pos: 0, red: false, until: 0, served: {}, seen: false }, mid: { ys: [486, 772], pos: 0, red: false, until: 0, served: {}, seen: false } }, yoloLight: false, bins: { A: [], B: [] }, detect: null, charging: null,
       caption: '재생을 누르면 주문부터 복귀까지 한 바퀴를 보여 줍니다.' };
     for (var i = 0; i < cfg.trucks; i++) S.trucks.push(makeTruck(i, cfg));
   }
   function makeTruck(i, cfg) {
     var bay = i === 0 ? 'bayA' : 'bayB', p = NODES[bay];
-    var tasks = [{ k: 'goto', to: 'LD' }, { k: 'load' }, { k: 'goto', to: 'UD' }, { k: 'unload' }];
-    if (cfg.charge && i === 0) tasks.push({ k: 'goto', to: 'bayC' }, { k: 'charge' });
-    tasks.push({ k: 'goto', to: bay }, { k: 'park' });
+    var out = i === 0 ? 'AO' : 'LW';
+    var tasks = [{ k: 'curve', to: [p[0] - (i === 0 ? 170 : 150), 330], node: out, gate: 'LD' }, { k: 'goto', to: 'LD' }, { k: 'load' }, { k: 'goto', to: 'UD' }, { k: 'back' }, { k: 'unload' }];
+    if (cfg.charge) tasks.push({ k: 'goto', to: 'CH' }, { k: 'charge' });   // 충전소는 길가: 북쪽 도로에 그대로 선다
+    tasks.push({ k: 'goto', to: i === 0 ? 'AO' : 'LW' }, { k: 'back', bay: bay }, { k: 'park' });   // 차고를 지나친 뒤 후진으로 넣는다
     var manifest = [];
     cfg.missions.forEach(function (m, mi) { if (m[2] === i) manifest.push(mi); });
     return { i: i, name: i === 0 ? 'A' : 'B', bay: bay, x: p[0], y: p[1], th: Math.PI, node: bay, edge: null, route: [], goal: null,
@@ -483,12 +424,18 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
       tr.goal = task.to; tr.mode = 'drive';
       if (task.to === 'LD') { tr.stage = 'toLoad'; say('트럭 ' + tr.name + '가 차고를 나와 적재소로 갑니다.'); }
       else if (task.to === 'UD') { tr.stage = 'haul'; say('트럭 ' + tr.name + '가 화물을 싣고 하역장으로 출발합니다.'); }
-      else if (task.to === 'bayC') { tr.stage = 'return'; say('트럭 ' + tr.name + '가 충전소에 들릅니다.'); }
+      else if (task.to === 'CH') { tr.stage = 'return'; say('트럭 ' + tr.name + '가 길가 충전소에 섭니다.'); }
       else { tr.stage = 'return'; say('트럭 ' + tr.name + '가 차고로 돌아갑니다.'); }
       plan(tr);
-    } else if (task.k === 'load') { tr.mode = 'dock'; tr.stage = 'load'; startLoad(tr); }
+    } else if (task.k === 'curve') { tr.mode = 'curve'; tr.curve = { to: task.to, node: task.node, charger: task.charger, gate: task.gate, t: -1 }; }
+    else if (task.k === 'load') { tr.mode = 'dock'; tr.stage = 'load'; startLoad(tr); }
+    else if (task.k === 'back') {
+      tr.mode = 'back'; tr.back = { ph: 'fwd', t: 0, x0: tr.x, bay: task.bay };
+      if (task.bay) { tr.stage = 'return'; say('트럭 ' + tr.name + '가 차고를 지나친 뒤 후진으로 들어갑니다. 다음에는 앞으로 바로 나옵니다.'); }
+      else { tr.stage = 'unload'; say('트럭 ' + tr.name + '가 하역장 도크를 지나친 뒤 후진으로 붙입니다.'); }
+    }
     else if (task.k === 'unload') { tr.mode = 'dock'; tr.stage = 'unload'; startUnload(tr); }
-    else if (task.k === 'charge') { tr.mode = 'dock'; startCharge(tr); }
+    else if (task.k === 'charge') { tr.mode = 'dock'; tr.align = true; startCharge(tr); }
     else { tr.mode = 'parked'; tr.stage = 'parked'; }
   }
   function gateHold(tr, dock, text) {
@@ -508,14 +455,41 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
       var ahead = (b.pos[0] - tr.x) * Math.cos(tr.th) + (b.pos[1] - tr.y) * Math.sin(tr.th);
       if (ahead > 0 && ahead < 200) return '장애물';
     }
-    if (S.cfg.light && S.light.red && tr.edge === 'SW>SE' && tr.x >= STOPX - 98 && tr.x <= STOPX - 80) return '사람 대기';
+    var ry = CROSS[tr.edge];                                                  // 건널목이 있는 길: 사람이 그 길을 건너는 동안 멈춘다
+    if (S.cfg.light && ry && S.walk[ry].red && tr.x >= STOPX - 98 && tr.x <= STOPX - 80) return '사람 대기';
     if (tr.prox) return '앞차 대기';
     return '';
+  }
+  var CROSS = { 'SW>SE': 'south', 'WM>UWm': 'mid' };
+  // 건널목마다 사람이 한 명 있고, 그 길만 오간다
+  function personY(k) {
+    var w = S.walk[k], y = w.ys[w.pos];
+    if (w.red) { var u = Math.max(0, Math.min(1, 1 - (w.until - S.t) / WALK)); y += (w.ys[1 - w.pos] - y) * u; }
+    return y;
+  }
+  function startWalk(k) { var w = S.walk[k]; if (w.red) return false; w.red = true; w.until = S.t + WALK; return true; }
+  function tickWalk() {
+    Object.keys(S.walk).forEach(function (k) {
+      var w = S.walk[k];
+      if (w.red && S.t >= w.until) { w.red = false; w.pos = 1 - w.pos; say('사람이 길을 다 건넜습니다.'); }
+    });
   }
   function driveTruck(tr, dt) {
     if (tr.stuck) {
       tr.wait = '길 없음'; tr.retry -= dt;
       if (tr.retry <= 0) { tr.retry = 0.5; plan(tr); }
+      return;
+    }
+    if (tr.fil) {                                                             // 모퉁이를 곡선으로 도는 중
+      var f = tr.fil;
+      if (tr.prox) { tr.wait = '앞차 대기'; return; }
+      f.u = Math.min(1, f.u + SPEED * 0.75 * dt / f.len);
+      var v = 1 - f.u;
+      tr.x = v * v * f.a[0] + 2 * v * f.u * f.c[0] + f.u * f.u * f.b[0];
+      tr.y = v * v * f.a[1] + 2 * v * f.u * f.c[1] + f.u * f.u * f.b[1];
+      tr.th = Math.atan2(v * (f.c[1] - f.a[1]) + f.u * (f.b[1] - f.c[1]), v * (f.c[0] - f.a[0]) + f.u * (f.b[0] - f.c[0]));
+      if (tr.sinceDock) tr.sinceDock.d += SPEED * 0.75 * dt;
+      if (f.u >= 1) tr.fil = null;
       return;
     }
     if (!tr.route.length) { tr.edge = null; nextTask(tr); return; }
@@ -534,6 +508,19 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     if (hold) { tr.wait = hold; return; }
     if (!tr.edge) tr.edge = tr.node + '>' + nid;
     var step = SPEED * dt, moved = Math.min(step, d);
+    var nx = tr.route[1] && NODES[tr.route[1]];
+    if (nx && d <= FIL && d > step && Math.abs(wrapAngle(Math.atan2(nx[1] - p[1], nx[0] - p[0]) - tr.th)) > 0.5) {
+      tr.route.shift(); tr.node = nid; tr.edge = null; plan(tr);               // 모퉁이 앞: 도착한 것으로 보고 다음 길을 정한 뒤 곡선으로 돈다
+      var q = tr.route.length && NODES[tr.route[0]];
+      if (q) {
+        var ql = Math.hypot(q[0] - p[0], q[1] - p[1]), r2 = Math.min(d, ql * 0.45);
+        if (Math.abs(wrapAngle(Math.atan2(q[1] - p[1], q[0] - p[0]) - tr.th)) > 0.5) {
+          tr.edge = nid + '>' + tr.route[0];
+          tr.fil = { a: [tr.x, tr.y], c: p, b: [p[0] + (q[0] - p[0]) / ql * r2, p[1] + (q[1] - p[1]) / ql * r2], u: 0, len: (d + r2) * 0.85 };
+        }
+      }
+      return;
+    }
     if (d <= step) {
       tr.x = p[0]; tr.y = p[1]; tr.route.shift(); tr.node = nid; tr.edge = null;
       if (S.cfg.autoBlock && !S.autoBlockDone && tr.i === 0 && nid === 'UWm') { S.autoBlockDone = true; setBlock('mid', true); }
@@ -541,13 +528,72 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     } else { tr.x += dx / d * step; tr.y += dy / d * step; }
     if (tr.sinceDock) {
       tr.sinceDock.d += moved;
-      if (tr.sinceDock.d >= 450) { if (S.docks[tr.sinceDock.dock] === tr.i) S.docks[tr.sinceDock.dock] = null; tr.sinceDock = null; }
+      if (tr.sinceDock.d >= (tr.sinceDock.dock === 'UD' ? 180 : 450)) { if (S.docks[tr.sinceDock.dock] === tr.i) S.docks[tr.sinceDock.dock] = null; tr.sinceDock = null; }
+    }
+  }
+  // ---- 하역장 도크: 앞으로 지나친 뒤 뒤로 돌아 들어간다
+  // ---- 차고와 충전소: 길과 칸 사이를 S자 곡선으로 드나든다 (앞을 본 채로)
+  function curveTruck(tr, dt) {
+    var c = tr.curve;
+    if (c.t < 0) {
+      var d0 = wrapAngle(Math.PI - tr.th);
+      tr.th = wrapAngle(tr.th + Math.max(-TURN * dt, Math.min(TURN * dt, d0)));
+      if (Math.abs(d0) > 0.05) return;
+      if (c.charger && S.trucks.some(function (o) { return o !== tr && Math.hypot(o.x - c.to[0], o.y - c.to[1]) < 240; })) {
+        if (!tr.said.chg) { tr.said.chg = true; say('트럭 ' + tr.name + '는 충전소가 빌 때까지 기다립니다.'); }
+        tr.wait = '충전 대기'; return;
+      }
+      if (c.gate && gateHold(tr, c.gate, '트럭 ' + tr.name + '는 적재소가 빌 때까지 차고에서 기다립니다.')) { tr.wait = '정차 대기'; return; }
+      c.t = 0; c.x0 = tr.x; c.y0 = tr.y;
+    }
+    c.t += dt;
+    var u = Math.min(1, c.t / 2.4), e = u * u * (3 - 2 * u), ddx = c.to[0] - c.x0, ddy = c.to[1] - c.y0;
+    tr.x = c.x0 + ddx * e; tr.y = c.y0 + ddy * e * e * (3 - 2 * e);
+    tr.th = Math.atan2(ddy * 6 * e * (1 - e), ddx);
+    if (u >= 1) { tr.th = Math.PI; tr.node = c.node; tr.edge = null; tr.curve = null; nextTask(tr); }
+  }
+  var DOCK = { y0: 340, x1: 1486, y1: 440, T: 2.8 };
+  function backTruck(tr, dt) {
+    var b = tr.back;
+    if (b.bay) {                                                              // 차고: 길에서 비스듬히 뒤로 들어가 다시 앞을 본다
+      var bp = NODES[b.bay], sx = bp[0] - 230;
+      if (b.ph === 'fwd') {
+        var d0 = wrapAngle(Math.PI - tr.th);
+        tr.th = wrapAngle(tr.th + Math.max(-TURN * dt, Math.min(TURN * dt, d0)));
+        if (Math.abs(d0) < 0.05) tr.x = Math.max(sx, tr.x - SPEED * 0.7 * dt);
+        if (tr.x <= sx && Math.abs(d0) < 0.05) { b.ph = 'arc'; b.t = 0; b.x0 = tr.x; b.y0 = tr.y; }
+      } else {
+        b.t += dt;
+        var ub = Math.min(1, b.t / 3.2), eb = ub * ub * (3 - 2 * ub);
+        tr.x = b.x0 + (bp[0] - b.x0) * eb;
+        tr.y = b.y0 + (bp[1] - b.y0) * eb * eb * (3 - 2 * eb);
+        tr.th = Math.atan2(-(bp[1] - b.y0) * 6 * eb * (1 - eb), -(bp[0] - b.x0));
+        if (ub >= 1) { tr.th = Math.PI; tr.node = b.bay; tr.edge = null; tr.back = null; nextTask(tr); }
+      }
+      return;
+    }
+    if (b.ph === 'fwd') {
+      var diff = wrapAngle(-Math.PI / 2 - tr.th);
+      tr.th = wrapAngle(tr.th + Math.max(-TURN * dt, Math.min(TURN * dt, diff)));
+      tr.y = Math.max(DOCK.y0, tr.y - SPEED * 0.7 * dt);
+      if (tr.y <= DOCK.y0) { b.ph = 'arc'; b.t = 0; b.x0 = tr.x; }
+    } else {
+      b.t += dt;
+      var u = Math.min(1, b.t / DOCK.T), e = u * u * (3 - 2 * u);
+      tr.th = wrapAngle(-Math.PI / 2 - e * Math.PI / 2);
+      tr.x = b.x0 + (DOCK.x1 - b.x0) * e * e;
+      tr.y = DOCK.y0 + (DOCK.y1 - DOCK.y0) * Math.sin(e * Math.PI / 2);
+      if (u >= 1) { tr.back = null; nextTask(tr); }
     }
   }
   function tickTruck(tr, dt) {
     tr.wait = '';
     if (tr.mode === 'idle') { if (S.t >= tr.startAt) nextTask(tr); return; }
     if (tr.mode === 'drive') { driveTruck(tr, dt); return; }
+    if (tr.mode === 'back') { backTruck(tr, dt); return; }
+    if (tr.mode === 'curve') { curveTruck(tr, dt); return; }
+    if (tr.mode === 'dock' && tr.align) { var da = wrapAngle(Math.PI - tr.th); tr.th = wrapAngle(tr.th + Math.max(-TURN * dt, Math.min(TURN * dt, da))); }
+    if (tr.mode !== 'dock') tr.align = false;
     if (tr.mode === 'parked') { var diff = wrapAngle(Math.PI - tr.th); tr.th = wrapAngle(tr.th + Math.max(-TURN * dt, Math.min(TURN * dt, diff))); }
   }
   function proximity() {
@@ -566,11 +612,28 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     T.forEach(function (a) { if (a.prox && a.prox.prox === a && a.i < a.prox.i) a.prox = null; });
   }
   function trayPos(tr, k, n) {
-    var lx = -122, ly = n <= 1 ? 0 : (k === 0 ? -26 : 26), c = Math.cos(tr.th), s = Math.sin(tr.th);
+    var lx = -122 * TK, ly = n <= 1 ? 0 : (k === 0 ? -19 : 19), c = Math.cos(tr.th), s = Math.sin(tr.th);
     return [tr.x + lx * c - ly * s, tr.y + lx * s + ly * c];
   }
-  var SCATTER = [[82, 322, 0.5], [110, 392, -0.35], [86, 450, 0.9]];
-  function shelfPos(mi) { return S.cfg.hard ? SCATTER[mi % 3] : [96, 326 + mi * 56]; }
+  var INLET = [[70, 292, 0.5], [118, 304, -0.35], [88, 322, 0.9]];
+  function slotPos(mi) {
+    var m = S.missions[mi], idx = 0;
+    for (var i = 0; i < mi; i++) if (S.missions[i].c === m.c) idx++;
+    return [72 + idx * 48, m.c === 'cold' ? 482 : 420];
+  }
+  function shelfPos(mi) { return S.missions[mi].sorted ? slotPos(mi) : INLET[mi % 3]; }
+  // ---- 분류: 입고 트레이의 화물을 종류별 칸으로
+  function startSort() {
+    var ph = [];
+    S.missions.forEach(function (m, mi) {
+      ph.push({ to: function () { return INLET[mi % 3]; }, dur: 0.6 },
+        { dur: 0.2, end: function () { m.inHand = true; omx.held = m.c; } },
+        { to: function () { return slotPos(mi); }, dur: 0.6 },
+        { dur: 0.2, end: function () { omx.held = null; m.inHand = false; m.sorted = true; } });
+    });
+    ph.push({ to: function () { return omx.rest; }, dur: 0.5 });
+    armRun(omx, ph);
+  }
   function binPos(dest) {
     var n = S.bins[dest].length, x0 = 1683, y0 = dest === 'A' ? 298 : 628;
     return [x0 + (n % 2) * 48, y0 + Math.floor(n / 2) * 48];
@@ -578,15 +641,8 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
 
   // ---- 정차 구역 작업
   function startLoad(tr) {
-    say(S.cfg.hard ? 'OMX가 흩어진 화물을 카메라로 보고 집어 적재함의 정해진 칸에 싣습니다.' : 'OMX가 모방학습 정책으로 화물을 적재함에 싣습니다.');
+    say('적재소의 OMX가 주문한 화물을 종류별 칸에서 집어 적재함에 싣습니다.');
     var n = tr.manifest.length, ph = [];
-    if (S.cfg.hard && tr.i === 0) {
-      var first = tr.manifest[0];
-      ph.push({ to: function () { return shelfPos(first); }, dur: 0.8 }, { dur: 0.28 },
-        { to: function () { return trayPos(tr, 0, n); }, dur: 1.0,
-          end: function () { S.check = tr.i; say('카메라로 보니 적재함이 비어 있습니다. 화물을 놓쳤습니다. 다시 시도합니다.'); } },
-        { dur: 3.0, end: function () { S.check = null; } });
-    }
     tr.manifest.forEach(function (mi, k) {
       var m = S.missions[mi];
       ph.push({ to: function () { return shelfPos(mi); }, dur: 0.8 },
@@ -595,28 +651,27 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
         { dur: 0.28, end: function () { omx.held = null; tr.cargo.push({ c: m.c, m: mi, k: k, gone: false }); m.loaded = true; } });
     });
     ph.push({ to: function () { return omx.rest; }, dur: 0.6, end: function () { nextTask(tr); } });
-    armRun(omx, ph);
+    armQueue(omx, ph);
   }
   function startUnload(tr) {
-    S.detect = tr.i;
-    say('두산의 카메라가 적재함과 화물을 찾습니다.');
     var n = tr.manifest.length;
-    var ph = [{ dur: 1.4, end: function () { say(S.cfg.hard ? '두산이 표지를 읽고 화물을 집어 창고 칸에 분류합니다.' : S.cfg.trucks > 1 ? '두산이 화물을 집어 색깔별 창고 칸에 분류합니다.' : '두산이 화물을 집어 창고 칸에 내립니다.'); } }];
+    say('하역장의 OMX가 화물을 집어 주문한 창고 칸에 내립니다.');
+    var ph = [{ dur: 0.5 }];
     tr.cargo.slice().reverse().forEach(function (item) {
       var m = S.missions[item.m];
       ph.push({ to: function () { return trayPos(tr, item.k, n); }, dur: 0.9 },
-        { dur: 0.28, end: function () { item.gone = true; doosan.held = item.c; S.detect = null; } },
+        { dur: 0.28, end: function () { item.gone = true; omxU.held = item.c; } },
         { to: function () { return binPos(m.dest); }, dur: 1.1 },
-        { dur: 0.28, end: function () { doosan.held = null; S.bins[m.dest].push(item.c); m.done = true; } });
+        { dur: 0.28, end: function () { omxU.held = null; S.bins[m.dest].push(item.c); m.done = true; } });
     });
-    ph.push({ to: function () { return doosan.rest; }, dur: 0.6, end: function () { nextTask(tr); } });
-    armRun(doosan, ph);
+    ph.push({ to: function () { return omxU.rest; }, dur: 0.6, end: function () { nextTask(tr); } });
+    armRun(omxU, ph);
   }
   function startCharge(tr) {
-    say('충전소에서 OMX가 충전기를 꽂습니다.');
+    say('충전소의 팔이 자석 충전기를 꽂습니다. 붙으면 충전이 시작됩니다.');
     var port = function () {
       var dx = omx2.base[0] - tr.x, dy = omx2.base[1] - tr.y, d = Math.hypot(dx, dy);
-      return [tr.x + dx / d * 74, tr.y + dy / d * 74];
+      return [tr.x + dx / d * 74 * TK, tr.y + dy / d * 74 * TK];
     };
     armRun(omx2, [{ to: port, dur: 0.9, end: function () { S.charging = tr.i; } }, { dur: 2.4, end: function () { S.charging = null; } },
       { to: function () { return omx2.rest; }, dur: 0.7, end: function () { nextTask(tr); } }]);
@@ -632,31 +687,31 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
   function tickLight() {
     S.yoloLight = false;
     if (!S.cfg.light) return;
-    var L = S.light;
+    S.walk.south.seen = S.walk.mid.seen = false;
     S.trucks.forEach(function (tr) {
-      if (tr.edge !== 'SW>SE') return;
-      var gap = STOPX - tr.x;
-      if (gap > 70 && gap < 560) S.yoloLight = true;
-      if (gap > 200 && gap < 520 && !L.served[tr.i] && !L.red) {
-        L.red = true; L.until = S.t + 3.4; L.served[tr.i] = true;
+      var k = CROSS[tr.edge];
+      if (!k) return;
+      var w = S.walk[k], gap = STOPX - tr.x;
+      if (gap > 70 && gap < 560) { S.yoloLight = true; w.seen = true; }
+      if (k === 'south' && gap > 200 && gap < 520 && !w.served[tr.i] && !w.red) {
+        startWalk(k); w.served[tr.i] = true;
         say('트럭 ' + tr.name + '가 카메라로 사람을 보고 건널목 앞에 멈춥니다.');
       }
     });
-    if (L.red && S.t >= L.until) { L.red = false; say('사람이 지나갔습니다. 다시 출발합니다.'); }
   }
 
   // ---- 한 걸음
   function setPhase(p) { S.phase = p; S.phaseT = 0; }
   function tick(dt) {
     S.ready = false;
-    S.t += dt; S.phaseT += dt;
+    S.t += dt; S.phaseT += dt; tickWalk();
     var cfg = S.cfg, len = cfg.text.length;
     if (S.phase === 'order') {
-      if (S.phaseT < dt * 1.5) say(level === 1 ? '화면에서 주문을 넣습니다.' : '운영자가 문장으로 주문합니다.');
+      if (S.phaseT < dt * 1.5) { startSort(); say('적재소의 OMX가 섞여 들어온 화물을 종류별 칸에 나눕니다.'); }
       S.typed = cfg.typing ? Math.min(len, Math.floor(S.phaseT / 0.055)) : len;
-      if (S.typed >= len && S.phaseT > (cfg.typing ? len * 0.055 : 0) + 0.7) {
+      if (S.typed >= len && S.phaseT > (cfg.typing ? len * 0.055 : 0) + 2.6) {
         setPhase('parse');
-        say(cfg.typing ? 'LLM이 문장을 임무 ' + cfg.missions.length + '개로 바꿉니다.' : '주문을 임무로 등록합니다.');
+        say('화면에서 화물 ' + cfg.missions.length + '개를 주문합니다. 주문이 임무로 등록됩니다.');
       }
     } else if (S.phase === 'parse') {
       if (S.phaseT > 1.4) { S.parsed = true; setPhase('dispatch'); say('관제센터가 트럭에 임무를 나눠 줍니다.'); }
@@ -672,7 +727,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     } else if (S.phase === 'done') {
       S.trucks.forEach(function (tr) { tickTruck(tr, dt); });
     }
-    tickArm(omx, dt); tickArm(doosan, dt); tickArm(omx2, dt);
+    tickArm(omx, dt); tickArm(omxU, dt); tickArm(omx2, dt);
   }
   function advance(dt) { var n = Math.max(1, Math.ceil(dt / 0.025)); for (var i = 0; i < n; i++) tick(dt / n); }
   function stepIndex() {
@@ -694,9 +749,9 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
   function missionState(m) {
     var tr = S.trucks[m.truck];
     if (m.done) return ['완료', 'done'];
-    if (tr.stage === 'unload') return ['하역 중', 'busy'];
+    if (tr.stage === 'unload') return [tr.mode === 'back' ? '도크 접안' : '하차 중', 'busy'];
     if (m.loaded) return ['운반 중', 'busy'];
-    if (tr.stage === 'load') return ['적재 중', 'busy'];
+    if (tr.stage === 'load') return ['상차 중', 'busy'];
     if (tr.stage === 'toLoad') return ['적재소로 이동', ''];
     return [S.assigned ? '배정됨' : '대기', ''];
   }
@@ -709,8 +764,11 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
       orderEl.textContent = cfg.text.slice(0, S.typed);
       if (S.phase === 'order' && cfg.typing) { var c = document.createElement('i'); c.className = 'caret'; orderEl.appendChild(c); }
     }
-    var html = '';
-    if (!S.parsed) html = '<li class="empty" style="display:block">' + (S.phase === 'parse' ? '주문을 임무로 바꾸는 중입니다.' : '주문이 들어오면 임무가 여기에 나옵니다.') + '</li>';
+    var nSorted = S.missions.filter(function (m) { return m.sorted; }).length, nAll = S.missions.length;
+    var sortSt = nSorted === nAll ? ['완료', 'done'] : (omx.busy || nSorted ? ['분류 중 ' + nSorted + '/' + nAll, 'busy'] : ['대기', '']);
+    var html = '<li><i class="dot sort"></i><span class="m-what">입고 분류 <span class="m-truck">적재소</span></span>' +
+      '<span class="m-state ' + sortSt[1] + '">' + sortSt[0] + '</span></li>';
+    if (!S.parsed) html += '<li class="empty" style="display:block">' + (S.phase === 'parse' ? '주문을 임무로 바꾸는 중입니다.' : '주문이 들어오면 임무가 여기에 나옵니다.') + '</li>';
     else S.missions.forEach(function (m) {
       var st = missionState(m);
       html += '<li><i class="dot ' + m.c + '"></i><span class="m-what">' + COLOR_NAME[m.c] + ' → ' + m.dest + ' 창고 ' +
@@ -719,13 +777,11 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     });
     if (html !== lastMissionHtml) { missionsEl.innerHTML = html; lastMissionHtml = html; }
     var doneN = S.missions.filter(function (m) { return m.done; }).length;
-    $('#mission-label').textContent = S.parsed ? '임무 · 완료 ' + doneN + '/' + S.missions.length : '임무';
+    $('#mission-label').textContent = S.parsed ? '임무 · 운송 완료 ' + doneN + '/' + S.missions.length : '임무';
     var on = {
-      llm: S.phase === 'parse' && cfg.typing,
-      nav: S.trucks.some(function (tr) { return tr.mode === 'drive'; }),
-      yolo: S.yoloLight || S.detect !== null || (S.check !== null && S.check !== undefined),
-      il: omx.busy || omx2.busy,
-      hand: doosan.busy
+      nav: S.trucks.some(function (tr) { return (tr.mode === 'drive' || tr.mode === 'back' || tr.mode === 'curve') && !tr.wait; }),
+      yolo: S.yoloLight,
+      il: omx.busy || omxU.busy || omx2.busy
     };
     $$('#tech li').forEach(function (li) { li.classList.toggle('on', !!on[li.getAttribute('data-tech')]); });
     var si = stepIndex();
@@ -734,7 +790,6 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     });
     if (captionEl.textContent !== S.caption) captionEl.textContent = S.caption;
     $('#play').textContent = playing ? '멈춤' : '재생';
-    $('#level-desc').textContent = cfg.desc;
   }
   function syncBlocks() {
     $$('[data-block]').forEach(function (b) {
@@ -772,7 +827,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     ctx.strokeStyle = C.lane; ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke(); ctx.restore();
   }
   function cargoBox(x, y, c, size, rot) {
-    var z = size || 40, label = c === 'haz' || c === 'cold';
+    var z = size || 34, label = c === 'haz' || c === 'cold';
     ctx.save(); ctx.translate(x, y); if (rot) ctx.rotate(rot);
     ctx.fillStyle = label ? C.wall : C[c]; ctx.fillRect(-z / 2, -z / 2, z, z);
     ctx.strokeStyle = C.tape; ctx.lineWidth = 3; ctx.strokeRect(-z / 2, -z / 2, z, z);
@@ -783,32 +838,44 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
   function drawGround() {
     ctx.fillStyle = C.board; ctx.fillRect(0, 0, W, H);
     ctx.lineJoin = 'round'; ctx.lineCap = 'butt'; ctx.setLineDash([]);
-    roadsPath(); ctx.strokeStyle = C.tape; ctx.lineWidth = 210; ctx.stroke();
-    ctx.fillStyle = C.tape; ctx.fillRect(550, 38, 882, 212);                    // 차고 앞마당 테두리
-    ctx.fillStyle = C.asphalt; ctx.fillRect(560, 48, 862, 202);
-    roadsPath(); ctx.strokeStyle = C.asphalt; ctx.lineWidth = 170; ctx.stroke();
+    // 테두리를 먼저 모두 그리고 그 위에 바닥을 덮는다. 도로 폭은 트레일러를 단 트럭이 제자리에서 돌 수 있는 너비
+    [[C.tape, 20], [C.asphalt, 0]].forEach(function (L) {
+      var g = L[1];
+      ctx.strokeStyle = L[0]; ctx.fillStyle = L[0];
+      roadsPath(); ctx.lineWidth = 230 + 2 * g; ctx.stroke();
+      ctx.fillRect(400 - g / 2, 48 - g / 2, 730 + g, 202 + g / 2);                // 차고 앞마당
+      ctx.fillRect(1500, 355 - g / 2, 145 + g / 2, 225 + g);                      // 하역장 도크 (후진으로 들어오는 자리)
+    });
     [[980, 330, Math.PI], [680, 330, Math.PI], [380, 790, Math.PI / 2], [560, 950, 0], [1250, 950, 0], [930, 640, 0], [1420, 745, -Math.PI / 2]]
       .forEach(function (a) { chevron(a[0], a[1], a[2]); });
     if (scale > 0.3) {
       text('북쪽 도로 · 복귀', 1040, 392, { size: 26, color: C.lane, weight: 600 });
       text('가운데 도로 · 지름길', 500, 702, { size: 26, color: C.lane, weight: 600 });
       text('남쪽 도로 · 우회', 500, 1012, { size: 26, color: C.lane, weight: 600 });
+      text('대기선', 500, 240, { size: 20, color: C.lane, weight: 600 });
+      text('대기선', 1186, 548, { size: 20, color: C.lane, weight: 600 });
+      text('대기선', 1312, 780, { size: 20, color: C.lane, weight: 600 });
+      text('후진 도크', 1572, 566, { size: 20, color: C.lane, weight: 600, align: 'center' });
     }
     // 차고와 충전소 칸
-    [['bayA', '차고 A', C.park, 1], ['bayB', '차고 B', C.park, S.cfg.trucks > 1 ? 1 : 0.4], ['bayC', '충전소', C.accent, S.cfg.charge ? 1 : 0.4]].forEach(function (b) {
+    [['bayA', '차고 A', C.park, 1], ['bayB', '차고 B', C.park, S.cfg.trucks > 1 ? 1 : 0.4]].forEach(function (b) {
       var p = NODES[b[0]];
-      ctx.globalAlpha = b[3]; ctx.strokeStyle = b[2]; ctx.lineWidth = 8; ctx.strokeRect(p[0] - 80, p[1] - 80, 265, 160);
-      text(b[1], p[0] + 178, p[1] + 74, { size: 22, color: C.mark, weight: 600, align: 'right' });
+      ctx.globalAlpha = b[3]; ctx.strokeStyle = b[2]; ctx.lineWidth = 8; ctx.strokeRect(p[0] - 70, p[1] - 80, 220, 160);
+      text(b[1], p[0] + 143, p[1] + 74, { size: 22, color: C.mark, weight: 600, align: 'right' });
       ctx.globalAlpha = 1;
     });
+    // 길가 충전소: 도로에 그대로 서고, 판 가장자리 쪽의 팔이 옆에서 꽂는다
+    ctx.globalAlpha = S.cfg.charge ? 1 : 0.4; ctx.strokeStyle = C.accent; ctx.lineWidth = 8; ctx.setLineDash([26, 16]);
+    ctx.strokeRect(NODES.CH[0] - 62, 268, 204, 124); ctx.setLineDash([]); ctx.globalAlpha = 1;
+    text('충전소 · OMX', 1335, 130, { size: 32, weight: 700 });
     // 대기선, 정지선
-    ctx.fillStyle = C.wait; ctx.fillRect(471, 247, 14, 166); ctx.fillRect(1255, 557, 14, 166); ctx.fillRect(1337, 741, 166, 14);
-    if (S.cfg.light) { ctx.fillStyle = C.mark; for (var zy = 876; zy < 1024; zy += 30) ctx.fillRect(STOPX - 34, zy, 68, 15); }
+    ctx.fillStyle = C.wait; ctx.fillRect(478, 217, 14, 226); ctx.fillRect(1255, 527, 14, 226); ctx.fillRect(1307, 741, 226, 14);
+    if (S.cfg.light) { ctx.fillStyle = C.mark; for (var zy = 846; zy < 1054; zy += 30) { ctx.fillRect(STOPX - 34, zy, 68, 15); ctx.fillRect(STOPX - 34, zy - 310, 68, 15); } }
     // 정차 구역
     ctx.strokeStyle = C.accent; ctx.lineWidth = 8; ctx.setLineDash([26, 16]);
-    ctx.strokeRect(300, 318, 160, 262); ctx.strokeRect(1340, 360, 160, 262); ctx.setLineDash([]);
+    ctx.strokeRect(316, 352, 128, 216); ctx.strokeRect(1518, 378, 118, 124); ctx.setLineDash([]);
     // 건물
-    [[500, 452, 440, 66], [990, 452, 310, 66], [500, 762, 300, 66], [850, 762, 450, 66]].forEach(function (b) {
+    [[520, 467, 470, 36], [1110, 467, 170, 36], [520, 777, 470, 36], [1110, 777, 170, 36]].forEach(function (b) {
       ctx.fillStyle = C.building; ctx.fillRect(b[0], b[1], b[2], b[3]);
       ctx.strokeStyle = C.roof; ctx.lineWidth = 6; ctx.strokeRect(b[0] + 10, b[1] + 10, b[2] - 20, b[3] - 20);
     });
@@ -816,31 +883,35 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     ctx.strokeStyle = C.wall; ctx.lineWidth = 22; ctx.strokeRect(11, 11, W - 22, H - 22);
   }
   function drawStations() {
-    // 적재소: 선반과 OMX
-    ctx.fillStyle = C.panel; ctx.fillRect(56, 286, 80, 196); ctx.strokeStyle = C.muted; ctx.lineWidth = 5; ctx.strokeRect(56, 286, 80, 196);
-    S.missions.forEach(function (m, mi) { if (m.onShelf) { var p = shelfPos(mi); cargoBox(p[0], p[1], m.c, 0, p[2] || 0); } });
+    // 적재소: 입고 트레이, 종류별 칸, OMX
+    ctx.fillStyle = C.panel; ctx.fillRect(40, 264, 112, 84); ctx.strokeStyle = C.muted; ctx.lineWidth = 5; ctx.strokeRect(40, 264, 112, 84);
+    [[392, C.red], [454, C.blue]].forEach(function (b) {
+      ctx.fillStyle = C.panel; ctx.fillRect(40, b[0], 112, 56); ctx.strokeStyle = b[1]; ctx.lineWidth = 5; ctx.strokeRect(40, b[0], 112, 56);
+    });
+    S.missions.forEach(function (m, mi) { if (m.onShelf && !m.inHand) { var p = shelfPos(mi); cargoBox(p[0], p[1], m.c, 0, m.sorted ? 0 : (p[2] || 0)); } });
     text('적재소 · OMX', 40, 250, { size: 32, weight: 700 });
-    text(S.cfg.hard ? '공급대 · 흩어 놓음' : '선반', S.cfg.hard ? 40 : 96, 520, { size: 24, color: C.muted, align: S.cfg.hard ? 'left' : 'center' });
-    // 하역장: 카메라 시야, 창고 칸, 두산
-    ctx.strokeStyle = C.muted; ctx.lineWidth = 4; ctx.setLineDash([12, 10]); ctx.strokeRect(1340, 492, 160, 140); ctx.setLineDash([]);
-    text('카메라 시야', 1420, 664, { size: 22, color: C.muted, align: 'center' });
+    text('입고 트레이', 40, 370, { size: 20, color: C.muted });
+    text('종류별 칸', 40, 532, { size: 20, color: C.muted });
+    // 하역장: 창고 칸
     [['A', 270], ['B', 600]].forEach(function (b) {
       if (b[0] === 'B' && S.cfg.trucks < 2) return;
       ctx.fillStyle = C.panel; ctx.fillRect(1653, b[1], 110, 110); ctx.strokeStyle = C.muted; ctx.lineWidth = 5; ctx.strokeRect(1653, b[1], 110, 110);
       S.bins[b[0]].forEach(function (c, i) { cargoBox(1683 + (i % 2) * 48, b[1] + 28 + Math.floor(i / 2) * 48, c); });
       text(b[0] + ' 창고', 1708, b[1] + 146, { size: 26, align: 'center', weight: 600 });
     });
-    text('하역장 · 두산', 1766, 222, { size: 32, weight: 700, align: 'right' });
-    // 건널목의 사람 (길에 들어왔다가 돌아간다)
+    text('하역장 · OMX', 1766, 222, { size: 32, weight: 700, align: 'right' });
+    // 건널목의 사람
     if (S.cfg.light) {
-      var py = 1092;
-      if (S.light.red) py -= 150 * Math.sin(Math.PI * Math.max(0, Math.min(1, 1 - (S.light.until - S.t) / 3.4)));
-      ctx.fillStyle = C.wait; ctx.beginPath(); ctx.ellipse(STOPX, py, 24, 13, 0, 0, 7); ctx.fill();
-      ctx.fillStyle = C.tape; ctx.beginPath(); ctx.arc(STOPX, py, 11, 0, 7); ctx.fill();
-      if (S.yoloLight) {
-        ctx.strokeStyle = C.accent; ctx.lineWidth = 5; ctx.strokeRect(STOPX - 36, py - 26, 72, 52);
-        text('사람 인식', STOPX + 56, 1128, { size: 26, weight: 600 });
-      } else text('건널목', STOPX + 46, 1128, { size: 24, color: C.muted });
+      Object.keys(S.walk).forEach(function (k) {
+        var py = personY(k);
+        ctx.fillStyle = C.wait; ctx.beginPath(); ctx.ellipse(STOPX, py, 24, 13, 0, 0, 7); ctx.fill();
+        ctx.fillStyle = C.tape; ctx.beginPath(); ctx.arc(STOPX, py, 11, 0, 7); ctx.fill();
+        if (S.walk[k].seen) {
+          ctx.strokeStyle = C.accent; ctx.lineWidth = 5; ctx.strokeRect(STOPX - 36, py - 26, 72, 52);
+          text('사람 인식', STOPX + 50, py + 9, { size: 26, weight: 600 });
+        }
+      });
+      text('건널목', STOPX + 46, 1128, { size: 24, color: C.muted });
     }
     // 장애물
     Object.keys(BLOCKS).forEach(function (k) {
@@ -864,7 +935,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
   }
   function drawTruck(tr) {
     var col = truckColor(tr);
-    ctx.save(); ctx.translate(tr.x, tr.y); ctx.rotate(tr.th);
+    ctx.save(); ctx.translate(tr.x, tr.y); ctx.rotate(tr.th); ctx.scale(TK, TK);
     if (tr.mode === 'drive') {                                                   // 라이다 부채꼴
       ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 250, -1.0, 1.0); ctx.closePath();
       ctx.fillStyle = col; ctx.globalAlpha = 0.1; ctx.fill(); ctx.globalAlpha = 1;
@@ -877,23 +948,15 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     ctx.restore();
     var n = tr.manifest.length;
     tr.cargo.forEach(function (it) { if (!it.gone) { var p = trayPos(tr, it.k, n); cargoBox(p[0], p[1], it.c); } });
-    text(tr.name, tr.x - Math.cos(tr.th) * 14, tr.y - Math.sin(tr.th) * 14, { size: 50, weight: 700, color: C.panel, align: 'center', base: 'middle', min: 12 });
+    text(tr.name, tr.x - Math.cos(tr.th) * 10, tr.y - Math.sin(tr.th) * 10, { size: 40, weight: 700, color: C.panel, align: 'center', base: 'middle', min: 12 });
     var badge = S.charging === tr.i ? '충전 중' : tr.wait;
     if (badge) {
       ctx.font = '600 ' + fs(26) + 'px "IBM Plex Sans KR", system-ui, sans-serif';
       var tw = ctx.measureText(badge).width + 24, bh = fs(26) * 1.5;
-      ctx.fillStyle = C.ink; rr(tr.x - tw / 2, tr.y - 122 - bh / 2, tw, bh, 6); ctx.fill();
-      text(badge, tr.x, tr.y - 122, { size: 26, weight: 600, color: C.panel, align: 'center', base: 'middle' });
+      ctx.fillStyle = C.ink; rr(tr.x - tw / 2, tr.y - 100 - bh / 2, tw, bh, 6); ctx.fill();
+      text(badge, tr.x, tr.y - 100, { size: 26, weight: 600, color: C.panel, align: 'center', base: 'middle' });
     }
-    if (S.check === tr.i) {                                                      // 싣기 결과 확인: 비어 있음
-      var cp = trayPos(tr, 0, 1), msg = '적재함 확인: 비어 있음 · 다시 시도';
-      ctx.strokeStyle = C.red; ctx.lineWidth = 7; ctx.setLineDash([14, 10]); ctx.strokeRect(cp[0] - 62, cp[1] - 60, 124, 120); ctx.setLineDash([]);
-      ctx.font = '600 ' + fs(26) + 'px "IBM Plex Sans KR", system-ui, sans-serif';
-      var cw = ctx.measureText(msg).width + 28, ch = fs(26) * 1.6;
-      ctx.fillStyle = C.red; rr(cp[0] + 80, cp[1] - ch / 2, cw, ch, 6); ctx.fill();
-      text(msg, cp[0] + 94, cp[1], { size: 26, weight: 600, color: '#fff', base: 'middle' });
-    }
-    if (S.detect === tr.i) {                                                     // 두산 카메라의 검출 상자
+    if (S.detect === tr.i) {                                                     // 쓰지 않음 (검출 표시)
       tr.cargo.forEach(function (it) {
         if (it.gone) return;
         var p = trayPos(tr, it.k, n);
@@ -925,9 +988,9 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     drawStations();
     S.trucks.forEach(drawRoute);
     S.trucks.forEach(drawTruck);
-    drawArm(omx, false, '모방학습 정책');
-    drawArm(doosan, true, S.detect !== null ? '카메라로 찾는 중' : '집어서 분류');
-    ctx.globalAlpha = S.cfg.charge ? 1 : 0.35; drawArm(omx2, false, ''); ctx.globalAlpha = 1;
+    drawArm(omx, false, '');
+    drawArm(omxU, false, '');
+    drawArm(omx2, false, '');
   }
   function resize() {
     var w = wrapEl.clientWidth, dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -951,30 +1014,25 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
   function pause() { playing = false; syncUI(); }
   $('#play').addEventListener('click', function () { if (playing) pause(); else play(); });
   $('#restart').addEventListener('click', function () { reset(); syncBlocks(); syncUI(); draw(); if (!reduce) play(); });
-  $$('[data-speed]').forEach(function (b) {
-    b.addEventListener('click', function () {
-      speed = +b.getAttribute('data-speed');
-      $$('[data-speed]').forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); });
-    });
-  });
   $$('[data-block]').forEach(function (b) {
     b.addEventListener('click', function () {
       var k = b.getAttribute('data-block');
       S.ready = false; setBlock(k, !S.blocks[k]); syncBlocks(); syncUI(); draw();
     });
   });
-  $$('[data-level]').forEach(function (b) {
+  $$('[data-walk]').forEach(function (b) {
     b.addEventListener('click', function () {
-      level = +b.getAttribute('data-level');
-      $$('[data-level]').forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); });
-      reset(); syncBlocks(); syncUI(); draw(); if (!reduce) play();
+      if (!S.cfg.light || !startWalk(b.getAttribute('data-walk'))) return;
+      S.ready = false;
+      say('사람이 ' + b.textContent + '의 건널목을 건넙니다. 가까이 오는 트럭은 카메라로 보고 멈춥니다.');
+      syncUI(); draw();
+      if (!playing && !reduce) play();
     });
   });
   $$('#steps button').forEach(function (b) {
     b.addEventListener('click', function () { jumpTo(+b.getAttribute('data-step')); });
   });
   function fromHash() {
-    if (location.hash === '#retry') { level = 2; jumpTo(2); for (var i = 0; i < 70; i++) tick(0.025); syncUI(); draw(); return true; }
     var k = STEP_NAMES.indexOf((location.hash || '').replace('#', ''));
     if (k >= 0) { jumpTo(k); return true; }
     return false;
@@ -992,87 +1050,5 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
   if (window.MutationObserver) new MutationObserver(recolor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { draw(); });
   if (!reduce) setTimeout(play, 1000);
-})();
-</script>
-<script>
-(function () {
-  'use strict';
-  var VW = 600, VH = 300, LEN = 90, HITCH = 30, V = -60, DOCKX = 105;
-  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var C = {};
-  function colors() {
-    var cs = getComputedStyle(document.documentElement);
-    ['board', 'asphalt', 'tape', 'mark', 'accent', 'muted', 'ink', 'truck-a', 'truck-b', 'red', 'park', 'wait'].forEach(function (k) {
-      C[k] = cs.getPropertyValue('--' + k).trim();
-    });
-  }
-  function start() { return { x: 560, y: 30, th: 0.12, tt: 0, t: 0, end: '', hold: 0 }; }
-  function axle(s) { return [s.x - HITCH * Math.cos(s.th) - LEN * Math.cos(s.tt), s.y - HITCH * Math.sin(s.th) - LEN * Math.sin(s.tt)]; }
-  function clamp(v, m) { return Math.max(-m, Math.min(m, v)); }
-  function step(s, ctrl, dt) {
-    if (s.end) { s.hold += dt; return; }
-    var phi = s.th - s.tt, p = axle(s), w = 0;
-    if (ctrl) w = clamp(-4 * (phi - clamp(2 * (s.tt - clamp(0.012 * p[1], 0.5)), 0.6)), 1.5);
-    if (Math.abs(phi) > 1.35) { s.end = 'fold'; return; }
-    if (p[0] <= DOCKX) { s.end = 'docked'; return; }
-    s.x += V * Math.cos(s.th) * dt; s.y += V * Math.sin(s.th) * dt; s.th += w * dt;
-    s.tt += (V * Math.sin(phi) - HITCH * w * Math.cos(phi)) / LEN * dt; s.t += dt;
-  }
-  function box(ctx, x, y, th, x0, x1, half, fill) {
-    ctx.save(); ctx.translate(x, y); ctx.rotate(th);
-    ctx.fillStyle = fill; ctx.fillRect(x0, -half, x1 - x0, half * 2);
-    ctx.strokeStyle = C.tape; ctx.lineWidth = 2; ctx.strokeRect(x0, -half, x1 - x0, half * 2);
-    ctx.restore();
-  }
-  function panel(id, capId, ctrl, caps) {
-    var cv = document.getElementById(id), cap = document.getElementById(capId), ctx = cv.getContext('2d'), s = start();
-    function draw() {
-      var dpr = window.devicePixelRatio || 1, cw = cv.clientWidth || 300;
-      if (cv.width !== Math.round(cw * dpr)) { cv.width = Math.round(cw * dpr); cv.height = Math.round(cw * dpr / 2); }
-      var k = cv.width / VW;
-      ctx.setTransform(k, 0, 0, k, 0, 0);
-      ctx.fillStyle = C.board; ctx.fillRect(0, 0, VW, VH);
-      ctx.fillStyle = C.asphalt; ctx.fillRect(0, 85, VW, 130);
-      ctx.strokeStyle = C.accent; ctx.lineWidth = 4; ctx.setLineDash([12, 8]); ctx.strokeRect(40, 112, 130, 76); ctx.setLineDash([]);
-      ctx.fillStyle = C.muted; ctx.font = '600 15px "IBM Plex Sans KR", system-ui, sans-serif'; ctx.fillText('정차 구역', 42, 76);
-      ctx.save(); ctx.translate(0, VH / 2);
-      var hx = s.x - HITCH * Math.cos(s.th), hy = s.y - HITCH * Math.sin(s.th), p = axle(s);
-      var px = hx - 34 * Math.cos(s.tt), py = hy - 34 * Math.sin(s.tt);
-      if (ctrl && !s.end) {
-        ctx.strokeStyle = C.accent; ctx.lineWidth = 2; ctx.setLineDash([5, 5]);
-        ctx.beginPath(); ctx.moveTo(s.x + 8 * Math.cos(s.th), s.y + 8 * Math.sin(s.th)); ctx.lineTo(px, py); ctx.stroke(); ctx.setLineDash([]);
-      }
-      ctx.strokeStyle = C.tape; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(p[0], p[1]); ctx.stroke();
-      box(ctx, p[0], p[1], s.tt, -34, 52, 26, s.end === 'fold' ? C.red : C['truck-b']);
-      box(ctx, s.x, s.y, s.th, -HITCH, 44, 28, C['truck-a']);
-      ctx.fillStyle = C.accent; ctx.beginPath(); ctx.arc(px, py, 6, 0, 7); ctx.fill();
-      ctx.fillStyle = C.mark; ctx.beginPath(); ctx.arc(hx, hy, 4, 0, 7); ctx.fill();
-      ctx.restore();
-      var deg = Math.round(Math.abs(s.th - s.tt) * 57.3);
-      ctx.fillStyle = C.ink; ctx.font = '500 15px "IBM Plex Mono", ui-monospace, monospace';
-      ctx.fillText('꺾인 각도 ' + deg + '°', VW - 150, 30);
-      var msg = s.end ? caps[s.end] : caps.run;
-      if (cap.textContent !== msg) cap.textContent = msg;
-    }
-    return { tick: function (dt) { step(s, ctrl, dt); if (s.hold > 1.8) s = start(); }, draw: draw };
-  }
-  var panels = [
-    panel('rev-open', 'rev-open-cap', false, { run: '조금 틀어진 채 후진하면 점점 더 꺾입니다.', fold: '접혔습니다. 더 밀면 트레일러가 옆으로 밀립니다.', docked: '' }),
-    panel('rev-ctrl', 'rev-ctrl-cap', true, { run: '트레일러의 기둥을 라이다로 읽어 각도를 재고, 트럭을 조금씩 틀어 바로잡습니다.', fold: '', docked: '정차 구역에 곧게 들어왔습니다.' })
-  ];
-  function drawAll() { colors(); panels.forEach(function (p) { p.draw(); }); }
-  colors();
-  if (reduce) { for (var i = 0; i < 150; i++) panels.forEach(function (p) { p.tick(1 / 60); }); drawAll(); }
-  else {
-    var last = performance.now();
-    (function frame(now) {
-      var dt = Math.min(0.05, ((now || last) - last) / 1000); last = now || last;
-      panels.forEach(function (p) { p.tick(dt); p.draw(); });
-      requestAnimationFrame(frame);
-    })();
-  }
-  window.addEventListener('resize', drawAll);
-  if (window.matchMedia) { var mq = window.matchMedia('(prefers-color-scheme: dark)'); if (mq.addEventListener) mq.addEventListener('change', drawAll); }
-  if (window.MutationObserver) new MutationObserver(drawAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 })();
 </script>
