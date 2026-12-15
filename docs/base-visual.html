@@ -133,7 +133,6 @@ section.block { display: flex; flex-direction: column; gap: 16px; }
 .pairs div { border-top: 1px solid var(--line); padding: 8px 0; min-width: 0; }
 .pairs dt { font-weight: 600; }
 .pairs dd { margin: 0; color: var(--muted); font-size: 14px; }
-.differs { padding-left: 1.2em; display: flex; flex-direction: column; gap: 4px; max-width: 78ch; }
 .rev { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
 .rev figure { margin: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .rev canvas { aspect-ratio: 2 / 1; border: 1px solid var(--line); background: var(--board); }
@@ -168,7 +167,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
         <button type="button" data-step="2">3 상차</button>
         <button type="button" data-step="3">4 운반</button>
         <button type="button" data-step="4">5 하차</button>
-        <button type="button" data-step="5">6 복귀</button>
+        <button type="button" data-step="5">6 충전·복귀</button>
       </div>
       <div class="controls">
         <div class="group">
@@ -237,30 +236,27 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
         <p class="techline">텔레오퍼레이션 · LeRobot 데이터셋 · ACT · Diffusion Policy</p>
       </div>
       <div class="role">
-        <span class="label">OMX 과정 · 두산 로봇팔 과정</span>
+        <span class="label">OMX 모방학습 과정</span>
         <h3>충전소 · OMX 3</h3>
-        <p>트럭이 길가 충전 자리에 그대로 서면, 자석으로 붙는 충전기를 트럭의 충전구에 꽂습니다. 붙으면 트럭의 불이 켜집니다. OMX로 시작하고, 두산 로봇팔을 쓸 수 있게 되면 같은 충전구에 두산이 꽂습니다.</p>
-        <p class="techline">모방학습 · (두산) Hand-Eye 보정 · 마커 기준 꽂기</p>
+        <p>트럭이 길가 충전 자리에 그대로 서면, 자석으로 붙는 충전기를 트럭의 충전구에 꽂습니다. 붙으면 트럭의 불이 켜집니다.</p>
+        <p class="techline">텔레오퍼레이션 · LeRobot 데이터셋 · ACT · 자석 충전구 모형</p>
       </div>
     </div>
   </section>
 
   <section class="block">
     <h2>모델: 자동화 컨테이너 터미널</h2>
-    <p class="lead">자동화 컨테이너 터미널의 축소판입니다. 실제 터미널에서는 운영 시스템이 무인 이송 차량에 작업을 지시하고, 한쪽 크레인이 싣고, 차량이 나르고, 반대쪽 크레인이 내려 쌓습니다.</p>
+    <p class="lead">자동화 컨테이너 터미널의 축소판입니다. 실제 터미널에서는 운영 시스템이 무인 이송 차량에 작업을 지시하고, 한쪽 크레인이 싣고, 차량이 나르고, 반대쪽 크레인이 내려 쌓습니다. 다만 터미널의 차량은 대체로 정해진 경로로만 움직이고 후진으로 대지 않습니다. 막힌 길을 돌아가는 것은 창고의 자율 이동 로봇에서, 도크와 차고에 후진으로 대는 것은 물류센터의 트럭에서 가져왔습니다.</p>
     <dl class="pairs">
       <div><dt>관제센터가 주문을 트럭에 나눠 줌</dt><dd>운영 시스템이 무인 이송 차량에 작업 지시</dd></div>
       <div><dt>적재소에서 나눠 싣고, 하역장에서 내림</dt><dd>안벽 크레인이 싣고, 야드 크레인이 내려 쌓음</dd></div>
       <div><dt>트럭이 팔 앞에 정확히 섬</dt><dd>차량이 크레인 아래 정해진 자리에 섬</dd></div>
       <div><dt>정차 구역이 차 있으면 대기선에서 기다림</dt><dd>구간 점유와 대기 관리</dd></div>
-      <div><dt>앞으로 들어와 앞으로 나가는 정차 구역</dt><dd>크레인 아래 차로도 통과형</dd></div>
+      <div><dt>길이 막히면 스스로 돌아감</dt><dd>터미널 차량은 정해진 경로. 창고의 자율 이동 로봇에 가까운 기능</dd></div>
+      <div><dt>적재소와 충전소는 앞으로 들어와 앞으로 나감</dt><dd>크레인 아래 차로도 통과형</dd></div>
+      <div><dt>하역장 도크와 차고에는 후진으로 댐</dt><dd>터미널에는 없는 동작. 물류센터의 트럭 도크 방식</dd></div>
       <div><dt>사람을 보면 멈춤, 충전소</dt><dd>안전 정지, 배터리 충전·교체소</dd></div>
     </dl>
-    <p class="hint">실제와 다른 점</p>
-    <ul class="differs">
-      <li>막히면 스스로 돌아가기: 실제 터미널의 차량은 대체로 정해진 경로로 움직입니다. 창고의 자율 이동 로봇에 가까운 기능입니다.</li>
-      <li>모방학습으로 싣고 내리기: 현장에서는 아직 연구 단계의 방식입니다.</li>
-    </ul>
   </section>
 
   <section class="block">
@@ -268,7 +264,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     <ol class="weeks">
       <li><span class="wk">1주</span><h3>뼈대</h3><p>사람이 팔 역할을 하며 실물 트럭으로 한 바퀴. 화물·적재함·충전구 규격 확정</p><span class="tag gate">판단: 뼈대가 한 바퀴 도는가</span></li>
       <li><span class="wk">2주</span><h3>기지와 정책</h3><p>기지 제작과 SLAM 지도 작성. 실제 트럭으로 상차 데이터 수집과 학습. 도크에 후진으로 붙이기</p><span class="tag gate">판단: 상차 5회 중 3회</span></li>
-      <li><span class="wk">3주</span><h3>팔 연결</h3><p>적재소 제어기 연결. 분류와 하차 데이터 수집. 충전기 한 팔 꽂기</p><span class="tag gate">판단: 두산을 쓸 수 있는가</span></li>
+      <li><span class="wk">3주</span><h3>팔 연결</h3><p>적재소 제어기 연결. 분류와 하차 데이터 수집. 충전기 한 팔 꽂기</p><span class="tag gate">판단: 하차와 충전을 넣을 수 있는가</span></li>
       <li><span class="wk">4주</span><h3>첫 자동 한 바퀴</h3><p>트럭 1대, 화물 1종으로 주문부터 상차, 운반, 하역장 도크 접안까지 사람 손 없이 연속 3회</p><span class="tag must">시연의 최소선</span></li>
       <li><span class="wk">5주</span><h3>전체 시나리오</h3><p>분류, 화물 2~3종, 트럭 2대, 우회, 사람 인식, 하차, 충전을 하나씩 더함</p></li>
       <li><span class="wk">6주</span><h3>측정과 시연</h3><p>20회 이상 반복 측정, 실험 네 가지, 리허설, 영상, 보고서</p></li>
@@ -734,7 +730,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
   function missionState(m) {
     var tr = S.trucks[m.truck];
     if (m.done) return ['완료', 'done'];
-    if (tr.stage === 'unload') return ['하차 중', 'busy'];
+    if (tr.stage === 'unload') return [tr.mode === 'back' ? '도크 접안' : '하차 중', 'busy'];
     if (m.loaded) return ['운반 중', 'busy'];
     if (tr.stage === 'load') return ['상차 중', 'busy'];
     if (tr.stage === 'toLoad') return ['적재소로 이동', ''];
@@ -761,7 +757,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     var doneN = S.missions.filter(function (m) { return m.done; }).length;
     $('#mission-label').textContent = S.parsed ? '임무 · 완료 ' + doneN + '/' + S.missions.length : '임무';
     var on = {
-      nav: S.trucks.some(function (tr) { return tr.mode === 'drive'; }),
+      nav: S.trucks.some(function (tr) { return (tr.mode === 'drive' || tr.mode === 'back' || tr.mode === 'curve') && !tr.wait; }),
       yolo: S.yoloLight,
       il: omx.busy || omxU.busy || omx2.busy
     };
