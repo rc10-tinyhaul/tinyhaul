@@ -281,6 +281,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
 <script>
 (function () {
   'use strict';
+  var TK = 0.75;                                                               // 트럭 크기 비율. 판을 2400 × 1600 mm로 키운 것에 해당
   var W = 1800, H = 1200, SPEED = 260, TURN = 5.2, STOPX = 1050;
   var $ = function (s) { return document.querySelector(s); };
   var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
@@ -372,7 +373,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
   function makeTruck(i, cfg) {
     var bay = i === 0 ? 'bayA' : 'bayB', p = NODES[bay];
     var tasks = [{ k: 'goto', to: 'LD' }, { k: 'load' }, { k: 'goto', to: 'UD' }, { k: 'back' }, { k: 'unload' }];
-    if (cfg.charge && i === 0) tasks.push({ k: 'goto', to: 'bayC' }, { k: 'charge' });
+    if (cfg.charge) tasks.push({ k: 'goto', to: 'bayC' }, { k: 'charge' });
     tasks.push({ k: 'goto', to: i === 0 ? 'AO' : 'LW' }, { k: 'back', bay: bay }, { k: 'park' });   // 차고를 지나친 뒤 후진으로 넣는다
     var manifest = [];
     cfg.missions.forEach(function (m, mi) { if (m[2] === i) manifest.push(mi); });
@@ -464,6 +465,10 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     }
     if (!tr.edge) {
       if (tr.goal === 'LD' && tr.node === 'LW' && gateHold(tr, 'LD', '트럭 ' + tr.name + '는 적재소가 빌 때까지 대기선에서 기다립니다.')) { tr.wait = '정차 대기'; return; }
+      if (tr.goal === 'bayC' && tr.node === 'CI' && S.trucks.some(function (o) { return o !== tr && Math.hypot(o.x - NODES.bayC[0], o.y - NODES.bayC[1]) < 240; })) {
+        if (!tr.said.chg) { tr.said.chg = true; say('트럭 ' + tr.name + '는 충전소가 빌 때까지 기다립니다.'); }
+        tr.wait = '충전 대기'; return;
+      }
       if (tr.goal === 'UD' && (tr.node === 'UWm' || tr.node === 'UWs') && gateHold(tr, 'UD', '트럭 ' + tr.name + '는 하역장이 빌 때까지 대기선에서 기다립니다.')) { tr.wait = '정차 대기'; return; }
     }
     var hold = moveHold(tr, nid);
@@ -481,7 +486,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     }
   }
   // ---- 하역장 도크: 앞으로 지나친 뒤 뒤로 돌아 들어간다
-  var DOCK = { y0: 340, x1: 1456, y1: 440, T: 2.8 };
+  var DOCK = { y0: 340, x1: 1486, y1: 440, T: 2.8 };
   function backTruck(tr, dt) {
     var b = tr.back;
     if (b.bay) {                                                              // 차고: 길에서 비스듬히 뒤로 들어가 다시 앞을 본다
@@ -538,7 +543,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     T.forEach(function (a) { if (a.prox && a.prox.prox === a && a.i < a.prox.i) a.prox = null; });
   }
   function trayPos(tr, k, n) {
-    var lx = -122, ly = n <= 1 ? 0 : (k === 0 ? -26 : 26), c = Math.cos(tr.th), s = Math.sin(tr.th);
+    var lx = -122 * TK, ly = n <= 1 ? 0 : (k === 0 ? -19 : 19), c = Math.cos(tr.th), s = Math.sin(tr.th);
     return [tr.x + lx * c - ly * s, tr.y + lx * s + ly * c];
   }
   var INLET = [[70, 292, 0.5], [118, 304, -0.35], [88, 322, 0.9]];
@@ -604,7 +609,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     say('충전소의 팔이 자석 충전기를 꽂습니다. 붙으면 충전이 시작됩니다.');
     var port = function () {
       var dx = omx2.base[0] - tr.x, dy = omx2.base[1] - tr.y, d = Math.hypot(dx, dy);
-      return [tr.x + dx / d * 74, tr.y + dy / d * 74];
+      return [tr.x + dx / d * 74 * TK, tr.y + dy / d * 74 * TK];
     };
     armRun(omx2, [{ to: port, dur: 0.9, end: function () { S.charging = tr.i; } }, { dur: 2.4, end: function () { S.charging = null; } },
       { to: function () { return omx2.rest; }, dur: 0.7, end: function () { nextTask(tr); } }]);
@@ -757,7 +762,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     ctx.strokeStyle = C.lane; ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke(); ctx.restore();
   }
   function cargoBox(x, y, c, size, rot) {
-    var z = size || 40, label = c === 'haz' || c === 'cold';
+    var z = size || 34, label = c === 'haz' || c === 'cold';
     ctx.save(); ctx.translate(x, y); if (rot) ctx.rotate(rot);
     ctx.fillStyle = label ? C.wall : C[c]; ctx.fillRect(-z / 2, -z / 2, z, z);
     ctx.strokeStyle = C.tape; ctx.lineWidth = 3; ctx.strokeRect(-z / 2, -z / 2, z, z);
@@ -853,7 +858,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
   }
   function drawTruck(tr) {
     var col = truckColor(tr);
-    ctx.save(); ctx.translate(tr.x, tr.y); ctx.rotate(tr.th);
+    ctx.save(); ctx.translate(tr.x, tr.y); ctx.rotate(tr.th); ctx.scale(TK, TK);
     if (tr.mode === 'drive') {                                                   // 라이다 부채꼴
       ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 250, -1.0, 1.0); ctx.closePath();
       ctx.fillStyle = col; ctx.globalAlpha = 0.1; ctx.fill(); ctx.globalAlpha = 1;
@@ -866,17 +871,17 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     ctx.restore();
     var n = tr.manifest.length;
     tr.cargo.forEach(function (it) { if (!it.gone) { var p = trayPos(tr, it.k, n); cargoBox(p[0], p[1], it.c); } });
-    text(tr.name, tr.x - Math.cos(tr.th) * 14, tr.y - Math.sin(tr.th) * 14, { size: 50, weight: 700, color: C.panel, align: 'center', base: 'middle', min: 12 });
+    text(tr.name, tr.x - Math.cos(tr.th) * 10, tr.y - Math.sin(tr.th) * 10, { size: 40, weight: 700, color: C.panel, align: 'center', base: 'middle', min: 12 });
     var badge = S.charging === tr.i ? '충전 중' : tr.wait;
     if (badge) {
       ctx.font = '600 ' + fs(26) + 'px "IBM Plex Sans KR", system-ui, sans-serif';
       var tw = ctx.measureText(badge).width + 24, bh = fs(26) * 1.5;
-      ctx.fillStyle = C.ink; rr(tr.x - tw / 2, tr.y - 122 - bh / 2, tw, bh, 6); ctx.fill();
-      text(badge, tr.x, tr.y - 122, { size: 26, weight: 600, color: C.panel, align: 'center', base: 'middle' });
+      ctx.fillStyle = C.ink; rr(tr.x - tw / 2, tr.y - 100 - bh / 2, tw, bh, 6); ctx.fill();
+      text(badge, tr.x, tr.y - 100, { size: 26, weight: 600, color: C.panel, align: 'center', base: 'middle' });
     }
     if (S.check === tr.i) {                                                      // 싣기 결과 확인: 비어 있음
       var cp = trayPos(tr, 0, 1), msg = '적재함 확인: 비어 있음 · 다시 시도';
-      ctx.strokeStyle = C.red; ctx.lineWidth = 7; ctx.setLineDash([14, 10]); ctx.strokeRect(cp[0] - 62, cp[1] - 60, 124, 120); ctx.setLineDash([]);
+      ctx.strokeStyle = C.red; ctx.lineWidth = 7; ctx.setLineDash([14, 10]); ctx.strokeRect(cp[0] - 48, cp[1] - 46, 96, 92); ctx.setLineDash([]);
       ctx.font = '600 ' + fs(26) + 'px "IBM Plex Sans KR", system-ui, sans-serif';
       var cw = ctx.measureText(msg).width + 28, ch = fs(26) * 1.6;
       ctx.fillStyle = C.red; rr(cp[0] + 80, cp[1] - ch / 2, cw, ch, 6); ctx.fill();
