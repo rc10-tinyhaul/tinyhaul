@@ -373,7 +373,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     var bay = i === 0 ? 'bayA' : 'bayB', p = NODES[bay];
     var tasks = [{ k: 'goto', to: 'LD' }, { k: 'load' }, { k: 'goto', to: 'UD' }, { k: 'back' }, { k: 'unload' }];
     if (cfg.charge && i === 0) tasks.push({ k: 'goto', to: 'bayC' }, { k: 'charge' });
-    tasks.push({ k: 'goto', to: bay }, { k: 'park' });
+    tasks.push({ k: 'goto', to: i === 0 ? 'AO' : 'LW' }, { k: 'back', bay: bay }, { k: 'park' });   // 차고를 지나친 뒤 후진으로 넣는다
     var manifest = [];
     cfg.missions.forEach(function (m, mi) { if (m[2] === i) manifest.push(mi); });
     return { i: i, name: i === 0 ? 'A' : 'B', bay: bay, x: p[0], y: p[1], th: Math.PI, node: bay, edge: null, route: [], goal: null,
@@ -419,8 +419,9 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
       plan(tr);
     } else if (task.k === 'load') { tr.mode = 'dock'; tr.stage = 'load'; startLoad(tr); }
     else if (task.k === 'back') {
-      tr.mode = 'back'; tr.stage = 'unload'; tr.back = { ph: 'fwd', t: 0, x0: tr.x };
-      say('트럭 ' + tr.name + '가 하역장 도크를 지나친 뒤 후진으로 붙입니다.');
+      tr.mode = 'back'; tr.back = { ph: 'fwd', t: 0, x0: tr.x, bay: task.bay };
+      if (task.bay) { tr.stage = 'return'; say('트럭 ' + tr.name + '가 차고를 지나친 뒤 후진으로 들어갑니다. 다음에는 앞으로 바로 나옵니다.'); }
+      else { tr.stage = 'unload'; say('트럭 ' + tr.name + '가 하역장 도크를 지나친 뒤 후진으로 붙입니다.'); }
     }
     else if (task.k === 'unload') { tr.mode = 'dock'; tr.stage = 'unload'; startUnload(tr); }
     else if (task.k === 'charge') { tr.mode = 'dock'; startCharge(tr); }
@@ -483,6 +484,23 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
   var DOCK = { y0: 340, x1: 1456, y1: 440, T: 2.8 };
   function backTruck(tr, dt) {
     var b = tr.back;
+    if (b.bay) {                                                              // 차고: 길에서 비스듬히 뒤로 들어가 다시 앞을 본다
+      var bp = NODES[b.bay], sx = bp[0] - 190;
+      if (b.ph === 'fwd') {
+        var d0 = wrapAngle(Math.PI - tr.th);
+        tr.th = wrapAngle(tr.th + Math.max(-TURN * dt, Math.min(TURN * dt, d0)));
+        if (Math.abs(d0) < 0.05) tr.x = Math.max(sx, tr.x - SPEED * 0.7 * dt);
+        if (tr.x <= sx && Math.abs(d0) < 0.05) { b.ph = 'arc'; b.t = 0; b.x0 = tr.x; b.y0 = tr.y; }
+      } else {
+        b.t += dt;
+        var ub = Math.min(1, b.t / 3.2), eb = ub * ub * (3 - 2 * ub);
+        tr.x = b.x0 + (bp[0] - b.x0) * eb;
+        tr.y = b.y0 + (bp[1] - b.y0) * eb * eb * (3 - 2 * eb);
+        tr.th = Math.atan2(-(bp[1] - b.y0) * 6 * eb * (1 - eb), -(bp[0] - b.x0));
+        if (ub >= 1) { tr.th = Math.PI; tr.node = b.bay; tr.edge = null; tr.back = null; nextTask(tr); }
+      }
+      return;
+    }
     if (b.ph === 'fwd') {
       var diff = wrapAngle(-Math.PI / 2 - tr.th);
       tr.th = wrapAngle(tr.th + Math.max(-TURN * dt, Math.min(TURN * dt, diff)));
