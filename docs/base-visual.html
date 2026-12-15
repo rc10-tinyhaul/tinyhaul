@@ -233,7 +233,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
       <div class="role">
         <span class="label">OMX 모방학습 과정</span>
         <h3>하역장 · OMX 2</h3>
-        <p>도착한 트럭의 화물을 집어 주문한 창고 칸에 내립니다. 팔이 내리지 못하면 트럭이 하역장에 정확히 선 것으로 임무를 마칩니다.</p>
+        <p>트럭이 도크에 후진으로 붙이면, 트레일러의 화물을 집어 주문한 창고 칸에 내립니다. 팔이 내리지 못하면 도크에 붙인 것으로 임무를 마칩니다.</p>
         <p class="techline">텔레오퍼레이션 · LeRobot 데이터셋 · ACT · Diffusion Policy</p>
       </div>
       <div class="role">
@@ -264,34 +264,13 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
   </section>
 
   <section class="block">
-    <h2>트레일러를 달고 후진으로 정차 구역에 대기</h2>
-    <p class="lead">꺾이는 트레일러는 후진할 때 스스로 접히려 합니다. 꺾인 각도를 계속 재면서 바로잡아야 곧게 들어갑니다. 적재소와 하역장은 앞으로 들어와 앞으로 나가는 통과형으로 두고, 정차 구역 한 곳에는 후진으로 댑니다.</p>
-    <div class="rev">
-      <figure>
-        <canvas id="rev-open" role="img" aria-label="바로잡지 않고 후진하는 트럭. 트레일러가 점점 꺾여 접힙니다."></canvas>
-        <figcaption><b>바로잡지 않을 때</b><span id="rev-open-cap">조금 틀어진 채 후진하면 점점 더 꺾입니다.</span></figcaption>
-      </figure>
-      <figure>
-        <canvas id="rev-ctrl" role="img" aria-label="꺾인 각도를 재며 후진하는 트럭. 트레일러가 정차 구역에 곧게 들어갑니다."></canvas>
-        <figcaption><b>꺾인 각도를 재며 바로잡을 때</b><span id="rev-ctrl-cap">트레일러의 기둥을 라이다로 읽어 각도를 잽니다.</span></figcaption>
-      </figure>
-    </div>
-    <ol class="stages">
-      <li>꺾이는 트레일러를 만들고 꺾인 각도를 잽니다. 기둥을 라이다로 읽는 방법은 실물 확인이 필요합니다.</li>
-      <li>곧게 30 cm 후진합니다.</li>
-      <li>정차 구역에 후진으로 대고 정지 오차를 잽니다.</li>
-    </ol>
-    <p class="hint">원리를 보여 주는 그림입니다. 1주차에 상자 트레일러를 수동 조종으로 후진해 보며 트레일러 길이와 속도를 정합니다.</p>
-  </section>
-
-  <section class="block">
     <h2>6주 일정</h2>
     <ol class="weeks">
-      <li><span class="wk">1주</span><h3>뼈대</h3><p>사람이 팔 역할을 하며 실물 트럭으로 한 바퀴. 화물·적재함·충전구 규격 확정, 꺾이는 트레일러 제작</p><span class="tag gate">판단: 뼈대가 한 바퀴 도는가</span></li>
-      <li><span class="wk">2주</span><h3>기지와 정책</h3><p>기지 제작과 SLAM 지도 작성. 실제 트럭으로 상차 데이터 수집과 학습. 곧게 후진하기</p><span class="tag gate">판단: 상차 5회 중 3회</span></li>
+      <li><span class="wk">1주</span><h3>뼈대</h3><p>사람이 팔 역할을 하며 실물 트럭으로 한 바퀴. 화물·적재함·충전구 규격 확정</p><span class="tag gate">판단: 뼈대가 한 바퀴 도는가</span></li>
+      <li><span class="wk">2주</span><h3>기지와 정책</h3><p>기지 제작과 SLAM 지도 작성. 실제 트럭으로 상차 데이터 수집과 학습. 도크에 후진으로 붙이기</p><span class="tag gate">판단: 상차 5회 중 3회</span></li>
       <li><span class="wk">3주</span><h3>팔 연결</h3><p>적재소 제어기 연결. 분류와 하차 데이터 수집. 충전기 한 팔 꽂기</p><span class="tag gate">판단: 두산을 쓸 수 있는가</span></li>
-      <li><span class="wk">4주</span><h3>첫 자동 한 바퀴</h3><p>트럭 1대, 화물 1종으로 주문부터 상차, 운반, 하역장 정차까지 사람 손 없이 연속 3회</p><span class="tag must">시연의 최소선</span></li>
-      <li><span class="wk">5주</span><h3>전체 시나리오</h3><p>분류, 화물 2~3종, 트럭 2대, 우회, 사람 인식, 하차, 충전, 후진 접안을 하나씩 더함</p></li>
+      <li><span class="wk">4주</span><h3>첫 자동 한 바퀴</h3><p>트럭 1대, 화물 1종으로 주문부터 상차, 운반, 하역장 도크 접안까지 사람 손 없이 연속 3회</p><span class="tag must">시연의 최소선</span></li>
+      <li><span class="wk">5주</span><h3>전체 시나리오</h3><p>분류, 화물 2~3종, 트럭 2대, 우회, 사람 인식, 하차, 충전을 하나씩 더함</p></li>
       <li><span class="wk">6주</span><h3>측정과 시연</h3><p>20회 이상 반복 측정, 실험 네 가지, 리허설, 영상, 보고서</p></li>
     </ol>
   </section>
@@ -381,7 +360,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
   function reset() {
     var cfg = LEVELS[level];
     omx = makeArm([196, 392], 125, [236, 300], 1);
-    omxU = makeArm([1640, 470], 140, [1575, 300], -1);
+    omxU = makeArm([1700, 470], 140, [1660, 392], -1);
     omx2 = makeArm([1392, 78], 110, [1346, 62], -1);
     S = { cfg: cfg, t: 0, phase: 'order', phaseT: 0, ready: true, typed: 0, parsed: false, assigned: false,
       missions: cfg.missions.map(function (m) { return { c: m[0], dest: m[1], truck: m[2], onShelf: true, sorted: false, inHand: false, loaded: false, done: false }; }),
@@ -392,7 +371,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
   }
   function makeTruck(i, cfg) {
     var bay = i === 0 ? 'bayA' : 'bayB', p = NODES[bay];
-    var tasks = [{ k: 'goto', to: 'LD' }, { k: 'load' }, { k: 'goto', to: 'UD' }, { k: 'unload' }];
+    var tasks = [{ k: 'goto', to: 'LD' }, { k: 'load' }, { k: 'goto', to: 'UD' }, { k: 'back' }, { k: 'unload' }];
     if (cfg.charge && i === 0) tasks.push({ k: 'goto', to: 'bayC' }, { k: 'charge' });
     tasks.push({ k: 'goto', to: bay }, { k: 'park' });
     var manifest = [];
@@ -439,6 +418,10 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
       else { tr.stage = 'return'; say('트럭 ' + tr.name + '가 차고로 돌아갑니다.'); }
       plan(tr);
     } else if (task.k === 'load') { tr.mode = 'dock'; tr.stage = 'load'; startLoad(tr); }
+    else if (task.k === 'back') {
+      tr.mode = 'back'; tr.stage = 'unload'; tr.back = { ph: 'fwd', t: 0, x0: tr.x };
+      say('트럭 ' + tr.name + '가 하역장 도크를 지나친 뒤 후진으로 붙입니다.');
+    }
     else if (task.k === 'unload') { tr.mode = 'dock'; tr.stage = 'unload'; startUnload(tr); }
     else if (task.k === 'charge') { tr.mode = 'dock'; startCharge(tr); }
     else { tr.mode = 'parked'; tr.stage = 'parked'; }
@@ -496,10 +479,29 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
       if (tr.sinceDock.d >= 450) { if (S.docks[tr.sinceDock.dock] === tr.i) S.docks[tr.sinceDock.dock] = null; tr.sinceDock = null; }
     }
   }
+  // ---- 하역장 도크: 앞으로 지나친 뒤 뒤로 돌아 들어간다
+  var DOCK = { y0: 340, x1: 1456, y1: 440, T: 2.8 };
+  function backTruck(tr, dt) {
+    var b = tr.back;
+    if (b.ph === 'fwd') {
+      var diff = wrapAngle(-Math.PI / 2 - tr.th);
+      tr.th = wrapAngle(tr.th + Math.max(-TURN * dt, Math.min(TURN * dt, diff)));
+      tr.y = Math.max(DOCK.y0, tr.y - SPEED * 0.7 * dt);
+      if (tr.y <= DOCK.y0) { b.ph = 'arc'; b.t = 0; b.x0 = tr.x; }
+    } else {
+      b.t += dt;
+      var u = Math.min(1, b.t / DOCK.T), e = u * u * (3 - 2 * u);
+      tr.th = wrapAngle(-Math.PI / 2 - e * Math.PI / 2);
+      tr.x = b.x0 + (DOCK.x1 - b.x0) * e * e;
+      tr.y = DOCK.y0 + (DOCK.y1 - DOCK.y0) * Math.sin(e * Math.PI / 2);
+      if (u >= 1) { tr.back = null; nextTask(tr); }
+    }
+  }
   function tickTruck(tr, dt) {
     tr.wait = '';
     if (tr.mode === 'idle') { if (S.t >= tr.startAt) nextTask(tr); return; }
     if (tr.mode === 'drive') { driveTruck(tr, dt); return; }
+    if (tr.mode === 'back') { backTruck(tr, dt); return; }
     if (tr.mode === 'parked') { var diff = wrapAngle(Math.PI - tr.th); tr.th = wrapAngle(tr.th + Math.max(-TURN * dt, Math.min(TURN * dt, diff))); }
   }
   function proximity() {
@@ -752,6 +754,8 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     ctx.fillStyle = C.tape; ctx.fillRect(550, 38, 882, 212);                    // 차고 앞마당 테두리
     ctx.fillStyle = C.asphalt; ctx.fillRect(560, 48, 862, 202);
     roadsPath(); ctx.strokeStyle = C.asphalt; ctx.lineWidth = 170; ctx.stroke();
+    ctx.fillStyle = C.tape; ctx.fillRect(1505, 345, 150, 245);                  // 하역장 도크 (후진으로 들어오는 자리)
+    ctx.fillStyle = C.asphalt; ctx.fillRect(1500, 355, 145, 225);
     [[980, 330, Math.PI], [680, 330, Math.PI], [380, 790, Math.PI / 2], [560, 950, 0], [1250, 950, 0], [930, 640, 0], [1420, 745, -Math.PI / 2]]
       .forEach(function (a) { chevron(a[0], a[1], a[2]); });
     if (scale > 0.3) {
@@ -771,7 +775,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     if (S.cfg.light) { ctx.fillStyle = C.mark; for (var zy = 876; zy < 1024; zy += 30) ctx.fillRect(STOPX - 34, zy, 68, 15); }
     // 정차 구역
     ctx.strokeStyle = C.accent; ctx.lineWidth = 8; ctx.setLineDash([26, 16]);
-    ctx.strokeRect(300, 318, 160, 262); ctx.strokeRect(1340, 360, 160, 262); ctx.setLineDash([]);
+    ctx.strokeRect(300, 318, 160, 262); ctx.strokeRect(1518, 378, 118, 124); ctx.setLineDash([]);
     // 건물
     [[500, 452, 440, 66], [990, 452, 310, 66], [500, 762, 300, 66], [850, 762, 450, 66]].forEach(function (b) {
       ctx.fillStyle = C.building; ctx.fillRect(b[0], b[1], b[2], b[3]);
@@ -946,87 +950,5 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
   if (window.MutationObserver) new MutationObserver(recolor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { draw(); });
   if (!reduce) setTimeout(play, 1000);
-})();
-</script>
-<script>
-(function () {
-  'use strict';
-  var VW = 600, VH = 300, LEN = 90, HITCH = 30, V = -60, DOCKX = 105;
-  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var C = {};
-  function colors() {
-    var cs = getComputedStyle(document.documentElement);
-    ['board', 'asphalt', 'tape', 'mark', 'accent', 'muted', 'ink', 'truck-a', 'truck-b', 'red', 'park', 'wait'].forEach(function (k) {
-      C[k] = cs.getPropertyValue('--' + k).trim();
-    });
-  }
-  function start() { return { x: 560, y: 30, th: 0.12, tt: 0, t: 0, end: '', hold: 0 }; }
-  function axle(s) { return [s.x - HITCH * Math.cos(s.th) - LEN * Math.cos(s.tt), s.y - HITCH * Math.sin(s.th) - LEN * Math.sin(s.tt)]; }
-  function clamp(v, m) { return Math.max(-m, Math.min(m, v)); }
-  function step(s, ctrl, dt) {
-    if (s.end) { s.hold += dt; return; }
-    var phi = s.th - s.tt, p = axle(s), w = 0;
-    if (ctrl) w = clamp(-4 * (phi - clamp(2 * (s.tt - clamp(0.012 * p[1], 0.5)), 0.6)), 1.5);
-    if (Math.abs(phi) > 1.35) { s.end = 'fold'; return; }
-    if (p[0] <= DOCKX) { s.end = 'docked'; return; }
-    s.x += V * Math.cos(s.th) * dt; s.y += V * Math.sin(s.th) * dt; s.th += w * dt;
-    s.tt += (V * Math.sin(phi) - HITCH * w * Math.cos(phi)) / LEN * dt; s.t += dt;
-  }
-  function box(ctx, x, y, th, x0, x1, half, fill) {
-    ctx.save(); ctx.translate(x, y); ctx.rotate(th);
-    ctx.fillStyle = fill; ctx.fillRect(x0, -half, x1 - x0, half * 2);
-    ctx.strokeStyle = C.tape; ctx.lineWidth = 2; ctx.strokeRect(x0, -half, x1 - x0, half * 2);
-    ctx.restore();
-  }
-  function panel(id, capId, ctrl, caps) {
-    var cv = document.getElementById(id), cap = document.getElementById(capId), ctx = cv.getContext('2d'), s = start();
-    function draw() {
-      var dpr = window.devicePixelRatio || 1, cw = cv.clientWidth || 300;
-      if (cv.width !== Math.round(cw * dpr)) { cv.width = Math.round(cw * dpr); cv.height = Math.round(cw * dpr / 2); }
-      var k = cv.width / VW;
-      ctx.setTransform(k, 0, 0, k, 0, 0);
-      ctx.fillStyle = C.board; ctx.fillRect(0, 0, VW, VH);
-      ctx.fillStyle = C.asphalt; ctx.fillRect(0, 85, VW, 130);
-      ctx.strokeStyle = C.accent; ctx.lineWidth = 4; ctx.setLineDash([12, 8]); ctx.strokeRect(40, 112, 130, 76); ctx.setLineDash([]);
-      ctx.fillStyle = C.muted; ctx.font = '600 15px "IBM Plex Sans KR", system-ui, sans-serif'; ctx.fillText('정차 구역', 42, 76);
-      ctx.save(); ctx.translate(0, VH / 2);
-      var hx = s.x - HITCH * Math.cos(s.th), hy = s.y - HITCH * Math.sin(s.th), p = axle(s);
-      var px = hx - 34 * Math.cos(s.tt), py = hy - 34 * Math.sin(s.tt);
-      if (ctrl && !s.end) {
-        ctx.strokeStyle = C.accent; ctx.lineWidth = 2; ctx.setLineDash([5, 5]);
-        ctx.beginPath(); ctx.moveTo(s.x + 8 * Math.cos(s.th), s.y + 8 * Math.sin(s.th)); ctx.lineTo(px, py); ctx.stroke(); ctx.setLineDash([]);
-      }
-      ctx.strokeStyle = C.tape; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(p[0], p[1]); ctx.stroke();
-      box(ctx, p[0], p[1], s.tt, -34, 52, 26, s.end === 'fold' ? C.red : C['truck-b']);
-      box(ctx, s.x, s.y, s.th, -HITCH, 44, 28, C['truck-a']);
-      ctx.fillStyle = C.accent; ctx.beginPath(); ctx.arc(px, py, 6, 0, 7); ctx.fill();
-      ctx.fillStyle = C.mark; ctx.beginPath(); ctx.arc(hx, hy, 4, 0, 7); ctx.fill();
-      ctx.restore();
-      var deg = Math.round(Math.abs(s.th - s.tt) * 57.3);
-      ctx.fillStyle = C.ink; ctx.font = '500 15px "IBM Plex Mono", ui-monospace, monospace';
-      ctx.fillText('꺾인 각도 ' + deg + '°', VW - 150, 30);
-      var msg = s.end ? caps[s.end] : caps.run;
-      if (cap.textContent !== msg) cap.textContent = msg;
-    }
-    return { tick: function (dt) { step(s, ctrl, dt); if (s.hold > 1.8) s = start(); }, draw: draw };
-  }
-  var panels = [
-    panel('rev-open', 'rev-open-cap', false, { run: '조금 틀어진 채 후진하면 점점 더 꺾입니다.', fold: '접혔습니다. 더 밀면 트레일러가 옆으로 밀립니다.', docked: '' }),
-    panel('rev-ctrl', 'rev-ctrl-cap', true, { run: '트레일러의 기둥을 라이다로 읽어 각도를 재고, 트럭을 조금씩 틀어 바로잡습니다.', fold: '', docked: '정차 구역에 곧게 들어왔습니다.' })
-  ];
-  function drawAll() { colors(); panels.forEach(function (p) { p.draw(); }); }
-  colors();
-  if (reduce) { for (var i = 0; i < 150; i++) panels.forEach(function (p) { p.tick(1 / 60); }); drawAll(); }
-  else {
-    var last = performance.now();
-    (function frame(now) {
-      var dt = Math.min(0.05, ((now || last) - last) / 1000); last = now || last;
-      panels.forEach(function (p) { p.tick(dt); p.draw(); });
-      requestAnimationFrame(frame);
-    })();
-  }
-  window.addEventListener('resize', drawAll);
-  if (window.matchMedia) { var mq = window.matchMedia('(prefers-color-scheme: dark)'); if (mq.addEventListener) mq.addEventListener('change', drawAll); }
-  if (window.MutationObserver) new MutationObserver(drawAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 })();
 </script>
