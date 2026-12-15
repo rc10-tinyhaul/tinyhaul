@@ -50,7 +50,7 @@ h2 { font-size: 1.2rem; font-weight: 700; text-wrap: balance; }
 h3 { font-size: 1rem; font-weight: 600; }
 .eyebrow, .label { font-family: var(--mono); font-size: 12px; letter-spacing: 0.04em; color: var(--muted); }
 header { display: flex; flex-direction: column; gap: 10px; }
-.lead { max-width: 62ch; color: var(--muted); }
+.lead { color: var(--muted); }
 
 /* 주 화면 */
 .stage { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; align-items: start; }
@@ -153,7 +153,8 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
   <header>
     <p class="eyebrow">tinyhaul · 최종 프로젝트 시나리오 · 2026-12-14</p>
     <h1>싣고, 나르고, 내리는 작은 자율 물류 기지</h1>
-    <p class="lead">트럭(Pinky)이 스스로 길을 골라 달리고, 팔(OMX)이 적재소에서 섞여 들어온 화물을 나눠 싣고, 하역장에서 내리고, 충전소에서 충전기를 꽂습니다. 그림을 재생해 보고, 도로를 막아 보세요.</p>
+    <p class="lead">트럭(Pinky)이 스스로 길을 골라 달리고, 팔(OMX)이 적재소에서 섞여 들어온 화물을 나눠 싣고, 하역장에서 내리고, 충전소에서 충전기를 꽂습니다.<br>
+      그림을 재생해 보고, 도로를 막아 보세요.</p>
   </header>
 
   <section class="stage" aria-label="기지 시뮬레이션">
@@ -246,7 +247,10 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
 
   <section class="block">
     <h2>모델: 자동화 컨테이너 터미널</h2>
-    <p class="lead">자동화 컨테이너 터미널의 축소판입니다. 실제 터미널에서는 운영 시스템이 무인 이송 차량에 작업을 지시하고, 한쪽 크레인이 싣고, 차량이 나르고, 반대쪽 크레인이 내려 쌓습니다. 다만 터미널의 차량은 대체로 정해진 경로로만 움직이고 후진으로 대지 않습니다. 막힌 길을 돌아가는 것은 창고의 자율 이동 로봇에서, 도크와 차고에 후진으로 대는 것은 물류센터의 트럭에서 가져왔습니다.</p>
+    <p class="lead">자동화 컨테이너 터미널의 축소판입니다.<br>
+      실제 터미널에서는 운영 시스템이 무인 이송 차량에 작업을 지시하고, 한쪽 크레인이 싣고, 차량이 나르고, 반대쪽 크레인이 내려 쌓습니다.<br>
+      다만 터미널의 차량은 대체로 정해진 경로로만 움직이고 후진으로 대지 않습니다.<br>
+      막힌 길을 돌아가는 것은 창고의 자율 이동 로봇에서, 도크와 차고에 후진으로 대는 것은 물류센터의 트럭에서 가져왔습니다.</p>
     <dl class="pairs">
       <div><dt>관제센터가 주문을 트럭에 나눠 줌</dt><dd>운영 시스템이 무인 이송 차량에 작업 지시</dd></div>
       <div><dt>적재소에서 나눠 싣고, 하역장에서 내림</dt><dd>안벽 크레인이 싣고, 야드 크레인이 내려 쌓음</dd></div>
