@@ -35,7 +35,8 @@ Docker가 설치된 Ubuntu에서 실행합니다. 자세한 준비와 확인 방
 ```bash
 git clone -b dev https://github.com/rc10-tinyhaul/tinyhaul.git
 cd tinyhaul
-./run.sh        # 처음에는 이미지를 빌드하고, 컨테이너의 셸로 들어갑니다
+./run.sh        # 트럭·시뮬레이션·관제 환경 (ROS 2). 처음에는 이미지를 빌드합니다
+./run.sh arm    # 로봇팔 환경 (LeRobot)
 ```
 
 ## 문서
@@ -112,7 +113,7 @@ ros2 launch loading_bringup loading.launch.py  # Gazebo + 관제 UI
 | 저장소 | 내용 |
 |---|---|
 | [pinky_parking](https://github.com/rc10-tinyhaul/pinky_parking) | Pinky Pro 두 대의 자율주행과 주차. `ros/`의 패키지를 여기서 가져왔습니다 |
-| [omx_loading](https://github.com/rc10-tinyhaul/omx_loading) | OMX 모방학습으로 트럭 모형에 화물 싣기. 로봇팔 제어기의 바탕 |
+| [omx_loading](https://github.com/rc10-tinyhaul/omx_loading) | OMX 모방학습으로 트럭 모형에 화물 싣기. `arm/`의 코드를 여기서 가져왔습니다 |
 
 ## 라이선스
 
