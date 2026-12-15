@@ -10,7 +10,7 @@ AI 코딩 도구(Claude Code, Codex, Cursor 등)를 위한 작업 지침입니�
 
 ## 실행과 확인
 
-ROS 쪽은 Docker 컨테이너에서 돌립니다. 준비와 구조는 [docs/setup.md](docs/setup.md)에 있습니다.
+Docker 컨테이너 두 개를 씁니다: `ros`(트럭, 시뮬레이션, 관제)와 `arm`(로봇팔, LeRobot). 준비와 구조는 [docs/setup.md](docs/setup.md)에 있습니다.
 
 ```bash
 ./run.sh                                   # 호스트에서. 그래픽을 감지해 컨테이너 셸로 들어감
@@ -32,6 +32,9 @@ src/tinyhaul/scripts/smoke_test.sh         # 마지막 줄이 "SMOKE TEST PASSED
 - 파이썬 코드 수정은 바로 반영됩니다. 새 파일(launch, 설정, 월드)이나 새 실행 파일을 추가했으면 `colcon build`를 다시 합니다. `docker/ros/Dockerfile`, `package.xml`의 의존성, `tinyhaul.repos`를 바꿨으면 `docker compose build ros`를 실행합니다.
 - 컨테이너는 호스트와 네트워크를 공유하지 않습니다. 호스트의 `ros2` 명령으로는 시뮬레이션 토픽이 보이지 않습니다. 실물 트럭용은 `PINKY_NETWORK=host ./run.sh`이고, 이 모드에서는 시뮬레이션을 띄우지 않습니다.
 - 파이썬 가상환경이 켜진 셸에서는 colcon 빌드가 실패합니다. 컨테이너 안에서 빌드합니다.
+- 로봇팔 쪽은 `./run.sh arm`으로 들어가 `/tinyhaul/arm`에서 `python -m pytest -q`로 확인합니다. 명령은 [arm/README.md](arm/README.md)에 있습니다. `arm/omx_loading/`은 LeRobot 없이 시험이 돌게 유지합니다.
+- **`arm/scripts/`의 `teleop.sh`, `record.sh`, `replay.sh`, `rollout.sh`는 팔을 움직입니다.** 스크립트를 시험할 때 그대로 실행하지 않습니다.
+- LeRobot이나 ROS 패키지의 버전은 `scripts/setup_lerobot.sh`, `docker/arm/constraints.txt`, `tinyhaul.repos`에서만 바꿉니다.
 
 ## 문서
 

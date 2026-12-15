@@ -1,0 +1,178 @@
+"""적재소 제어기.
+
+최종 프로젝트(tinyhaul)의 로봇팔 API 를 그대로 구현한다 (docs/trd.md 5장).
+POST /load 로 싣기를 시작하고, GET /state 로 상태를 묻고, POST /stop 으로 멈춘다.
+
+실제로 팔을 움직이는 부분은 "실행기"로 따로 둔다. 지금은 가짜 실행기만 있고,
+정해진 동작 재생과 정책 실행은 장비로 확인한 뒤에 더한다.
+"""
+import argparse
+import json
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+
+class FakeExecutor:
+    """팔 없이 정해진 시간 뒤에 정해진 결과를 돌려준다. 시험과 뼈대 확인에 쓴다."""
+
+    def __init__(self, seconds=2.0, result='ok'):
+        self.seconds = seconds
+        self.result = result
+
+    def run(self, request, stop_event):
+        """싣기를 한 번 수행하고 'ok', 'failed', 'need_human' 중 하나를 돌려준다.
+
+        stop_event 가 켜지면 바로 멈추고 None 을 돌려준다.
+        """
+        if stop_event.wait(self.seconds):
+            return None
+        return self.result
+
+    def stop(self):
+        """팔을 그 자리에 멈춘다."""
+
+
+class Station:
+    """요청을 받아 실행기를 한 번에 하나씩 돌리고 상태를 기억한다."""
+
+    def __init__(self, executor):
+        self.executor = executor
+        self._lock = threading.Lock()
+        self._stop = threading.Event()
+        self._thread = None
+        self._count = 0
+        self.state = 'idle'
+        self.job = None
+        self.result = None
+        self.clear = True
+
+    def snapshot(self):
+        with self._lock:
+            return {'state': self.state, 'job': self.job, 'result': self.result, 'clear': self.clear}
+
+    def load(self, request):
+        """싣기를 시작한다. 이미 하는 중이면 None 을 돌려준다."""
+        with self._lock:
+            if self.state == 'busy':
+                return None
+            self._count += 1
+            job = f'j-{self._count}'
+            self.state, self.job, self.result, self.clear = 'busy', job, None, False
+            self._stop.clear()
+            self._thread = threading.Thread(target=self._run, args=(job, request), daemon=True)
+            self._thread.start()
+            return job
+
+    def _run(self, job, request):
+        try:
+            result = self.executor.run(request, self._stop)
+        except Exception:  # 실행기의 어떤 오류든 상태로 알리고, 사람이 보게 한다
+            result = 'error'
+        with self._lock:
+            if self.job != job:
+                return
+            if result is None:                      # /stop 으로 멈춤. 팔이 어디 있는지 모른다
+                self.state, self.result, self.clear = 'stopped', 'need_human', False
+            elif result == 'error':
+                self.state, self.result, self.clear = 'error', 'need_human', False
+            else:
+                self.state, self.result = 'idle', result
+                self.clear = result != 'need_human'
+
+    def stop(self):
+        self._stop.set()
+        self.executor.stop()
+        thread = self._thread
+        if thread:
+            thread.join(timeout=2.0)
+        with self._lock:
+            if self.state != 'error':               # 멈춘 뒤에는 사람이 확인하고 다시 요청한다
+                self.state = 'stopped'
+            return {'state': self.state}
+
+    def wait(self, timeout=10.0):
+        """작업이 끝날 때까지 기다린다 (시험용)."""
+        end = time.monotonic() + timeout
+        while time.monotonic() < end:
+            if self.snapshot()['state'] != 'busy':
+                return True
+            time.sleep(0.01)
+        return False
+
+
+def make_handler(station):
+    class Handler(BaseHTTPRequestHandler):
+        def _send(self, code, body):
+            data = json.dumps(body, ensure_ascii=False).encode('utf-8')
+            self.send_response(code)
+            self.send_header('Content-Type', 'application/json; charset=utf-8')
+            self.send_header('Content-Length', str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+
+        def _body(self):
+            length = int(self.headers.get('Content-Length') or 0)
+            if not length:
+                return {}
+            try:
+                return json.loads(self.rfile.read(length))
+            except ValueError:
+                return None
+
+        def do_GET(self):
+            if self.path == '/state':
+                self._send(200, station.snapshot())
+            else:
+                self._send(404, {'error': 'not found'})
+
+        def do_POST(self):
+            if self.path == '/load':
+                request = self._body()
+                if request is None:
+                    self._send(400, {'error': 'bad json'})
+                    return
+                job = station.load(request)
+                if job is None:
+                    self._send(409, {'error': 'busy', **station.snapshot()})
+                else:
+                    self._send(200, {'job': job})
+            elif self.path == '/stop':
+                self._send(200, station.stop())
+            else:
+                self._send(404, {'error': 'not found'})
+
+        def log_message(self, *args):
+            pass
+
+    return Handler
+
+
+def serve(station, host='0.0.0.0', port=8091):
+    return ThreadingHTTPServer((host, port), make_handler(station))
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description='적재소 제어기')
+    parser.add_argument('--port', type=int, default=8091)
+    parser.add_argument('--host', default='0.0.0.0')
+    parser.add_argument('--executor', choices=['fake'], default='fake',
+                        help='팔을 움직이는 방식. 지금은 fake(팔 없이 몇 초 뒤 성공)만 있다')
+    parser.add_argument('--fake-seconds', type=float, default=2.0)
+    parser.add_argument('--fake-result', choices=['ok', 'failed', 'need_human'], default='ok')
+    args = parser.parse_args(argv)
+    station = Station(FakeExecutor(args.fake_seconds, args.fake_result))
+    server = serve(station, args.host, args.port)
+    print(f'적재소 제어기: http://{args.host}:{args.port} (실행기 {args.executor})')
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        station.stop()
+        server.server_close()
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())
