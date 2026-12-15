@@ -1,0 +1,24 @@
+# 파이썬
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+*.egg-info/
+
+# colcon 이 만드는 것
+build/
+install/
+log/
+
+# 편집기와 개인 설정
+.vscode/
+.idea/
+CLAUDE.local.md
+.env
+
+# 데이터셋, 가중치, 영상은 저장소에 넣지 않습니다 (CONTRIBUTING.md)
+data/
+outputs/
+videos/
+*.mp4
+*.safetensors
