@@ -142,7 +142,7 @@ def main(argv):
     found = {}
     for port in ports:
         if not os.access(port, os.R_OK | os.W_OK):
-            print(f'\n== {port}\n  포트를 열 권한이 없습니다. docs/setup.md 3장의 dialout 그룹을 봅니다.')
+            print(f'\n== {port}\n  포트를 열 권한이 없습니다. scripts/setup_host.sh 로 권한 규칙을 넣습니다 (docs/setup.md).')
             print('  (chmod 로 준 임시 권한은 USB 나 전원을 다시 꽂으면 풀립니다)')
             continue
         arm = check(port)

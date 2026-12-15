@@ -26,7 +26,7 @@ def find_arms():
     found = {}
     for serial, port in omx_sets.connected_boards().items():
         if not os.access(port, os.R_OK | os.W_OK):
-            raise omx_sets.SetError(f'{port} 를 열 권한이 없습니다. docs/setup.md 3장의 udev 규칙을 봅니다.')
+            raise omx_sets.SetError(f'{port} 를 열 권한이 없습니다. scripts/setup_host.sh 로 권한 규칙을 넣습니다 (docs/setup.md).')
         arm, bus = which_arm(port)
         if bus:
             bus.disconnect(disable_torque=False)
