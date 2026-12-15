@@ -22,4 +22,4 @@ nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
 run act_b8 --policy.type=act --steps=200 --batch_size=8
 run diffusion_b8 --policy.type=diffusion --steps=100 --batch_size=8
 run diffusion_b4 --policy.type=diffusion --steps=100 --batch_size=4
-echo "이 줄들을 docs/setup.md 5장의 표에 적습니다."
+echo "이 줄들을 PC 사양과 함께 기록해 둡니다."
