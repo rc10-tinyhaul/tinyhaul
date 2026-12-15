@@ -122,8 +122,8 @@ Pinky 트레일러(`models/trailer.sdf`)는 2026-12-12에 170 × 70 × 85로 바
 
 ```bash
 ros2 launch loading_sim loading_station.launch.py omx_only:=true gui:=false   # 다른 창
-source /opt/ros/jazzy/setup.bash; source ~/ros2_ws/install/setup.bash
-cd ~/ros2_ws/src/tinyhaul/loading_sim/omx_demo
+source /opt/ros/jazzy/setup.bash; source ~/tinyhaul/ros2_ws/install/setup.bash
+cd ~/tinyhaul/ros2_ws/src/loading_sim/omx_demo
 ~/lerobot/.venv/bin/python simrec.py --name sim_pick_v1 --episodes 50          # ~/omx_data/omx1/sim/sim_pick_v1
 ```
 
@@ -161,7 +161,7 @@ cd ~/ros2_ws/src/tinyhaul/loading_sim/omx_demo
 가상에서 가중치 시험(시뮬레이션을 `omx_only:=true`로 띄운 뒤):
 
 ```bash
-cd ~/ros2_ws/src/tinyhaul/loading_sim/omx_demo
+cd ~/tinyhaul/ros2_ws/src/loading_sim/omx_demo
 ~/lerobot/.venv/bin/python simrun.py ~/omx_data/omx1/outputs/train/act_sim_pick_v1/checkpoints/last/pretrained_model --trials 10
 ```
 

@@ -4,7 +4,7 @@ Observations and actions use exactly the same conversion as simrec.py (the datas
 policy sees what it was trained on. Every 1/30 s of sim time: read both cameras and the
 joints -> policy -> joint targets to the arm controller and the gripper.
 
-    source /opt/ros/jazzy/setup.bash; source ~/ros2_ws/install/setup.bash
+    source /opt/ros/jazzy/setup.bash; source ~/tinyhaul/ros2_ws/install/setup.bash
     export ROS_DOMAIN_ID=88 GZ_PARTITION=lanetest          # same as the sim (omx_only:=true)
     ~/lerobot/.venv/bin/python simrun.py \
         ~/omx_data/omx1/outputs/train/act_sim_pick_v1/checkpoints/last/pretrained_model --trials 10

@@ -5,7 +5,7 @@ The dataset has the same features as a real `lerobot-record` with omx_loading's 
 640 x 480, 30 fps, the same task sentence), so a real dataset can replace it later.
 
 Run with LeRobot's python after sourcing ROS, with the sim up (omx_only:=true):
-    source /opt/ros/jazzy/setup.bash; source ~/ros2_ws/install/setup.bash
+    source /opt/ros/jazzy/setup.bash; source ~/tinyhaul/ros2_ws/install/setup.bash
     export ROS_DOMAIN_ID=88 GZ_PARTITION=lanetest      # same as the sim
     ~/lerobot/.venv/bin/python simrec.py --name sim_pick_v1 --episodes 50
 

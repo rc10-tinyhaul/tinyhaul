@@ -145,9 +145,9 @@ Gazebo의 OMX 팔로 집기·놓기 시연을 만들어 실물 `record.sh`와 �
 
 ```bash
 # 기록 (Claude Code 세션이 꺼져도 계속되게)
-cd ~/ros2_ws/src/tinyhaul/loading_sim/omx_demo
+cd ~/tinyhaul/ros2_ws/src/loading_sim/omx_demo
 # Gazebo와 기록 모두 로컬 통신으로(와이파이가 끊기면 gz 멀티캐스트가 끊겨 기록이 멈춤, 2026-12-15)
-ENVS='source /opt/ros/jazzy/setup.bash; source ~/ros2_ws/install/setup.bash; export ROS_DOMAIN_ID=88 GZ_PARTITION=lanetest GZ_IP=127.0.0.1 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST'
+ENVS='source /opt/ros/jazzy/setup.bash; source ~/tinyhaul/ros2_ws/install/setup.bash; export ROS_DOMAIN_ID=88 GZ_PARTITION=lanetest GZ_IP=127.0.0.1 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST'
 setsid nohup bash -c "$ENVS; exec ros2 launch loading_sim loading_station.launch.py omx_only:=true" > /tmp/gz.log 2>&1 < /dev/null & disown
 setsid nohup bash -c "$ENVS; exec ~/lerobot/.venv/bin/python simrec.py --name NAME --episodes N --seed S [--fixed] [--resume]" > ~/omx_data/omx1/outputs/eval/rec_NAME.log 2>&1 < /dev/null & disown
 # --resume: 기존 NAME에 이어 붙임, --episodes는 합계, 시드는 앞과 다르게.
