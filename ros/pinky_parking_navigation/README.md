@@ -41,7 +41,7 @@ ros2 launch pinky_parking_bringup sim.launch.py nav:=false \
   world_name:=<월드 파일>          # 비우면 arena.world
 ROS_DOMAIN_ID=11 ros2 launch pinky_navigation gz_map_building.launch.xml
 ROS_DOMAIN_ID=11 ros2 run pinky_parking_bringup auto_explore 240
-ROS_DOMAIN_ID=11 ros2 run nav2_map_server map_saver_cli -f src/pinky_parking/pinky_parking_navigation/maps/my_map
+ROS_DOMAIN_ID=11 ros2 run nav2_map_server map_saver_cli -f src/tinyhaul/ros/pinky_parking_navigation/maps/my_map
 ```
 
 새 지도는 `sim.launch.py map:=<경로>/my_map.yaml`로 지정하거나, `maps/`에 두고 다시 빌드합니다.
