@@ -293,7 +293,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
   var NODES = {
     NE: [1420, 330], CH: [1220, 330], AO: [780, 330], LW: [560, 330], NW: [380, 330],
     LD: [380, 500], WM: [380, 640], SW: [380, 950], SE: [1420, 950], UWs: [1420, 830], EM: [1420, 640], UWm: [1180, 640], UD: [1420, 440],
-    bayA: [880, 155], bayB: [640, 155]
+    bayA: [960, 155], bayB: [640, 155]
   };
   var EDGES = [['NE', 'CH'], ['CH', 'AO'], ['AO', 'LW'], ['LW', 'NW'],
     ['NW', 'LD'], ['LD', 'WM'], ['WM', 'SW'], ['WM', 'UWm'], ['UWm', 'EM'], ['SW', 'SE'], ['SE', 'UWs'], ['UWs', 'EM'],
@@ -374,7 +374,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
   function makeTruck(i, cfg) {
     var bay = i === 0 ? 'bayA' : 'bayB', p = NODES[bay];
     var out = i === 0 ? 'AO' : 'LW';
-    var tasks = [{ k: 'curve', to: [p[0] - (i === 0 ? 230 : 150), 330], node: out, gate: 'LD' }, { k: 'goto', to: 'LD' }, { k: 'load' }, { k: 'goto', to: 'UD' }, { k: 'back' }, { k: 'unload' }];
+    var tasks = [{ k: 'curve', to: [p[0] - (i === 0 ? 170 : 150), 330], node: out, gate: 'LD' }, { k: 'goto', to: 'LD' }, { k: 'load' }, { k: 'goto', to: 'UD' }, { k: 'back' }, { k: 'unload' }];
     if (cfg.charge) tasks.push({ k: 'goto', to: 'CH' }, { k: 'charge' });   // 충전소는 길가: 북쪽 도로에 그대로 선다
     tasks.push({ k: 'goto', to: i === 0 ? 'AO' : 'LW' }, { k: 'back', bay: bay }, { k: 'park' });   // 차고를 지나친 뒤 후진으로 넣는다
     var manifest = [];
@@ -825,7 +825,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
       var g = L[1];
       ctx.strokeStyle = L[0]; ctx.fillStyle = L[0];
       roadsPath(); ctx.lineWidth = 230 + 2 * g; ctx.stroke();
-      ctx.fillRect(400 - g / 2, 48 - g / 2, 660 + g, 202 + g / 2);                // 차고 앞마당
+      ctx.fillRect(400 - g / 2, 48 - g / 2, 730 + g, 202 + g / 2);                // 차고 앞마당
       ctx.fillRect(1500, 355 - g / 2, 145 + g / 2, 225 + g);                      // 하역장 도크 (후진으로 들어오는 자리)
     });
     [[980, 330, Math.PI], [680, 330, Math.PI], [380, 790, Math.PI / 2], [560, 950, 0], [1250, 950, 0], [930, 640, 0], [1420, 745, -Math.PI / 2]]
@@ -849,7 +849,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     // 길가 충전소: 도로에 그대로 서고, 판 가장자리 쪽의 팔이 옆에서 꽂는다
     ctx.globalAlpha = S.cfg.charge ? 1 : 0.4; ctx.strokeStyle = C.accent; ctx.lineWidth = 8; ctx.setLineDash([26, 16]);
     ctx.strokeRect(NODES.CH[0] - 62, 268, 204, 124); ctx.setLineDash([]); ctx.globalAlpha = 1;
-    text('충전소 · OMX', 1205, 160, { size: 32, weight: 700, align: 'right' });
+    text('충전소 · OMX', 1335, 130, { size: 32, weight: 700 });
     // 대기선, 정지선
     ctx.fillStyle = C.wait; ctx.fillRect(478, 217, 14, 226); ctx.fillRect(1255, 527, 14, 226); ctx.fillRect(1307, 741, 226, 14);
     if (S.cfg.light) { ctx.fillStyle = C.mark; for (var zy = 846; zy < 1054; zy += 30) ctx.fillRect(STOPX - 34, zy, 68, 15); }
