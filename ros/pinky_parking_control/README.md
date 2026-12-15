@@ -64,11 +64,11 @@
 - 테이프·주차 칸·주유구역은 바닥 그림이라 라이다에 안 보입니다. 위치 추정(AMCL)이 되도록 바닥 바깥에 낮은 벽과 블록을 둘렀습니다. 실물 경기장에는 없는 것입니다.
 - `arena.yaml`을 고치면 `python3 scripts/make_arena_sim.py`로 월드와 지도를 다시 만들고 colcon build 합니다.
 - 시뮬레이션을 끈 뒤 다시 켤 때 `gz sim`이 남아 있으면 시간(`/clock`)이 섞여 주행이 실패합니다. 컨테이너에서 `pgrep -af "gz sim"`으로 확인합니다.
-- 같은 와이파이의 다른 PC에서 열거나 팀 비밀번호를 정하려면 [docs/remote_access.md](../docs/remote_access.md)를 봅니다.
+- 같은 와이파이의 다른 PC에서 열거나 팀 비밀번호를 정하려면 [docs/remote_access.md](https://github.com/rc10-tinyhaul/pinky_parking/blob/main/docs/remote_access.md)를 봅니다.
 
 ### C. 실물 로봇과 연결하기
 
-절차는 [docs/real_robot.md](../docs/real_robot.md)의 "5-1. 경기장 없이 좌표로만 시험"에 있습니다. 요약: 로봇을 주차 칸 자리(A = 11번, B = 10번)에 놓고 켠 뒤, PC에서 `real_check`(연결 점검) → `real.launch.py`(Nav2, 바퀴 기록으로 위치) → `control.launch.py` 순서로 켭니다.
+절차는 [docs/real_robot.md](https://github.com/rc10-tinyhaul/pinky_parking/blob/main/docs/real_robot.md)의 "5-1. 경기장 없이 좌표로만 시험"에 있습니다. 요약: 로봇을 주차 칸 자리(A = 11번, B = 10번)에 놓고 켠 뒤, PC에서 `real_check`(연결 점검) → `real.launch.py`(Nav2, 바퀴 기록으로 위치) → `control.launch.py` 순서로 켭니다.
 
 - 한 대만 시험하려면 `real.launch.py`와 `control.launch.py`에 `only:=pinky1`을 붙입니다. 시나리오에서 연결하지 않은 로봇의 행동은 "B 없음"으로 건너뜁니다.
 - 실물 로봇은 유닛 카드에 배터리 전압이 나옵니다.
@@ -180,7 +180,7 @@
 ## 팀 비밀번호와 다른 PC에서 열기
 
 - 환경변수 `PINKY_CONTROL_PASSWORD`를 정하면 **움직이는** 명령은 비밀번호가 있어야 합니다. 보기와 **멈추는** 명령(취소, 정지, 시나리오 멈춤)은 비밀번호 없이 됩니다. 위험할 때 누구든 멈출 수 있어야 하기 때문입니다.
-- 정하는 법과 다른 PC에서 여는 법은 [docs/remote_access.md](../docs/remote_access.md)에 있습니다.
+- 정하는 법과 다른 PC에서 여는 법은 [docs/remote_access.md](https://github.com/rc10-tinyhaul/pinky_parking/blob/main/docs/remote_access.md)에 있습니다.
 
 ## 설정
 
@@ -198,7 +198,7 @@
 | 명령 | 무엇을 확인하나요 |
 |---|---|
 | `colcon test --packages-select pinky_parking_control && colcon test-result` | 코드 스타일과 단위 시험 (경기장 좌표, 행동, 시나리오 전체 흐름, API 응답, 비밀번호) |
-| `src/pinky_parking/scripts/smoke_test.sh` | 경기장 시뮬레이션을 켜고 관제 API로 시연 시나리오 1·2단계(출차, 트랙 한 바퀴, 차선 변경)와 제자리 주차를 돌려 모두 성공하는지. 마지막 줄 "SMOKE TEST PASSED" |
+| `src/tinyhaul/scripts/smoke_test.sh` | 경기장 시뮬레이션을 켜고 관제 API로 시연 시나리오 1·2단계(출차, 트랙 한 바퀴, 차선 변경)와 제자리 주차를 돌려 모두 성공하는지. 마지막 줄 "SMOKE TEST PASSED" |
 
 ## 파일
 

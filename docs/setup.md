@@ -84,7 +84,7 @@ tinyhaul/               컨테이너의 /ws/src/tinyhaul 에 연결됩니다
 
 - 호스트의 `ros2` 명령으로는 격리 모드의 토픽이 보이지 않습니다. 모든 터미널은 `./run.sh`로 같은 컨테이너에 들어갑니다.
 - 모드를 바꾸려면 `./run.sh down` 뒤에 다시 띄웁니다.
-- 실물 트럭을 켜는 순서는 `scripts/real_up.sh`의 머리말에 있습니다. **실물 로봇을 움직이는 명령은 사람이 확인한 뒤 실행합니다.**
+- 실물 트럭을 켜는 순서는 `scripts/real_up.sh`의 머리말에 있고, 자세한 절차는 2차의 [실물 로봇 문서](https://github.com/rc10-tinyhaul/pinky_parking/blob/main/docs/real_robot.md)에 있습니다(그 문서의 경로는 2차 저장소 기준입니다). **실물 로봇을 움직이는 명령은 사람이 확인한 뒤 실행합니다.**
 
 ## 6. 문제가 생기면
 
