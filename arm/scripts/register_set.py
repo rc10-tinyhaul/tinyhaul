@@ -85,7 +85,7 @@ def main():
         file = snapshot(cameras[name], out_dir, f'{i}_{name}')
         print(f'  {i}. {name}\n     사진: {file or "찍지 못함"}')
     if len(set(names)) != len(names):
-        print('같은 이름의 카메라가 있어 구분할 수 없습니다. docs/setup.md 의 "두 쌍과 여러 PC" 를 봅니다.')
+        print('같은 이름의 카메라가 있어 구분할 수 없습니다. arm/docs/hardware.md 의 "두 쌍과 여러 PC" 를 봅니다.')
         return 1
     choices = [str(i) for i in range(1, len(names) + 1)]
     top = names[int(ask('전체를 보는 카메라(top) 번호: ', choices)) - 1]

@@ -2,7 +2,7 @@
 
 로봇팔(OMX) 쪽 코드입니다. 조종, 시연 기록, 학습, 추론 스크립트와 로봇팔 제어기가 있습니다. ROS를 쓰지 않고 LeRobot 환경에서 돕니다.
 
-3차 프로젝트 [omx_loading](https://github.com/rc10-tinyhaul/omx_loading)에서 가져왔습니다. 장비 사양, 첫 연결 때 읽은 값, 과부하 복구처럼 장비에 대한 내용은 그 저장소의 `docs/setup.md`에 있습니다.
+3차 프로젝트 [omx_loading](https://github.com/rc10-tinyhaul/omx_loading)에서 가져왔습니다. 장비 사양, 첫 연결 때 읽은 값, 과부하 복구, 쌍 등록처럼 장비에 대한 내용은 [docs/hardware.md](docs/hardware.md)에 있습니다.
 
 ## 실행
 
@@ -50,4 +50,5 @@ OMX 한 쌍은 작업용 팔, 조종용 팔, 카메라 두 대입니다. 어느 
 | `omx_loading/evaluation.py` | 평가 기록(`omx-eval`) |
 | `omx_loading/sets.py`, `config/sets.yaml` | 쌍 인식과 이름 규칙 |
 | `scripts/` | 조종, 기록, 재생, 학습, 추론 |
+| `docs/hardware.md` | 장비 사양, 주의할 점, 연결과 쌍, 카메라, 학습에 드는 자원 |
 | `tests/` | 시험. LeRobot 없이 돕니다 |
