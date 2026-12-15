@@ -186,6 +186,12 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
             <button type="button" class="btn" data-block="south" aria-pressed="false">남쪽 도로</button>
           </div>
         </div>
+        <div class="group">
+          <span class="label">건널목</span>
+          <div class="row">
+            <button type="button" class="btn" id="walk">사람 건너기</button>
+          </div>
+        </div>
       </div>
       <div class="legend" aria-label="범례">
         <span><i class="sw dock"></i>정차 구역</span>
@@ -1010,6 +1016,14 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
       var k = b.getAttribute('data-block');
       S.ready = false; setBlock(k, !S.blocks[k]); syncBlocks(); syncUI(); draw();
     });
+  });
+  $('#walk').addEventListener('click', function () {
+    var L = S.light;
+    if (!S.cfg.light || L.red) return;
+    S.ready = false; L.red = true; L.until = S.t + 3.4;
+    say('사람이 건널목을 건넙니다. 가까이 오는 트럭은 카메라로 보고 멈춥니다.');
+    syncUI(); draw();
+    if (!playing && !reduce) play();
   });
   $$('#steps button').forEach(function (b) {
     b.addEventListener('click', function () { jumpTo(+b.getAttribute('data-step')); });
