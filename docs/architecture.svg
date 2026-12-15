@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 780" width="1200" height="780" font-family="'IBM Plex Sans KR', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" font-size="15">
+  <title>tinyhaul 시스템 구성도</title>
+  <desc>관제 PC의 임무 관리자가 적재소 제어기, 트럭, 하역장 제어기에 요청을 보내고, 화물은 공급대에서 적재함을 거쳐 창고 칸으로 간다.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#16202b"/>
+    </marker>
+    <marker id="arrow-cargo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#8a6500"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="780" fill="#f6f8fa"/>
+  <text x="40" y="44" font-size="22" font-weight="700" fill="#16202b">시스템 구성도</text>
+
+  <!-- 운영자 -->
+  <rect x="250" y="92" width="190" height="40" rx="20" fill="#ffffff" stroke="#16202b" stroke-width="1.5"/>
+  <text x="345" y="117" text-anchor="middle" fill="#16202b" font-weight="600">운영자</text>
+  <!-- 관제 PC -->
+  <rect x="220" y="150" width="760" height="190" fill="#e8ecf0" stroke="#c3cdd7"/>
+  <text x="966" y="172" text-anchor="end" fill="#566676" font-size="13">관제 PC · pinky_parking Docker</text>
+
+  <rect x="250" y="190" width="190" height="60" fill="#ffffff" stroke="#16202b" stroke-width="1.5"/>
+  <text x="345" y="216" text-anchor="middle" fill="#16202b" font-weight="600">관제 화면</text>
+  <text x="345" y="237" text-anchor="middle" fill="#566676" font-size="13">HTTP · 포트 8080</text>
+
+  <rect x="470" y="190" width="190" height="60" fill="#ffffff" stroke="#16202b" stroke-width="1.5"/>
+  <text x="565" y="216" text-anchor="middle" fill="#16202b" font-weight="600">주문 해석</text>
+  <text x="565" y="237" text-anchor="middle" fill="#566676" font-size="13">Ollama</text>
+
+  <rect x="690" y="190" width="260" height="60" fill="#f2b705" stroke="#16202b" stroke-width="1.5"/>
+  <text x="820" y="216" text-anchor="middle" fill="#1c1600" font-weight="700">임무 관리자</text>
+  <text x="820" y="237" text-anchor="middle" fill="#1c1600" font-size="13">주문 → 임무 → 단계, 상호 잠금</text>
+
+  <line x1="440" y1="220" x2="468" y2="220" stroke="#16202b" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="660" y1="220" x2="688" y2="220" stroke="#16202b" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="250" y="272" width="190" height="50" fill="#ffffff" stroke="#16202b" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="345" y="293" text-anchor="middle" fill="#16202b" font-weight="600">가상 로봇팔</text>
+  <text x="345" y="312" text-anchor="middle" fill="#566676" font-size="13">시험용</text>
+
+  <rect x="470" y="272" width="190" height="50" fill="#ffffff" stroke="#16202b" stroke-width="1.5"/>
+  <text x="565" y="293" text-anchor="middle" fill="#16202b" font-weight="600">단계 기록</text>
+  <text x="565" y="312" text-anchor="middle" fill="#566676" font-size="13">성공률, 시간, 개입 횟수</text>
+
+  <!-- 적재소 -->
+  <rect x="40" y="440" width="340" height="190" fill="#e8ecf0" stroke="#c3cdd7"/>
+  <text x="54" y="462" fill="#566676" font-size="13">적재소 · OMX PC</text>
+  <rect x="60" y="480" width="300" height="56" fill="#ffffff" stroke="#16202b" stroke-width="1.5"/>
+  <text x="210" y="504" text-anchor="middle" fill="#16202b" font-weight="600">적재소 제어기</text>
+  <text x="210" y="524" text-anchor="middle" fill="#566676" font-size="13">LeRobot 환경 · 모방학습 정책</text>
+  <rect x="60" y="556" width="300" height="50" fill="#ffffff" stroke="#16202b" stroke-width="1.5"/>
+  <text x="210" y="577" text-anchor="middle" fill="#16202b" font-weight="600">OMX 팔 · 카메라</text>
+  <text x="210" y="596" text-anchor="middle" fill="#566676" font-size="13">USB</text>
+  <line x1="210" y1="536" x2="210" y2="554" stroke="#16202b" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- 트럭 -->
+  <rect x="430" y="440" width="340" height="190" fill="#e8ecf0" stroke="#c3cdd7"/>
+  <text x="444" y="462" fill="#566676" font-size="13">트럭 A·B</text>
+  <rect x="450" y="480" width="300" height="56" fill="#ffffff" stroke="#16202b" stroke-width="1.5"/>
+  <text x="600" y="504" text-anchor="middle" fill="#16202b" font-weight="600">Nav2 · 위치 추정 (관제 PC에서 실행)</text>
+  <text x="600" y="524" text-anchor="middle" fill="#566676" font-size="13">ROS_DOMAIN_ID 11, 12</text>
+  <rect x="450" y="556" width="300" height="50" fill="#ffffff" stroke="#16202b" stroke-width="1.5"/>
+  <text x="600" y="577" text-anchor="middle" fill="#16202b" font-weight="600">Pinky Pro · 라이다 · 카메라</text>
+  <text x="600" y="596" text-anchor="middle" fill="#566676" font-size="13">와이파이</text>
+  <line x1="600" y1="536" x2="600" y2="554" stroke="#16202b" stroke-width="1.5" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+
+  <!-- 하역장 -->
+  <rect x="820" y="440" width="340" height="190" fill="#e8ecf0" stroke="#c3cdd7"/>
+  <text x="834" y="462" fill="#566676" font-size="13">하역장 · 두산 PC</text>
+  <rect x="840" y="480" width="300" height="56" fill="#ffffff" stroke="#16202b" stroke-width="1.5"/>
+  <text x="990" y="504" text-anchor="middle" fill="#16202b" font-weight="600">하역장 제어기</text>
+  <text x="990" y="524" text-anchor="middle" fill="#566676" font-size="13">두산 가상환경 · Hand-Eye · YOLO</text>
+  <rect x="840" y="556" width="300" height="50" fill="#ffffff" stroke="#16202b" stroke-width="1.5"/>
+  <text x="990" y="577" text-anchor="middle" fill="#16202b" font-weight="600">두산 E0509 · 그리퍼 · 고정 카메라</text>
+  <text x="990" y="596" text-anchor="middle" fill="#566676" font-size="13">유선 로봇망</text>
+  <line x1="990" y1="536" x2="990" y2="554" stroke="#16202b" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- 임무 관리자에서 나가는 요청 -->
+  <polyline points="740,250 740,375 210,375 210,478" fill="none" stroke="#16202b" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="225" y="367" fill="#16202b" font-size="13">HTTP · /load /state /stop · 8091</text>
+
+  <polyline points="800,250 800,400 600,400 600,478" fill="none" stroke="#16202b" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="612" y="424" fill="#16202b" font-size="13">ROS 2 액션 · 로봇 도메인에 직접</text>
+
+  <polyline points="900,250 900,375 990,375 990,478" fill="none" stroke="#16202b" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="1002" y="400" fill="#16202b" font-size="13">HTTP · /unload</text>
+  <text x="1002" y="418" fill="#16202b" font-size="13">/state /stop · 8092</text>
+
+  <line x1="345" y1="132" x2="345" y2="188" stroke="#16202b" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="357" y="164" fill="#566676" font-size="13">주문, 확인, 전체 정지</text>
+
+  <!-- 기지: 화물의 흐름 -->
+  <rect x="40" y="660" width="1120" height="96" fill="#fff8e1" stroke="#e0c46a"/>
+  <text x="54" y="682" fill="#8a6500" font-size="13">기지 · 화물 흐름</text>
+  <rect x="145" y="696" width="130" height="42" fill="#ffffff" stroke="#8a6500" stroke-width="1.5"/>
+  <text x="210" y="722" text-anchor="middle" fill="#16202b" font-weight="600">공급대</text>
+  <rect x="520" y="696" width="160" height="42" fill="#ffffff" stroke="#8a6500" stroke-width="1.5"/>
+  <text x="600" y="722" text-anchor="middle" fill="#16202b" font-weight="600">트럭의 적재함</text>
+  <rect x="925" y="696" width="130" height="42" fill="#ffffff" stroke="#8a6500" stroke-width="1.5"/>
+  <text x="990" y="722" text-anchor="middle" fill="#16202b" font-weight="600">창고 칸 A·B</text>
+  <line x1="275" y1="717" x2="518" y2="717" stroke="#8a6500" stroke-width="2" marker-end="url(#arrow-cargo)"/>
+  <text x="397" y="709" text-anchor="middle" fill="#8a6500" font-size="13">OMX가 싣는다</text>
+  <line x1="680" y1="717" x2="923" y2="717" stroke="#8a6500" stroke-width="2" marker-end="url(#arrow-cargo)"/>
+  <text x="802" y="709" text-anchor="middle" fill="#8a6500" font-size="13">두산이 내려 분류한다</text>
+
+  <line x1="210" y1="606" x2="210" y2="694" stroke="#8a6500" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <line x1="600" y1="606" x2="600" y2="694" stroke="#8a6500" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <line x1="990" y1="606" x2="990" y2="694" stroke="#8a6500" stroke-width="1.5" stroke-dasharray="4 4"/>
+</svg>
