@@ -1,0 +1,54 @@
+# arm
+
+로봇팔(OMX) 쪽 코드입니다. 조종, 시연 기록, 학습, 추론 스크립트와 로봇팔 제어기가 있습니다. ROS를 쓰지 않고 LeRobot 환경에서 돕니다.
+
+3차 프로젝트 [omx_loading](https://github.com/rc10-tinyhaul/omx_loading)에서 가져왔습니다. 장비 사양, 첫 연결 때 읽은 값, 과부하 복구, 쌍 등록처럼 장비에 대한 내용은 [docs/hardware.md](docs/hardware.md)에 있습니다.
+
+## 실행
+
+환경 준비는 [개발 환경](../docs/setup.md)의 "로봇팔 환경"을 봅니다.
+
+```bash
+./run.sh arm                  # 저장소 폴더에서. 컨테이너의 /tinyhaul/arm 으로 들어감
+python -m pytest -q           # 이 폴더의 프로그램 시험 (로봇 없이 돎)
+omx-station --port 8091       # 로봇팔 제어기 (가짜 실행)
+```
+
+| 명령 | 하는 일 | 로봇 |
+|---|---|---|
+| `python scripts/check_arms.py` | 두 팔의 모터를 읽고 어느 쌍인지 알려 줌. 팔을 움직이지 않음 | 필요 |
+| `python scripts/check_arms.py --align` | 조종 전에 두 팔의 자세 차이를 보여 줌 | 필요 |
+| `python scripts/register_set.py` | 처음 꽂은 쌍을 `config/sets.yaml`에 등록 | 필요 |
+| `python scripts/camera_setup.py --check` | 노출을 적용하고 카메라마다 fps와 밝기를 잼 | 카메라 |
+| `scripts/teleop.sh` | 조종. **팔이 바로 움직입니다** | 필요 |
+| `scripts/record.sh <이름> <시연 수>` | 시연 기록. **팔이 움직입니다** | 필요 |
+| `scripts/replay.sh`, `scripts/rollout.sh` | 재생, 추론. **팔이 움직입니다** | 필요 |
+| `scripts/train.sh <act\|diffusion> <데이터셋>` | 학습 | |
+| `scripts/train_trial.sh` | 공개 데이터로 학습 속도와 GPU 메모리를 잼 | |
+
+**팔을 움직이는 명령은 사람이 확인한 뒤 실행합니다.** 실행 전에 주변을 비우고, 조종을 시작하기 전에 `check_arms.py --align`으로 두 팔의 자세를 맞춥니다.
+
+## 쌍
+
+OMX 한 쌍은 작업용 팔, 조종용 팔, 카메라 두 대입니다. 어느 PC에 어느 쌍을 꽂아도 설정을 고치지 않고 같은 명령으로 돕니다.
+
+- `config/sets.yaml`에 쌍마다 보드 일련번호, 카메라 이름, 노출 값이 있습니다. 장비에 딸린 값이라 어느 PC에서나 같습니다.
+- `scripts/env.sh`가 꽂혀 있는 보드를 보고 어느 쌍인지 알아냅니다(`omx_loading/sets.py`).
+- 데이터와 정책은 쌍마다 나눕니다. `record.sh`가 데이터셋 이름 끝에 쌍 이름을 붙입니다(`load_easy` → `load_easy_A`). 다른 쌍의 데이터를 섞지 않습니다.
+
+## 데이터와 가중치
+
+- 데이터셋은 `arm/data/`, 가중치는 `arm/outputs/`에 생깁니다. 저장소에 넣지 않습니다(`.gitignore`).
+- 다른 곳에 두려면 `OMX_DATA_ROOT`, `OMX_OUTPUT_ROOT`를 정합니다. 컨테이너에서는 저장소 폴더 안의 경로여야 호스트에 남습니다.
+- 외부 서비스에 올리는 옵션(`push_to_hub`)은 꺼 두었습니다. 켜려면 사람의 확인이 필요합니다.
+
+## 구조
+
+| 위치 | 내용 |
+|---|---|
+| `omx_loading/station.py` | 로봇팔 제어기(`omx-station`). 로봇팔 API([기술 요구사항](../docs/trd.md) 3.2절)의 바탕 |
+| `omx_loading/evaluation.py` | 평가 기록(`omx-eval`) |
+| `omx_loading/sets.py`, `config/sets.yaml` | 쌍 인식과 이름 규칙 |
+| `scripts/` | 조종, 기록, 재생, 학습, 추론 |
+| `docs/hardware.md` | 장비 사양, 주의할 점, 연결과 쌍, 카메라, 학습에 드는 자원 |
+| `tests/` | 시험. LeRobot 없이 돕니다 |
