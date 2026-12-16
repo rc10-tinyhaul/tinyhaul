@@ -16,6 +16,13 @@ fi
 
 set +u; source /opt/ros/jazzy/setup.bash; set -u
 cd /ws
+
+# 기지 배치(base.yaml)의 치수 검사와, 도면·월드·지도가 그 설정에서 만든 것과 같은지
+if ! python3 src/tinyhaul/scripts/make_base.py --check > /tmp/tinyhaul_base.log 2>&1; then
+  grep ERROR /tmp/tinyhaul_base.log | head -10
+  echo "CHECK FAILED: 기지 배치 (scripts/make_base.py --check)"
+  exit 1
+fi
 LOG=/tmp/tinyhaul_check.log
 PACKAGES=$(colcon list --names-only --base-paths src/tinyhaul/ros)
 if ! colcon build --symlink-install --packages-up-to $PACKAGES > "$LOG" 2>&1; then

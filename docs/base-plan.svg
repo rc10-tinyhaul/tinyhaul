@@ -1,0 +1,270 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- scripts/make_base.py 가 loading_sim/config/base.yaml 로 만든 그림. 손으로 고치지 않는다. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2790 2270" width="2790mm" height="2270mm" font-family="'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif">
+  <title>tinyhaul 기지 치수 도면</title>
+  <rect x="330" y="150" width="2400" height="1600" fill="#dcdcd8" stroke="none" stroke-width="0"/>
+  <rect x="520" y="420" width="320" height="1300" fill="#9e9e9e" stroke="none" stroke-width="0"/>
+  <rect x="1970" y="420" width="320" height="1300" fill="#9e9e9e" stroke="none" stroke-width="0"/>
+  <rect x="520" y="1400" width="1770" height="320" fill="#9e9e9e" stroke="none" stroke-width="0"/>
+  <rect x="520" y="1020" width="1770" height="320" fill="#9e9e9e" stroke="none" stroke-width="0"/>
+  <rect x="520" y="420" width="1770" height="320" fill="#9e9e9e" stroke="none" stroke-width="0"/>
+  <rect x="700" y="180" width="1170" height="240" fill="#9e9e9e" stroke="none" stroke-width="0"/>
+  <rect x="2290" y="750" width="280" height="260" fill="#9e9e9e" stroke="none" stroke-width="0"/>
+  <polygon points="680.0,1404.0 703.8,1349.6 680.0,1363.2 656.2,1349.6" fill="#f4f4f0" stroke="none" stroke-width="0"/>
+  <polygon points="2130.0,1016.0 2106.2,1070.4 2130.0,1056.8 2153.8,1070.4" fill="#f4f4f0" stroke="none" stroke-width="0"/>
+  <polygon points="1064.0,1560.0 1009.6,1536.2 1023.2,1560.0 1009.6,1583.8" fill="#f4f4f0" stroke="none" stroke-width="0"/>
+  <polygon points="1864.0,1560.0 1809.6,1536.2 1823.2,1560.0 1809.6,1583.8" fill="#f4f4f0" stroke="none" stroke-width="0"/>
+  <polygon points="1164.0,1180.0 1109.6,1156.2 1123.2,1180.0 1109.6,1203.8" fill="#f4f4f0" stroke="none" stroke-width="0"/>
+  <polygon points="1824.0,1180.0 1769.6,1156.2 1783.2,1180.0 1769.6,1203.8" fill="#f4f4f0" stroke="none" stroke-width="0"/>
+  <polygon points="1396.0,580.0 1450.4,603.8 1436.8,580.0 1450.4,556.2" fill="#f4f4f0" stroke="none" stroke-width="0"/>
+  <polygon points="1696.0,580.0 1750.4,603.8 1736.8,580.0 1750.4,556.2" fill="#f4f4f0" stroke="none" stroke-width="0"/>
+  <rect x="1565" y="1280" width="90" height="30" fill="#f4f4f0" stroke="none" stroke-width="0"/>
+  <rect x="1565" y="1220" width="90" height="30" fill="#f4f4f0" stroke="none" stroke-width="0"/>
+  <rect x="1565" y="1160" width="90" height="30" fill="#f4f4f0" stroke="none" stroke-width="0"/>
+  <rect x="1565" y="1100" width="90" height="30" fill="#f4f4f0" stroke="none" stroke-width="0"/>
+  <rect x="1565" y="1660" width="90" height="30" fill="#f4f4f0" stroke="none" stroke-width="0"/>
+  <rect x="1565" y="1600" width="90" height="30" fill="#f4f4f0" stroke="none" stroke-width="0"/>
+  <rect x="1565" y="1540" width="90" height="30" fill="#f4f4f0" stroke="none" stroke-width="0"/>
+  <rect x="1565" y="1480" width="90" height="30" fill="#f4f4f0" stroke="none" stroke-width="0"/>
+  <rect x="860" y="420" width="20" height="320" fill="#1c40f2" stroke="none" stroke-width="0"/>
+  <rect x="1930" y="1020" width="20" height="320" fill="#1c40f2" stroke="none" stroke-width="0"/>
+  <rect x="1970" y="1350" width="320" height="20" fill="#1c40f2" stroke="none" stroke-width="0"/>
+  <rect x="1370" y="200" width="480" height="200" fill="none" stroke="#2f9e44" stroke-width="12"/>
+  <rect x="850" y="200" width="480" height="200" fill="none" stroke="#2f9e44" stroke-width="12"/>
+  <rect x="585" y="660" width="190" height="370" fill="none" stroke="#e07b1a" stroke-width="10" stroke-dasharray="40 24"/>
+  <rect x="1660" y="485" width="400" height="190" fill="none" stroke="#e07b1a" stroke-width="10" stroke-dasharray="40 24"/>
+  <rect x="2290" y="750" width="280" height="260" fill="none" stroke="#e07b1a" stroke-width="10" stroke-dasharray="40 24"/>
+  <rect x="600" y="1023" width="160" height="14" fill="#111111" stroke="none" stroke-width="0"/>
+  <rect x="2553" y="770" width="14" height="220" fill="#111111" stroke="none" stroke-width="0"/>
+  <rect x="1653" y="500" width="14" height="160" fill="#111111" stroke="none" stroke-width="0"/>
+  <rect x="2290" y="1005" width="280" height="10" fill="#111111" stroke="none" stroke-width="0"/>
+  <rect x="2290" y="745" width="280" height="10" fill="#111111" stroke="none" stroke-width="0"/>
+  <rect x="840" y="1340" width="690" height="60" fill="#b9a48c" stroke="#8c8073" stroke-width="6"/>
+  <rect x="1690" y="1340" width="280" height="60" fill="#b9a48c" stroke="#8c8073" stroke-width="6"/>
+  <rect x="840" y="740" width="690" height="280" fill="#b9a48c" stroke="#8c8073" stroke-width="6"/>
+  <rect x="1690" y="740" width="280" height="280" fill="#b9a48c" stroke="#8c8073" stroke-width="6"/>
+  <rect x="330" y="150" width="30" height="1600" fill="#8c8073" stroke="none" stroke-width="0"/>
+  <rect x="2700" y="150" width="30" height="1600" fill="#8c8073" stroke="none" stroke-width="0"/>
+  <rect x="360" y="1720" width="2340" height="30" fill="#8c8073" stroke="none" stroke-width="0"/>
+  <rect x="360" y="150" width="2340" height="30" fill="#8c8073" stroke="none" stroke-width="0"/>
+  <text x="1230" y="690" font-size="32" fill="#f4f4f0" text-anchor="middle" font-weight="600" dominant-baseline="middle">북쪽 도로</text>
+  <text x="1350" y="1070" font-size="32" fill="#f4f4f0" text-anchor="middle" font-weight="600" dominant-baseline="middle">가운데 도로</text>
+  <text x="1350" y="1670" font-size="32" fill="#f4f4f0" text-anchor="middle" font-weight="600" dominant-baseline="middle">남쪽 도로</text>
+  <text x="1610" y="236" font-size="30" fill="#f4f4f0" text-anchor="middle" font-weight="600" dominant-baseline="middle">차고 A</text>
+  <text x="1090" y="236" font-size="30" fill="#f4f4f0" text-anchor="middle" font-weight="600" dominant-baseline="middle">차고 B</text>
+  <text x="2040" y="519" font-size="28" fill="#f4f4f0" text-anchor="end" font-weight="600" dominant-baseline="middle">충전 자리</text>
+  <text x="2350" y="1046" font-size="28" fill="#222222" text-anchor="middle" font-weight="600" dominant-baseline="middle">도크</text>
+  <text x="809" y="845" font-size="28" fill="#f4f4f0" text-anchor="middle" font-weight="600" dominant-baseline="middle" transform="rotate(90 809 845)">적재소</text>
+  <rect x="465" y="870" width="120" height="120" fill="#ffffff" stroke="#2b2b2b" stroke-width="5"/>
+  <circle cx="525" cy="930" r="18" fill="#2b2b2b"/>
+  <line x1="525" y1="930" x2="573" y2="930" stroke="#2b2b2b" stroke-width="8"/>
+  <text x="449" y="930" font-size="26" fill="#222222" text-anchor="end" font-weight="700" dominant-baseline="middle">OMX 1</text>
+  <rect x="2570" y="820" width="120" height="120" fill="#ffffff" stroke="#2b2b2b" stroke-width="5"/>
+  <circle cx="2630" cy="880" r="18" fill="#2b2b2b"/>
+  <line x1="2630" y1="880" x2="2582" y2="880" stroke="#2b2b2b" stroke-width="8"/>
+  <text x="2630" y="650" font-size="26" fill="#222222" text-anchor="middle" font-weight="700" dominant-baseline="middle">OMX 2</text>
+  <rect x="1870" y="300" width="120" height="120" fill="#ffffff" stroke="#2b2b2b" stroke-width="5"/>
+  <circle cx="1930" cy="360" r="18" fill="#2b2b2b"/>
+  <line x1="1930" y1="360" x2="1930" y2="408" stroke="#2b2b2b" stroke-width="8"/>
+  <text x="2006" y="360" font-size="26" fill="#222222" text-anchor="start" font-weight="700" dominant-baseline="middle">OMX 3</text>
+  <rect x="415" y="633" width="170" height="220" fill="#f6dada" stroke="#d92b2b" stroke-width="6"/>
+  <text x="500" y="743" font-size="22" fill="#222222" text-anchor="middle" font-weight="400" dominant-baseline="middle" transform="rotate(-90 500 743)">종류별 칸</text>
+  <rect x="390" y="1010" width="120" height="100" fill="#ffffff" stroke="#555555" stroke-width="5"/>
+  <text x="450" y="1060" font-size="22" fill="#222222" text-anchor="middle" font-weight="400" dominant-baseline="middle">입고</text>
+  <rect x="2570" y="680" width="120" height="120" fill="#ffffff" stroke="#555555" stroke-width="5"/>
+  <text x="2630" y="740" font-size="22" fill="#222222" text-anchor="middle" font-weight="400" dominant-baseline="middle">A 창고</text>
+  <rect x="2570" y="960" width="120" height="120" fill="#ffffff" stroke="#555555" stroke-width="5"/>
+  <text x="2630" y="1020" font-size="22" fill="#222222" text-anchor="middle" font-weight="400" dominant-baseline="middle">B 창고</text>
+  <line x1="1595" y1="300" x2="1650" y2="300" stroke="#111111" stroke-width="8"/>
+  <polygon points="1595.0,235.0 1481.0,235.0 1481.0,365.0 1595.0,365.0" fill="#1b6ec2" stroke="#ffffff" stroke-width="3" opacity="0.85"/>
+  <polygon points="1820.0,265.0 1650.0,265.0 1650.0,335.0 1820.0,335.0" fill="#1b6ec2" stroke="#ffffff" stroke-width="3" opacity="0.85"/>
+  <circle cx="1520" cy="300" r="9" fill="#ffffff"/>
+  <line x1="1075" y1="300" x2="1130" y2="300" stroke="#111111" stroke-width="8"/>
+  <polygon points="1075.0,235.0 961.0,235.0 961.0,365.0 1075.0,365.0" fill="#1b6ec2" stroke="#ffffff" stroke-width="3" opacity="0.85"/>
+  <polygon points="1300.0,265.0 1130.0,265.0 1130.0,335.0 1300.0,335.0" fill="#1b6ec2" stroke="#ffffff" stroke-width="3" opacity="0.85"/>
+  <circle cx="1000" cy="300" r="9" fill="#ffffff"/>
+  <line x1="680" y1="905" x2="680" y2="850" stroke="#111111" stroke-width="8"/>
+  <polygon points="615.0,905.0 615.0,1019.0 745.0,1019.0 745.0,905.0" fill="#1b6ec2" stroke="#ffffff" stroke-width="3" opacity="0.85"/>
+  <polygon points="645.0,680.0 645.0,850.0 715.0,850.0 715.0,680.0" fill="#1b6ec2" stroke="#ffffff" stroke-width="3" opacity="0.85"/>
+  <circle cx="680" cy="980" r="9" fill="#ffffff"/>
+  <line x1="2325" y1="880" x2="2380" y2="880" stroke="#111111" stroke-width="8"/>
+  <polygon points="2325.0,815.0 2211.0,815.0 2211.0,945.0 2325.0,945.0" fill="#1b6ec2" stroke="#ffffff" stroke-width="3" opacity="0.85"/>
+  <polygon points="2550.0,845.0 2380.0,845.0 2380.0,915.0 2550.0,915.0" fill="#1b6ec2" stroke="#ffffff" stroke-width="3" opacity="0.85"/>
+  <circle cx="2250" cy="880" r="9" fill="#ffffff"/>
+  <line x1="1805" y1="580" x2="1860" y2="580" stroke="#111111" stroke-width="8"/>
+  <polygon points="1805.0,515.0 1691.0,515.0 1691.0,645.0 1805.0,645.0" fill="#1b6ec2" stroke="#ffffff" stroke-width="3" opacity="0.85"/>
+  <polygon points="2030.0,545.0 1860.0,545.0 1860.0,615.0 2030.0,615.0" fill="#1b6ec2" stroke="#ffffff" stroke-width="3" opacity="0.85"/>
+  <circle cx="1730" cy="580" r="9" fill="#ffffff"/>
+  <circle cx="1170" cy="580" r="9" fill="#222222"/>
+  <circle cx="780" cy="580" r="9" fill="#222222"/>
+  <circle cx="2130" cy="690" r="9" fill="#222222"/>
+  <circle cx="910" cy="580" r="9" fill="#222222"/>
+  <circle cx="1900" cy="1180" r="9" fill="#222222"/>
+  <circle cx="2130" cy="1400" r="9" fill="#222222"/>
+  <line x1="330" y1="1820" x2="360" y2="1820" stroke="#555555" stroke-width="3"/>
+  <text x="345" y="1844" font-size="17" fill="#555555" text-anchor="middle" font-weight="400" dominant-baseline="middle">30</text>
+  <line x1="360" y1="1820" x2="520" y2="1820" stroke="#555555" stroke-width="3"/>
+  <text x="440" y="1844" font-size="22" fill="#555555" text-anchor="middle" font-weight="400" dominant-baseline="middle">160</text>
+  <line x1="520" y1="1820" x2="840" y2="1820" stroke="#555555" stroke-width="3"/>
+  <text x="680" y="1844" font-size="22" fill="#555555" text-anchor="middle" font-weight="400" dominant-baseline="middle">320</text>
+  <line x1="840" y1="1820" x2="1970" y2="1820" stroke="#555555" stroke-width="3"/>
+  <text x="1405" y="1844" font-size="22" fill="#555555" text-anchor="middle" font-weight="400" dominant-baseline="middle">1130</text>
+  <line x1="1970" y1="1820" x2="2290" y2="1820" stroke="#555555" stroke-width="3"/>
+  <text x="2130" y="1844" font-size="22" fill="#555555" text-anchor="middle" font-weight="400" dominant-baseline="middle">320</text>
+  <line x1="2290" y1="1820" x2="2570" y2="1820" stroke="#555555" stroke-width="3"/>
+  <text x="2430" y="1844" font-size="22" fill="#555555" text-anchor="middle" font-weight="400" dominant-baseline="middle">280</text>
+  <line x1="2570" y1="1820" x2="2700" y2="1820" stroke="#555555" stroke-width="3"/>
+  <text x="2635" y="1844" font-size="22" fill="#555555" text-anchor="middle" font-weight="400" dominant-baseline="middle">130</text>
+  <line x1="2700" y1="1820" x2="2730" y2="1820" stroke="#555555" stroke-width="3"/>
+  <text x="2715" y="1844" font-size="17" fill="#555555" text-anchor="middle" font-weight="400" dominant-baseline="middle">30</text>
+  <line x1="330" y1="1832" x2="330" y2="1808" stroke="#555555" stroke-width="3"/>
+  <line x1="330" y1="1808" x2="330" y2="1750" stroke="#555555" stroke-width="1" stroke-dasharray="6 8"/>
+  <line x1="360" y1="1832" x2="360" y2="1808" stroke="#555555" stroke-width="3"/>
+  <line x1="360" y1="1808" x2="360" y2="1750" stroke="#555555" stroke-width="1" stroke-dasharray="6 8"/>
+  <line x1="520" y1="1832" x2="520" y2="1808" stroke="#555555" stroke-width="3"/>
+  <line x1="520" y1="1808" x2="520" y2="1750" stroke="#555555" stroke-width="1" stroke-dasharray="6 8"/>
+  <line x1="840" y1="1832" x2="840" y2="1808" stroke="#555555" stroke-width="3"/>
+  <line x1="840" y1="1808" x2="840" y2="1750" stroke="#555555" stroke-width="1" stroke-dasharray="6 8"/>
+  <line x1="1970" y1="1832" x2="1970" y2="1808" stroke="#555555" stroke-width="3"/>
+  <line x1="1970" y1="1808" x2="1970" y2="1750" stroke="#555555" stroke-width="1" stroke-dasharray="6 8"/>
+  <line x1="2290" y1="1832" x2="2290" y2="1808" stroke="#555555" stroke-width="3"/>
+  <line x1="2290" y1="1808" x2="2290" y2="1750" stroke="#555555" stroke-width="1" stroke-dasharray="6 8"/>
+  <line x1="2570" y1="1832" x2="2570" y2="1808" stroke="#555555" stroke-width="3"/>
+  <line x1="2570" y1="1808" x2="2570" y2="1750" stroke="#555555" stroke-width="1" stroke-dasharray="6 8"/>
+  <line x1="2700" y1="1832" x2="2700" y2="1808" stroke="#555555" stroke-width="3"/>
+  <line x1="2700" y1="1808" x2="2700" y2="1750" stroke="#555555" stroke-width="1" stroke-dasharray="6 8"/>
+  <line x1="2730" y1="1832" x2="2730" y2="1808" stroke="#555555" stroke-width="3"/>
+  <line x1="2730" y1="1808" x2="2730" y2="1750" stroke="#555555" stroke-width="1" stroke-dasharray="6 8"/>
+  <text x="310" y="1820" font-size="22" fill="#555555" text-anchor="end" font-weight="400" dominant-baseline="middle">구획</text>
+  <line x1="330" y1="1900" x2="840" y2="1900" stroke="#555555" stroke-width="3"/>
+  <text x="585" y="1924" font-size="22" fill="#555555" text-anchor="middle" font-weight="400" dominant-baseline="middle">510</text>
+  <line x1="840" y1="1900" x2="1530" y2="1900" stroke="#555555" stroke-width="3"/>
+  <text x="1185" y="1924" font-size="22" fill="#555555" text-anchor="middle" font-weight="400" dominant-baseline="middle">690</text>
+  <line x1="1530" y1="1900" x2="1690" y2="1900" stroke="#555555" stroke-width="3"/>
+  <text x="1610" y="1924" font-size="22" fill="#555555" text-anchor="middle" font-weight="400" dominant-baseline="middle">160</text>
+  <line x1="1690" y1="1900" x2="1970" y2="1900" stroke="#555555" stroke-width="3"/>
+  <text x="1830" y="1924" font-size="22" fill="#555555" text-anchor="middle" font-weight="400" dominant-baseline="middle">280</text>
+  <line x1="1970" y1="1900" x2="2730" y2="1900" stroke="#555555" stroke-width="3"/>
+  <text x="2350" y="1924" font-size="22" fill="#555555" text-anchor="middle" font-weight="400" dominant-baseline="middle">760</text>
+  <line x1="330" y1="1912" x2="330" y2="1888" stroke="#555555" stroke-width="3"/>
+  <line x1="330" y1="1888" x2="330" y2="1750" stroke="#555555" stroke-width="1" stroke-dasharray="6 8"/>
+  <line x1="840" y1="1912" x2="840" y2="1888" stroke="#555555" stroke-width="3"/>
+  <line x1="840" y1="1888" x2="840" y2="1750" stroke="#555555" stroke-width="1" stroke-dasharray="6 8"/>
+  <line x1="1530" y1="1912" x2="1530" y2="1888" stroke="#555555" stroke-width="3"/>
+  <line x1="1530" y1="1888" x2="1530" y2="1750" stroke="#555555" stroke-width="1" stroke-dasharray="6 8"/>
+  <line x1="1690" y1="1912" x2="1690" y2="1888" stroke="#555555" stroke-width="3"/>
+  <line x1="1690" y1="1888" x2="1690" y2="1750" stroke="#555555" stroke-width="1" stroke-dasharray="6 8"/>
+  <line x1="1970" y1="1912" x2="1970" y2="1888" stroke="#555555" stroke-width="3"/>
+  <line x1="1970" y1="1888" x2="1970" y2="1750" stroke="#555555" stroke-width="1" stroke-dasharray="6 8"/>
+  <line x1="2730" y1="1912" x2="2730" y2="1888" stroke="#555555" stroke-width="3"/>
+  <line x1="2730" y1="1888" x2="2730" y2="1750" stroke="#555555" stroke-width="1" stroke-dasharray="6 8"/>
+  <text x="310" y="1900" font-size="22" fill="#555555" text-anchor="end" font-weight="400" dominant-baseline="middle">건물</text>
+  <line x1="330" y1="1980" x2="850" y2="1980" stroke="#555555" stroke-width="3"/>
+  <text x="590" y="2004" font-size="22" fill="#555555" text-anchor="middle" font-weight="400" dominant-baseline="middle">520</text>
+  <line x1="850" y1="1980" x2="1330" y2="1980" stroke="#555555" stroke-width="3"/>
+  <text x="1090" y="2004" font-size="22" fill="#555555" text-anchor="middle" font-weight="400" dominant-baseline="middle">480</text>
+  <line x1="1330" y1="1980" x2="1370" y2="1980" stroke="#555555" stroke-width="3"/>
+  <text x="1350" y="2004" font-size="17" fill="#555555" text-anchor="middle" font-weight="400" dominant-baseline="middle">40</text>
+  <line x1="1370" y1="1980" x2="1660" y2="1980" stroke="#555555" stroke-width="3"/>
+  <text x="1515" y="2004" font-size="22" fill="#555555" text-anchor="middle" font-weight="400" dominant-baseline="middle">290</text>
+  <line x1="1660" y1="1980" x2="1850" y2="1980" stroke="#555555" stroke-width="3"/>
+  <text x="1755" y="2004" font-size="22" fill="#555555" text-anchor="middle" font-weight="400" dominant-baseline="middle">190</text>
+  <line x1="1850" y1="1980" x2="2060" y2="1980" stroke="#555555" stroke-width="3"/>
+  <text x="1955" y="2004" font-size="22" fill="#555555" text-anchor="middle" font-weight="400" dominant-baseline="middle">210</text>
+  <line x1="2060" y1="1980" x2="2730" y2="1980" stroke="#555555" stroke-width="3"/>
+  <text x="2395" y="2004" font-size="22" fill="#555555" text-anchor="middle" font-weight="400" dominant-baseline="middle">670</text>
+  <line x1="330" y1="1992" x2="330" y2="1968" stroke="#555555" stroke-width="3"/>
+  <line x1="330" y1="1968" x2="330" y2="1750" stroke="#555555" stroke-width="1" stroke-dasharray="6 8"/>
+  <line x1="850" y1="1992" x2="850" y2="1968" stroke="#555555" stroke-width="3"/>
+  <line x1="850" y1="1968" x2="850" y2="1750" stroke="#555555" stroke-width="1" stroke-dasharray="6 8"/>
+  <line x1="1330" y1="1992" x2="1330" y2="1968" stroke="#555555" stroke-width="3"/>
+  <line x1="1330" y1="1968" x2="1330" y2="1750" stroke="#555555" stroke-width="1" stroke-dasharray="6 8"/>
+  <line x1="1370" y1="1992" x2="1370" y2="1968" stroke="#555555" stroke-width="3"/>
+  <line x1="1370" y1="1968" x2="1370" y2="1750" stroke="#555555" stroke-width="1" stroke-dasharray="6 8"/>
+  <line x1="1660" y1="1992" x2="1660" y2="1968" stroke="#555555" stroke-width="3"/>
+  <line x1="1660" y1="1968" x2="1660" y2="1750" stroke="#555555" stroke-width="1" stroke-dasharray="6 8"/>
+  <line x1="1850" y1="1992" x2="1850" y2="1968" stroke="#555555" stroke-width="3"/>
+  <line x1="1850" y1="1968" x2="1850" y2="1750" stroke="#555555" stroke-width="1" stroke-dasharray="6 8"/>
+  <line x1="2060" y1="1992" x2="2060" y2="1968" stroke="#555555" stroke-width="3"/>
+  <line x1="2060" y1="1968" x2="2060" y2="1750" stroke="#555555" stroke-width="1" stroke-dasharray="6 8"/>
+  <line x1="2730" y1="1992" x2="2730" y2="1968" stroke="#555555" stroke-width="3"/>
+  <line x1="2730" y1="1968" x2="2730" y2="1750" stroke="#555555" stroke-width="1" stroke-dasharray="6 8"/>
+  <text x="310" y="1980" font-size="22" fill="#555555" text-anchor="end" font-weight="400" dominant-baseline="middle">차고·충전</text>
+  <line x1="330" y1="2060" x2="2730" y2="2060" stroke="#555555" stroke-width="3"/>
+  <text x="1530" y="2084" font-size="22" fill="#555555" text-anchor="middle" font-weight="400" dominant-baseline="middle">2400</text>
+  <line x1="330" y1="2072" x2="330" y2="2048" stroke="#555555" stroke-width="3"/>
+  <line x1="330" y1="2048" x2="330" y2="1750" stroke="#555555" stroke-width="1" stroke-dasharray="6 8"/>
+  <line x1="2730" y1="2072" x2="2730" y2="2048" stroke="#555555" stroke-width="3"/>
+  <line x1="2730" y1="2048" x2="2730" y2="1750" stroke="#555555" stroke-width="1" stroke-dasharray="6 8"/>
+  <text x="310" y="2060" font-size="22" fill="#555555" text-anchor="end" font-weight="400" dominant-baseline="middle">판</text>
+  <line x1="250" y1="1750" x2="250" y2="1720" stroke="#555555" stroke-width="3"/>
+  <text x="226" y="1735" font-size="17" fill="#555555" text-anchor="middle" font-weight="400" dominant-baseline="middle" transform="rotate(-90 226 1735)">30</text>
+  <line x1="250" y1="1720" x2="250" y2="1400" stroke="#555555" stroke-width="3"/>
+  <text x="226" y="1560" font-size="22" fill="#555555" text-anchor="middle" font-weight="400" dominant-baseline="middle" transform="rotate(-90 226 1560)">320</text>
+  <line x1="250" y1="1400" x2="250" y2="1340" stroke="#555555" stroke-width="3"/>
+  <text x="226" y="1370" font-size="22" fill="#555555" text-anchor="middle" font-weight="400" dominant-baseline="middle" transform="rotate(-90 226 1370)">60</text>
+  <line x1="250" y1="1340" x2="250" y2="1020" stroke="#555555" stroke-width="3"/>
+  <text x="226" y="1180" font-size="22" fill="#555555" text-anchor="middle" font-weight="400" dominant-baseline="middle" transform="rotate(-90 226 1180)">320</text>
+  <line x1="250" y1="1020" x2="250" y2="740" stroke="#555555" stroke-width="3"/>
+  <text x="226" y="880" font-size="22" fill="#555555" text-anchor="middle" font-weight="400" dominant-baseline="middle" transform="rotate(-90 226 880)">280</text>
+  <line x1="250" y1="740" x2="250" y2="420" stroke="#555555" stroke-width="3"/>
+  <text x="226" y="580" font-size="22" fill="#555555" text-anchor="middle" font-weight="400" dominant-baseline="middle" transform="rotate(-90 226 580)">320</text>
+  <line x1="250" y1="420" x2="250" y2="180" stroke="#555555" stroke-width="3"/>
+  <text x="226" y="300" font-size="22" fill="#555555" text-anchor="middle" font-weight="400" dominant-baseline="middle" transform="rotate(-90 226 300)">240</text>
+  <line x1="250" y1="180" x2="250" y2="150" stroke="#555555" stroke-width="3"/>
+  <text x="226" y="165" font-size="17" fill="#555555" text-anchor="middle" font-weight="400" dominant-baseline="middle" transform="rotate(-90 226 165)">30</text>
+  <line x1="238" y1="1750" x2="262" y2="1750" stroke="#555555" stroke-width="3"/>
+  <line x1="262" y1="1750" x2="330" y2="1750" stroke="#555555" stroke-width="1" stroke-dasharray="6 8"/>
+  <line x1="238" y1="1720" x2="262" y2="1720" stroke="#555555" stroke-width="3"/>
+  <line x1="262" y1="1720" x2="330" y2="1720" stroke="#555555" stroke-width="1" stroke-dasharray="6 8"/>
+  <line x1="238" y1="1400" x2="262" y2="1400" stroke="#555555" stroke-width="3"/>
+  <line x1="262" y1="1400" x2="330" y2="1400" stroke="#555555" stroke-width="1" stroke-dasharray="6 8"/>
+  <line x1="238" y1="1340" x2="262" y2="1340" stroke="#555555" stroke-width="3"/>
+  <line x1="262" y1="1340" x2="330" y2="1340" stroke="#555555" stroke-width="1" stroke-dasharray="6 8"/>
+  <line x1="238" y1="1020" x2="262" y2="1020" stroke="#555555" stroke-width="3"/>
+  <line x1="262" y1="1020" x2="330" y2="1020" stroke="#555555" stroke-width="1" stroke-dasharray="6 8"/>
+  <line x1="238" y1="740" x2="262" y2="740" stroke="#555555" stroke-width="3"/>
+  <line x1="262" y1="740" x2="330" y2="740" stroke="#555555" stroke-width="1" stroke-dasharray="6 8"/>
+  <line x1="238" y1="420" x2="262" y2="420" stroke="#555555" stroke-width="3"/>
+  <line x1="262" y1="420" x2="330" y2="420" stroke="#555555" stroke-width="1" stroke-dasharray="6 8"/>
+  <line x1="238" y1="180" x2="262" y2="180" stroke="#555555" stroke-width="3"/>
+  <line x1="262" y1="180" x2="330" y2="180" stroke="#555555" stroke-width="1" stroke-dasharray="6 8"/>
+  <line x1="238" y1="150" x2="262" y2="150" stroke="#555555" stroke-width="3"/>
+  <line x1="262" y1="150" x2="330" y2="150" stroke="#555555" stroke-width="1" stroke-dasharray="6 8"/>
+  <text x="250" y="120" font-size="22" fill="#555555" text-anchor="middle" font-weight="400" dominant-baseline="middle">구획</text>
+  <line x1="160" y1="1750" x2="160" y2="1010" stroke="#555555" stroke-width="3"/>
+  <text x="136" y="1380" font-size="22" fill="#555555" text-anchor="middle" font-weight="400" dominant-baseline="middle" transform="rotate(-90 136 1380)">740</text>
+  <line x1="160" y1="1010" x2="160" y2="750" stroke="#555555" stroke-width="3"/>
+  <text x="136" y="880" font-size="22" fill="#555555" text-anchor="middle" font-weight="400" dominant-baseline="middle" transform="rotate(-90 136 880)">260</text>
+  <line x1="160" y1="750" x2="160" y2="400" stroke="#555555" stroke-width="3"/>
+  <text x="136" y="575" font-size="22" fill="#555555" text-anchor="middle" font-weight="400" dominant-baseline="middle" transform="rotate(-90 136 575)">350</text>
+  <line x1="160" y1="400" x2="160" y2="200" stroke="#555555" stroke-width="3"/>
+  <text x="136" y="300" font-size="22" fill="#555555" text-anchor="middle" font-weight="400" dominant-baseline="middle" transform="rotate(-90 136 300)">200</text>
+  <line x1="160" y1="200" x2="160" y2="150" stroke="#555555" stroke-width="3"/>
+  <text x="136" y="175" font-size="17" fill="#555555" text-anchor="middle" font-weight="400" dominant-baseline="middle" transform="rotate(-90 136 175)">50</text>
+  <line x1="148" y1="1750" x2="172" y2="1750" stroke="#555555" stroke-width="3"/>
+  <line x1="172" y1="1750" x2="330" y2="1750" stroke="#555555" stroke-width="1" stroke-dasharray="6 8"/>
+  <line x1="148" y1="1010" x2="172" y2="1010" stroke="#555555" stroke-width="3"/>
+  <line x1="172" y1="1010" x2="330" y2="1010" stroke="#555555" stroke-width="1" stroke-dasharray="6 8"/>
+  <line x1="148" y1="750" x2="172" y2="750" stroke="#555555" stroke-width="3"/>
+  <line x1="172" y1="750" x2="330" y2="750" stroke="#555555" stroke-width="1" stroke-dasharray="6 8"/>
+  <line x1="148" y1="400" x2="172" y2="400" stroke="#555555" stroke-width="3"/>
+  <line x1="172" y1="400" x2="330" y2="400" stroke="#555555" stroke-width="1" stroke-dasharray="6 8"/>
+  <line x1="148" y1="200" x2="172" y2="200" stroke="#555555" stroke-width="3"/>
+  <line x1="172" y1="200" x2="330" y2="200" stroke="#555555" stroke-width="1" stroke-dasharray="6 8"/>
+  <line x1="148" y1="150" x2="172" y2="150" stroke="#555555" stroke-width="3"/>
+  <line x1="172" y1="150" x2="330" y2="150" stroke="#555555" stroke-width="1" stroke-dasharray="6 8"/>
+  <text x="160" y="120" font-size="22" fill="#555555" text-anchor="middle" font-weight="400" dominant-baseline="middle">도크·차고</text>
+  <line x1="70" y1="1750" x2="70" y2="150" stroke="#555555" stroke-width="3"/>
+  <text x="46" y="950" font-size="22" fill="#555555" text-anchor="middle" font-weight="400" dominant-baseline="middle" transform="rotate(-90 46 950)">1600</text>
+  <line x1="58" y1="1750" x2="82" y2="1750" stroke="#555555" stroke-width="3"/>
+  <line x1="82" y1="1750" x2="330" y2="1750" stroke="#555555" stroke-width="1" stroke-dasharray="6 8"/>
+  <line x1="58" y1="150" x2="82" y2="150" stroke="#555555" stroke-width="3"/>
+  <line x1="82" y1="150" x2="330" y2="150" stroke="#555555" stroke-width="1" stroke-dasharray="6 8"/>
+  <text x="70" y="120" font-size="22" fill="#555555" text-anchor="middle" font-weight="400" dominant-baseline="middle">판</text>
+  <text x="1530" y="55" font-size="44" fill="#222222" text-anchor="middle" font-weight="700" dominant-baseline="middle">tinyhaul 기지 치수 도면 (2400 × 1600 mm)</text>
+  <text x="30" y="2130" font-size="23" fill="#222222" text-anchor="start" font-weight="400" dominant-baseline="middle">단위 mm. 원점은 판의 남서쪽 모서리. 도로 폭 320, 벽 두께 30 · 높이 150, 건물 높이 150.</text>
+  <text x="30" y="2164" font-size="23" fill="#222222" text-anchor="start" font-weight="400" dominant-baseline="middle">파란 트럭은 서는 자리의 트럭(Pinky + 트레일러, 길이 339). 흰 점은 바퀴 축, 검은 점은 대기 자리와 후진을 시작하는 자리.</text>
+  <text x="30" y="2198" font-size="23" fill="#222222" text-anchor="start" font-weight="400" dominant-baseline="middle">모퉁이 여유: 꺾이는 트레일러 73 mm (회전 반경 50 mm), 고정 트레일러(244) 27 mm (회전 반경 160 mm).</text>
+  <text x="30" y="2232" font-size="23" fill="#222222" text-anchor="start" font-weight="400" dominant-baseline="middle">실측 전의 값이다. 값은 ros/loading_sim/config/base.yaml 에서 고치고 scripts/make_base.py 로 다시 만든다.</text>
+</svg>

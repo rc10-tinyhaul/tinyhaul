@@ -1,0 +1,10 @@
+# scripts/make_base.py 가 loading_sim/config/base.yaml 로 만든 가상 기지의 지도.
+# 월드 loading_sim/worlds/base.sdf 와 같은 좌표 (원점 = 판의 남서쪽 모서리).
+# 실물 기지의 지도는 SLAM 으로 만든다.
+image: base.pgm
+mode: trinary
+resolution: 0.02
+origin: [-0.040, -0.040, 0]
+negate: 0
+occupied_thresh: 0.65
+free_thresh: 0.196
