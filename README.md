@@ -2,6 +2,8 @@
 
 주문을 넣으면 트럭이 스스로 길을 찾아가고, 로봇팔이 화물을 나눠 싣고, 내리고, 충전기를 꽂는 작은 물류 기지입니다. 주행로봇 Pinky Pro 두 대와 로봇팔 OMX 세 대를 하나의 흐름으로 묶습니다.
 
+이름은 tiny(작은)와 haul(화물을 실어 나르다)을 합친 말입니다.
+
 ## 시나리오
 
 ![시나리오: 트럭 두 대가 화물을 싣고, 내리고, 충전하고 차고로 돌아오는 한 바퀴](docs/scenario.svg)
@@ -74,7 +76,7 @@ tinyhaul/
 ├── arm/              실물 OMX 모방학습 (LeRobot)
 ├── docs/             기획 문서와 개발 환경 안내
 ├── docker/           컨테이너 이미지 정의
-├── scripts/          확인(check.sh), 호스트 준비, 설치
+├── scripts/          확인(check.sh), 기지 생성(make_base.py), 호스트 준비, 설치
 ├── run.sh            컨테이너 실행
 └── tinyhaul.repos    외부 패키지(Pinky, OMX)와 고정한 버전
 ```

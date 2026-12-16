@@ -45,6 +45,7 @@ scripts/check.sh            # 호스트에서. 컨테이너에서 빌드하고 �
 - 다른 사람의 코드(문서가 아니고, `git log --follow -- <파일>`에 다른 작성자가 있는 파일)를 고쳤으면 PR 초안의 "다른 사람의 코드를 고친 곳"에 파일과 이유를 적고, 그 사람을 검토자로 지정하라고 알립니다(CONTRIBUTING.md의 "PR").
 - 범위에서 뺀 것(PRD 6장)을 다시 넣지 않습니다. 필요해 보이면 사람에게 먼저 묻습니다.
 - `docs/scenario.svg`는 `docs/base-visual.html`을 재생해 만든 그림입니다. 손으로 고치지 않습니다.
+- 기지의 치수 도면(`docs/base-plan.svg`), 바닥 그림과 Nav2 지도(`ros/loading_bringup/maps/base.*`), 월드(`ros/loading_sim/worlds/base.sdf`)는 `scripts/make_base.py`가 `ros/loading_sim/config/base.yaml`에서 만듭니다. 손으로 고치지 않고, 배치를 고친 뒤 다시 생성합니다.
 
 ## 알아 둘 것
 
