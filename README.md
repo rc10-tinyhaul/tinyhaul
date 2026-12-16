@@ -76,7 +76,7 @@ tinyhaul/
 ├── arm/              실물 OMX 모방학습 (LeRobot)
 ├── docs/             기획 문서와 개발 환경 안내
 ├── docker/           컨테이너 이미지 정의
-├── scripts/          확인(check.sh), 기지 생성(make_base.py), 호스트 준비, 설치
+├── scripts/          확인(check.sh), 기지 생성(make_base.py), 시나리오 그림 생성(make_scenario.js), 호스트 준비, 설치
 ├── run.sh            컨테이너 실행
 └── tinyhaul.repos    외부 패키지(Pinky, OMX)와 고정한 버전
 ```

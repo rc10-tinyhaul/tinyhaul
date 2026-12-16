@@ -98,7 +98,7 @@ scripts/check.sh          # 마지막 줄이 "CHECK PASSED"
 tinyhaul/               ros 컨테이너의 /ws/src/tinyhaul, arm 컨테이너의 /tinyhaul 에 연결됩니다
 ├── ros/                ROS 2 패키지
 ├── arm/                로봇팔 코드 (ROS 없음)
-├── scripts/            확인(check.sh), 기지 생성(make_base.py), 호스트 준비, 설치
+├── scripts/            확인(check.sh), 기지 생성(make_base.py), 시나리오 그림 생성(make_scenario.js), 호스트 준비, 설치
 ├── docker/ros, arm/    이미지 정의
 ├── compose*.yaml       컨테이너 설정
 ├── tinyhaul.repos      이미지에 넣는 외부 저장소와 고정한 버전
