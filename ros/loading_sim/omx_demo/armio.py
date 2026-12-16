@@ -1,4 +1,5 @@
 """Small ROS helper for the sim OMX: move joints, gripper, read joints/TF, part poses."""
+import math
 import subprocess
 import sys
 import time
@@ -6,6 +7,7 @@ from pathlib import Path
 
 import numpy as np
 import rclpy
+import yaml
 from builtin_interfaces.msg import Duration
 from control_msgs.action import GripperCommand
 from rclpy.action import ActionClient
@@ -21,8 +23,18 @@ from gz.transport13 import Node as GzNode
 from gz.msgs10.pose_pb2 import Pose as GzPose
 from gz.msgs10.boolean_pb2 import Boolean as GzBool
 
-BIN_CENTRE = (-1.175, -0.093)             # bin turned 90 deg, +x edge flush with the OMX base plate;
-# on the trailer's side of the arm (+y) so the carry is a short straight line [사용자 지정, 2026-12-15]
+# Station places come from config/base.yaml (mm; origin = south-west corner of the board), the
+# file the world is generated from (scripts/make_base.py).
+with open(Path(__file__).resolve().parents[1] / 'config' / 'base.yaml') as _f:
+    BASE = yaml.safe_load(_f)
+_LOAD = BASE['stations']['load']
+# bin turned 90 deg, +x edge flush with the OMX base plate; on the trailer's side of the arm (+y)
+# so the carry is a short straight line [사용자 지정, 2026-12-15]
+BIN_CENTRE = tuple(v / 1000.0 for v in _LOAD['supply_bin']['centre'])
+# trailer body centre when the truck stands at the loading stop (places.load, facing -y)
+_STOP = BASE['places']['load']
+DOCK = (_STOP[0] / 1000.0 + BASE['truck']['bed_centre'] / 1000.0 * math.cos(math.radians(_STOP[2])),
+        _STOP[1] / 1000.0 + BASE['truck']['bed_centre'] / 1000.0 * math.sin(math.radians(_STOP[2])))
 
 # Parts [사용자 지정, 2026-12-15 저녁]: 5 green parts anywhere in the bin (no slots, no white ones);
 # a demo moves the one nearest the arm; the round ends when all 5 are in the bed.
@@ -136,7 +148,7 @@ ARM_JOINTS = ['joint1', 'joint2', 'joint3', 'joint4', 'joint5']
 ARM_NS = '/omx1'     # config/robots/omx1.yaml namespace: this script drives omx1
 # Datasets, weights and logs of this arm: ~/omx_data/omx1/{sim, outputs/train, outputs/eval}.
 DATA_ROOT = Path.home() / 'omx_data' / ARM_NS.strip('/')
-ARM_BASE = np.array([-1.15, -0.28, 0.0])
+ARM_BASE = np.array([_LOAD['arm'][0] / 1000.0, _LOAD['arm'][1] / 1000.0, 0.0])   # x, y, z of the base
 
 
 class Arm(Node):

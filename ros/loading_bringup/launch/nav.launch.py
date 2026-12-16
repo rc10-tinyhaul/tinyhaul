@@ -5,10 +5,11 @@
     ros2 launch loading_bringup nav.launch.py                    # Nav2 only, sim already running
                                                                  # with odom_tf:=false
 
-Taken from rc10-tinyhaul/pinky_parking: the map (maps/nav/arena.*, made from the
-same walls and blocks that loading_sim's world now has) and the parameter
-changes of pinky_parking_navigation/params.py. The base parameters are
-pinky_navigation's nav2_params.yaml.
+The map (maps/nav/base.*) is generated with loading_sim's world from
+loading_sim/config/base.yaml (scripts/make_base.py): the border walls and the
+buildings. The parameter changes are those of rc10-tinyhaul/pinky_parking
+(pinky_parking_navigation/params.py); the base parameters are pinky_navigation's
+nav2_params.yaml.
 
 pinky_parking gives every robot its own ROS_DOMAIN_ID with bare frame names.
 Here both robots share one domain and one /tf with prefixed frames
@@ -128,7 +129,7 @@ def setup(context):
     base = yaml.safe_load(Path(base_file).read_text())
     out_dir = Path(tempfile.mkdtemp(prefix='loading_nav_'))
     actions = [
-        # the arena frame is both Gazebo's world and Nav2's map
+        # the base frame is both Gazebo's world and Nav2's map
         Node(package='tf2_ros', executable='static_transform_publisher', name='world_map_tf',
              arguments=['--frame-id', 'world', '--child-frame-id', 'map'],
              parameters=[{'use_sim_time': True}]),
@@ -146,10 +147,10 @@ def setup(context):
 def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument('map', default_value=os.path.join(
-            share('loading_bringup'), 'maps', 'nav', 'arena.yaml')),
+            share('loading_bringup'), 'maps', 'nav', 'base.yaml')),
         DeclareLaunchArgument('params_file', default_value=os.path.join(
             share('pinky_navigation'), 'params', 'nav2_params.yaml')),
-        # pinky_navigation's 0.25 m would stop a truck outside the 190 mm wide fuel zone
+        # pinky_navigation's 0.25 m would stop a truck outside the 190 mm wide loading stop zone
         DeclareLaunchArgument('goal_tolerance', default_value='0.05',
                               description='arrival distance [m] (pinky_navigation: 0.25)'),
         OpaqueFunction(function=setup),

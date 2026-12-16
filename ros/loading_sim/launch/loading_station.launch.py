@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Loading station in one Gazebo world: OMX-F arms (omx1, omx2), the Pinky truck (pinky1, with its
-trailer) and a plain Pinky (pinky2).
+"""The base in one Gazebo world (worlds/base.sdf, generated from config/base.yaml): OMX-F arms
+(omx1 at the loading station, omx2 at the dock), the Pinky truck (pinky1, with its trailer) and a
+plain Pinky (pinky2).
 
     ros2 launch loading_sim loading_station.launch.py
     ros2 launch loading_sim loading_station.launch.py gui:=false            # server only
@@ -20,8 +21,8 @@ Topics
             /pinkyN/camera/image_raw
     trailer /pinky1/trailer/detach, /pinky1/trailer/attach (std_msgs/Empty),
             /pinky1/trailer/state (std_msgs/String)
-omx_only:=true: only the Pinky with docked_for_omx (pinky1) with its trailer, parked with the
-trailer body centre on the dock (truck:=false: the fixed truck bed models/truck_bed instead), and
+omx_only:=true: only the Pinky with docked_for_omx (pinky1) with its trailer, parked at the
+loading stop (truck:=false: the fixed truck bed models/truck_bed instead), and
 an overhead camera /omx1/top_camera/image_raw (models/top_camera), so the sim has the real
 recording's cameras (top, wrist) and runs faster than the full station.
 TF      omxN/world -> omxN/link0 ... (arm, its own tree), world -> pinkyN/odom -> pinkyN/base_footprint
@@ -44,25 +45,26 @@ from launch.substitutions import LaunchConfiguration, PythonExpression
 from launch_ros.actions import Node
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from robots import (BED_OFFSET, ROBOTS, arm_actions, load_robot, pinky_actions,  # noqa: E402
-                    share)
+from robots import (BED_OFFSET, ROBOTS, arm_actions, load_base, load_robot,  # noqa: E402
+                    metres, pinky_actions, share)
 
-# Station layout [가정], arena frame (loading_bringup/maps/area_map.yaml: origin =
-# track centre). Robot places: config/robots/*.yaml. Keep in sync with
-# worlds/loading_station.sdf and loading_ui/layout.py.
-DOCK = (-0.995, -0.115)                      # bed centre when docked in the fuel zone, facing -y
+# Station layout: all from config/base.yaml (the base frame: origin = south-west corner of the
+# board, m). Robot places: config/robots/*.yaml name a place or station of that file.
+BASE = load_base()
 UP = math.pi / 2
+# omx_only:=true truck:=true: the Pinky with its trailer at the loading stop (places.load, on the
+# west road facing -y, coupled straight).
+DOCKED_PINKY = (*metres(BASE['places']['load'])[:2], math.radians(BASE['places']['load'][2]))
+# Trailer body centre at that stop: |BED_OFFSET| behind the axle.
+DOCK = (DOCKED_PINKY[0] + BED_OFFSET * math.cos(DOCKED_PINKY[2]),
+        DOCKED_PINKY[1] + BED_OFFSET * math.sin(DOCKED_PINKY[2]))
 # omx_only:=true. Top camera [가정]: 0.45 m up, looking straight down, image width along world y
-# (covers about 0.62 m in y, 0.46 m in x [계산]: x -1.34..-0.88, y -0.41..+0.21). Centred over
-# the supply bin (moved to y -0.093, 2026-12-15) and the docked trailer, with the arm base and
-# the front of the Pinky in view. The old centre (-1.09, -0.31) cut the bin's far edge.
-TOP_CAMERA = (-1.11, -0.10, 0.45)
+# (covers about 0.62 m in y, 0.46 m in x [계산]). Centred over the supply bin and the stopped
+# trailer, with the arm base and the front of the Pinky in view.
+TOP_CAMERA = tuple(v / 1000.0 for v in BASE['stations']['load']['top_camera'])
 # side_camera:=true [사용자 지정, 2026-12-15]: sim-only view of the arm's height, not recorded.
-# 0.15 m up behind the supply bin, looking along -y (yaw -90 deg) at the arm, bin and trailer.
-SIDE_CAMERA = (-1.08, 0.45, 0.15)
-# omx_only:=true truck:=true: the docked Pinky with its trailer, parked so the trailer body centre
-# is on DOCK (facing -y, coupled straight): the axle is |BED_OFFSET| in front of it (-y).
-DOCKED_PINKY = (DOCK[0], DOCK[1] + BED_OFFSET, -UP)
+# 0.15 m up behind the supply bin, looking along the truck's heading at the arm, bin and trailer.
+SIDE_CAMERA = tuple(v / 1000.0 for v in BASE['stations']['load']['side_camera'])
 
 
 def omx_only_actions(docked):
@@ -76,7 +78,7 @@ def omx_only_actions(docked):
                        condition=IfCondition(truck))] if docked else []),
         Node(package='ros_gz_sim', executable='create', output='screen',
              arguments=['-file', os.path.join(models, 'truck_bed', 'model.sdf'), '-name', 'truck_bed',
-                        '-x', str(DOCK[0]), '-y', str(DOCK[1]), '-z', '0', '-Y', str(-UP)],
+                        '-x', str(DOCK[0]), '-y', str(DOCK[1]), '-z', '0', '-Y', str(DOCKED_PINKY[2])],
              condition=UnlessCondition(truck)),
         Node(package='ros_gz_sim', executable='create', output='screen',
              arguments=['-file', os.path.join(models, 'top_camera', 'model.sdf'), '-name', 'top_camera',
@@ -88,7 +90,7 @@ def omx_only_actions(docked):
             Node(package='ros_gz_sim', executable='create', output='screen',
                  arguments=['-file', os.path.join(models, 'side_camera', 'model.sdf'), '-name', 'side_camera',
                             '-x', str(SIDE_CAMERA[0]), '-y', str(SIDE_CAMERA[1]), '-z', str(SIDE_CAMERA[2]),
-                            '-Y', str(-UP)]),
+                            '-Y', str(DOCKED_PINKY[2])]),
             Node(package='ros_gz_image', executable='image_bridge', name='side_camera_bridge',
                  arguments=['/sim/side_camera/image_raw'],
                  parameters=[{'use_sim_time': True}], output='screen'),
@@ -171,7 +173,7 @@ def generate_launch_description():
         DeclareLaunchArgument('odom_tf', default_value='true',
                               description='static world -> pinkyN/odom (false when Nav2 runs)'),
         DeclareLaunchArgument('world', default_value=os.path.join(
-            share('loading_sim'), 'worlds', 'loading_station.sdf')),
+            share('loading_sim'), 'worlds', 'base.sdf')),
         DeclareLaunchArgument('omx_only', default_value='false',
                               description='OMX data collection: top camera, truck at the dock, no other Pinkies'),
         DeclareLaunchArgument('truck', default_value='true',

@@ -5,14 +5,15 @@
     ros2 launch loading_bringup loading.launch.py sim:=false    # real robots: panel + omx-station
     ros2 launch loading_bringup loading.launch.py ui:=false     # no panel
     ros2 launch loading_bringup loading.launch.py gui:=false    # sim without the Gazebo window
-    ros2 launch loading_bringup loading.launch.py lane:=false   # sim without the lane detector
+    ros2 launch loading_bringup loading.launch.py lane:=true    # sim with the lane detector (needs lane lines)
     ros2 launch loading_bringup loading.launch.py lane_log:=/tmp/lane.csv   # also write lane CSV
     ros2 launch loading_bringup loading.launch.py nav:=true     # sim + Nav2 for both Pinkies
     ros2 launch loading_bringup loading.launch.py score_log:=/tmp/score.csv  # lane grade CSV
 
-sim:=true   starts loading_sim (Gazebo, OMX, pinky1 truck + trailer, pinky2) and
-            loading_lane's lane detector on pinky1's front camera (with Gazebo's
-            true pose for comparison, shown in the panel).
+sim:=true   starts loading_sim (Gazebo, OMX, pinky1 truck + trailer, pinky2).
+            lane:=true adds loading_lane's lane detector on pinky1's front camera;
+            it is off by default because the base has no lane lines (it was made
+            for the oval track of the earlier arena).
 sim:=false  real robots. The real Pinkies run their own bringup on their boards;
             this PC opens the panel on the same ROS network and starts
             omx_loading's station controller (omx-station, port 8091). The panel
@@ -142,8 +143,8 @@ def generate_launch_description():
         DeclareLaunchArgument('gui', default_value='true', description='Gazebo window (sim only)'),
         DeclareLaunchArgument('rviz', default_value='false', description='RViz (sim only)'),
         DeclareLaunchArgument('nav', default_value='false',
-                              description='Nav2 + arena map for pinky1 and pinky2 (sim only)'),
-        DeclareLaunchArgument('lane', default_value='true',
+                              description='Nav2 + base map for pinky1 and pinky2 (sim only)'),
+        DeclareLaunchArgument('lane', default_value='false',
                               description='lane detector, lane follow and lane score on pinky1 (sim only)'),
         DeclareLaunchArgument('score_log', default_value='',
                               description='CSV file for the lane grade (line gaps, every 0.05 s)'),
