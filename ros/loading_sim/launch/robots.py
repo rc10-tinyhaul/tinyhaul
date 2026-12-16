@@ -25,7 +25,7 @@ TRAILER_BED_X = -0.125                       # body centre behind the hitch (mod
                                              # the top opening (rear 100 mm) is centred 0.0325 further back
 BED_OFFSET = HITCH_X + TRAILER_BED_X         # bed centre behind the Pinky axle, coupled straight
 SPAWN_Z = 0.003                              # Pinky and trailer drop together from here
-ROBOTS = ('pinky1', 'pinky2', 'omx1', 'omx2')   # config/robots/<name>.yaml
+ROBOTS = ('pinky1', 'pinky2', 'omx1', 'omx2', 'omx3')   # config/robots/<name>.yaml
 
 
 def share(pkg):
@@ -61,7 +61,7 @@ def load_robot(name):
 
 def arm_actions(cfg):
     """omx_f + wrist camera on a tilt joint (urdf/omx_f_station.urdf.xacro), from a robot config
-    (config/robots/omxN.yaml): everything under /<namespace> (/omx1, /omx2), TF frames
+    (config/robots/omxN.yaml): everything under /<namespace> (/omx1, /omx2, /omx3), TF frames
     <namespace>/<link>."""
     ns, model, pose = cfg['namespace'], cfg['model'], cfg['pose']
     rest = dict(zip(['joint1', 'joint2', 'joint3', 'joint4', 'joint5'], cfg['rest']))

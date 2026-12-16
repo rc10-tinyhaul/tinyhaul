@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The base in one Gazebo world (worlds/base.sdf, generated from config/base.yaml): OMX-F arms
-(omx1 at the loading station, omx2 at the dock), the Pinky truck (pinky1, with its trailer) and a
+(omx1 at the loading station, omx2 at the dock, omx3 at the charging spot), the Pinky truck (pinky1, with its trailer) and a
 plain Pinky (pinky2).
 
     ros2 launch loading_sim loading_station.launch.py

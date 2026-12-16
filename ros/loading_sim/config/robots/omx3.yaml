@@ -1,0 +1,8 @@
+# omx3: third OMX-F at the charging spot, same model as omx1, everything under /omx3 (TF frames omx3/<link>).
+# 담당: (이름)
+type: omx
+namespace: omx3            # /omx3/controller_manager, /omx3/arm_controller/..., /omx3/joint_states,
+                           # /omx3/wrist_camera/..., /omx3/camera_tilt
+model: omx3                # Gazebo model name
+station: charge           # where its base is: stations.<name>.arm in config/base.yaml (north of the charging spot, facing -y)
+rest: [0.0, -1.57, 1.57, 1.57, 0.0]

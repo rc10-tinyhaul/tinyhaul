@@ -2,7 +2,7 @@
 
 적재소 시뮬레이션입니다. 보통은 조종판과 함께 `ros2 launch loading_bringup loading.launch.py`로 띄웁니다. 아래는 시뮬레이션만 띄울 때입니다.
 
- 한 Gazebo 월드에 OMX-F 팔 2대(`omx1`, `omx2`), 트레일러를 끄는 Pinky Pro 트럭 1대(`pinky1` + `pinky1_trailer`), 기본 Pinky Pro 1대(`pinky2`)를 띄웁니다.
+ 한 Gazebo 월드에 OMX-F 팔 3대(`omx1`, `omx2`, `omx3`), 트레일러를 끄는 Pinky Pro 트럭 1대(`pinky1` + `pinky1_trailer`), 기본 Pinky Pro 1대(`pinky2`)를 띄웁니다.
 
 ```bash
 ros2 launch loading_sim loading_station.launch.py              # Gazebo 창 포함
@@ -13,7 +13,7 @@ ros2 launch loading_sim loading_station.launch.py robots:=pinky1,omx1   # 일부
 
 ## 팀 작업 구조 (2026-12-15)
 
-로봇 4대(`pinky1`, `pinky2`, `omx1`, `omx2`)를 한 사람이 한 대씩 맡습니다. 같은 파일을 여럿이 고치지 않도록 나눴습니다.
+로봇 5대(`pinky1`, `pinky2`, `omx1`, `omx2`, `omx3`)를 한 사람이 한 대씩 맡습니다. 같은 파일을 여럿이 고치지 않도록 나눴습니다.
 
 | 위치 | 내용 | 누가 고치나 |
 |---|---|---|
@@ -55,6 +55,7 @@ python3 scripts/make_base.py --check   # 치수 검사 + 생성물이 설정과 
 | OMX 밑동 (`omx1`) | (0.195, 0.82), 방향 0° | 적재함 가운데에서 (-155, -165) mm. 2차 경기장 때와 같은 관계 |
 | 공급 상자 + 녹색 부품 5개 | (0.17, 1.007), 90° 돌림(바깥 x 170 × y 220) | 팔의 트레일러 쪽(+y). 팔, 상자, 적재함의 서로 간 위치는 전과 같음 `[사용자 지정, 2026-12-15]`. 부품은 라운드마다 무작위 자리(아래 "시연 기록") |
 | 두 번째 OMX(`omx2`) 밑동 | (2.30, 0.87), 방향 180° | 하역장 도크 뒤에서 서쪽(-x)을 봄. 팔만(창고 칸은 그림). `omx2:=false`로 끔 |
+| 세 번째 OMX(`omx3`) 밑동 | (1.60, 1.39), 방향 -90° | 충전 자리 북쪽에서 도로(-y)를 봄. 팔만(충전기와 충전구 모형은 없음). `robots:=`에서 빼면 끔 |
 | pinky1 (트럭) | 차고 A (1.19, 1.45), 서쪽(-x)을 봄 | `config/robots/pinky1.yaml`의 `place: garage_a` |
 | pinky2 (기본 Pinky) | 차고 B (0.77, 1.45), 서쪽을 봄 | `place: garage_b` |
 | OMX 시작 자세 | `[0, -1.57, 1.57, 1.57, 0]` | ROBOTIS omx_f `home`(웅크린 자세). 두 팔 모두 이 자세로 생성(`ARM_REST`), 시연도 여기서 시작하고 끝남 `[사용자 지정, 2026-12-15]` |
