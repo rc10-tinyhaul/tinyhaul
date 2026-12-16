@@ -1,6 +1,6 @@
 """적재소 제어기.
 
-최종 프로젝트(tinyhaul)의 로봇팔 API 를 그대로 구현한다 (docs/trd.md 5장).
+최종 프로젝트(tinyhaul)의 로봇팔 API 를 그대로 구현한다 (docs/trd.md 3.2절).
 POST /load 로 싣기를 시작하고, GET /state 로 상태를 묻고, POST /stop 으로 멈춘다.
 
 실제로 팔을 움직이는 부분은 "실행기"로 따로 둔다. 지금은 가짜 실행기만 있고,
