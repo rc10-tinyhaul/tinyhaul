@@ -1,0 +1,58 @@
+# 사용법은 docs/setup.md 참고. 보통은 ./run.sh 가 알맞은 파일을 골라 실행한다.
+#   GPU 없이:    docker compose up -d
+#   NVIDIA GPU:  docker compose -f compose.yaml -f compose.gpu.yaml up -d
+#   터미널:      docker compose exec ros bash
+#   끝내기:      docker compose down
+#
+# 네트워크는 호스트와 공유하지 않는다. 시뮬레이션의 ROS 2 통신이 컨테이너 안에만 머물러,
+# 같은 네트워크의 실물 로봇이나 다른 PC 의 시뮬레이션과 섞이지 않는다.
+name: tinyhaul          # 폴더 이름과 상관없이 같은 프로젝트(컨테이너) 이름을 쓴다
+
+services:
+  ros:
+    image: tinyhaul-ros:jazzy
+    build:
+      context: .
+      dockerfile: docker/ros/Dockerfile
+      args:                 # 컨테이너 사용자를 호스트 사용자와 같은 UID/GID 로 (run.sh 가 넘긴다)
+        USER_UID: ${USER_UID:-1000}
+        USER_GID: ${USER_GID:-1000}
+    command: sleep infinity
+    environment:
+      - DISPLAY=${DISPLAY:-}
+      - QT_X11_NO_MITSHM=1
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw      # Gazebo·RViz·조종판 창
+      - .:/ws/src/tinyhaul                    # 저장소 연결: 고친 코드가 바로 반영되고 호스트에 남음
+
+  # 로봇팔 환경 (LeRobot). 팔과 카메라가 USB 라 장치를 넘긴다. ROS 는 들어 있지 않다.
+  arm:
+    image: tinyhaul-arm:lerobot-0.7.1
+    build:
+      context: .
+      dockerfile: docker/arm/Dockerfile
+      args:
+        USER_UID: ${USER_UID:-1000}
+        USER_GID: ${USER_GID:-1000}
+    command: sleep infinity
+    environment:
+      - DISPLAY=${DISPLAY:-}
+      - QT_X11_NO_MITSHM=1
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw      # 카메라 화면, 기록 중 키 입력
+      - .:/tinyhaul                           # 저장소 연결: 데이터(arm/data)와 가중치(arm/outputs)가 호스트에 남음
+      # 컨테이너를 띄운 뒤에 꽂은 팔과 카메라도 보이도록 /dev 전체와 udev 정보를 연결한다
+      - /dev:/dev
+      - /run/udev:/run/udev:ro
+      # 내려받은 데이터셋과 LeRobot 의 보정 파일을 호스트에 둔다 (호스트에 설치한 LeRobot 과 함께 쓴다)
+      - ${HF_HOME:-${HOME}/.cache/huggingface}:/home/ubuntu/.cache/huggingface
+    device_cgroup_rules:
+      - 'c 166:* rmw'       # 팔의 제어 보드 (/dev/ttyACM*)
+      - 'c 81:* rmw'        # 카메라 (/dev/video*)
+    group_add:
+      - dialout
+      - video
+    shm_size: 8gb           # 학습할 때 데이터 로더가 쓰는 공유 메모리
+    ports:
+      # 로봇팔 제어기 API (기술 요구사항 3.2절: 적재소 8091, 하역장 8092, 충전소 8093)
+      - "${ARM_PORT:-8091}:${ARM_PORT:-8091}"

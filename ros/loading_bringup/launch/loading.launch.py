@@ -29,7 +29,7 @@ import os
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import (DeclareLaunchArgument, ExecuteProcess, IncludeLaunchDescription,
-                            LogInfo)
+                            LogInfo, Shutdown)
 from launch.conditions import IfCondition, UnlessCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration, PythonExpression
@@ -82,6 +82,7 @@ def generate_launch_description():
         arguments=['--mode', 'sim', '--pinkies', 'pinky1', 'pinky2', '--trailer', 'pinky1'],
         output='screen',
         condition=both(sim, ui),
+        on_exit=Shutdown(reason='panel closed'),   # closing the panel ends the whole launch
     )
 
     lane = Node(
@@ -115,6 +116,7 @@ def generate_launch_description():
                    '--station-url', station_url, '--trailer'],
         output='screen',
         condition=real_and(ui, sim),
+        on_exit=Shutdown(reason='panel closed'),
     )
 
     # omx_loading is not a ROS package: run its station controller from the repo.

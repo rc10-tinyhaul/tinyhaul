@@ -1,0 +1,14 @@
+.git
+**/__pycache__
+**/*.pyc
+build
+install
+log
+logs
+data
+outputs
+.run
+CLAUDE.local.md
+**/data
+**/outputs
+**/trial_*

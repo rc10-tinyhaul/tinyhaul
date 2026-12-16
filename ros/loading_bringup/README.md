@@ -7,6 +7,8 @@ ros2 launch loading_bringup loading.launch.py               # 시뮬레이션 + 
 ros2 launch loading_bringup loading.launch.py sim:=false    # 실물 + 조종판
 ```
 
+조종판 창을 닫으면 launch 전체가 꺼집니다(`Ctrl + C`와 같음). `ui:=false`로 띄웠으면 `Ctrl + C`로 끕니다.
+
 | 옵션 | 기본 | 뜻 |
 |---|---|---|
 | `sim` | `true` | `true`: Gazebo 시뮬레이션(`loading_sim`). `false`: 실물 |
