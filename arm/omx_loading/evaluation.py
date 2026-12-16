@@ -1,7 +1,7 @@
 """평가 기록 도구.
 
 시도마다 조건, 성공 여부, 걸린 시간, 실패 종류를 CSV 한 줄로 남기고,
-정책과 위치별 성공률을 표로 낸다. 조건표는 docs/sessions/2_sat.md 와 같다.
+정책과 위치별 성공률을 표로 낸다. 조건표는 omx_loading 저장소의 docs/sessions/2_sat.md 와 같다.
 """
 import argparse
 import csv
@@ -22,7 +22,7 @@ POSITIONS = OrderedDict([
     ('E', (30, -30, 5)),
 ])
 
-# 실패 종류 (docs/trd.md EVL-3)
+# 실패 종류 (omx_loading 저장소의 docs/trd.md EVL-3)
 FAILURES = OrderedDict([
     ('1', '못 집음'),
     ('2', '떨어뜨림'),

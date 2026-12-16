@@ -3,7 +3,8 @@
   OMX-F (open_manipulator_description omx_f, unchanged) + wrist camera on a tilt joint.
 
   Camera: on top of link5 (after the wrist roll), looking along the gripper (+x),
-  640 x 480 at 30 Hz (omx_loading scripts/env.sh). Real setup: docs/jig.md "손목 카메라".
+  640 x 480 at 30 Hz (omx_loading scripts/env.sh). Real setup: docs/jig.md "손목 카메라"
+  in the omx_loading repository.
   Tilt: revolute about y, + = look down. Driven by Gazebo's JointPositionController,
   command topic /omx/camera_tilt (gz.msgs.Double, bridged from std_msgs/Float64); the launch file
   replaces /omx/ with each arm's namespace (/omx1/, /omx2/).

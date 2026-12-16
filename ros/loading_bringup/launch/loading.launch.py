@@ -21,7 +21,7 @@ sim:=false  real robots. The real Pinkies run their own bringup on their boards;
             the fake executor for now, so the real arm does not move yet.
 
     ros2 launch loading_bringup loading.launch.py sim:=false station:=false   # omx-station elsewhere
-    ros2 launch loading_bringup loading.launch.py sim:=false omx_loading_dir:=/path/to/omx_loading
+    ros2 launch loading_bringup loading.launch.py sim:=false omx_loading_dir:=/path/to/tinyhaul/arm
 """
 
 import os
@@ -34,6 +34,16 @@ from launch.conditions import IfCondition, UnlessCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration, PythonExpression
 from launch_ros.actions import Node
+
+
+def default_arm_dir():
+    """arm/ of this repository. Found from this file when the workspace was built with
+    --symlink-install (this file is then a link into the repository)."""
+    here = os.path.dirname(os.path.realpath(__file__))
+    arm = os.path.normpath(os.path.join(here, '..', '..', '..', 'arm'))
+    if os.path.isdir(os.path.join(arm, 'omx_loading')):
+        return arm
+    return os.path.expanduser('~/tinyhaul_ws/src/tinyhaul/arm')
 
 
 def both(a, b):
@@ -142,9 +152,8 @@ def generate_launch_description():
         DeclareLaunchArgument('station_port', default_value='8091'),
         DeclareLaunchArgument('station_url', default_value='http://localhost:8091',
                               description='omx-station address for the panel (real only)'),
-        DeclareLaunchArgument('omx_loading_dir',
-                              default_value=os.path.expanduser('~/omx_loading'),
-                              description='omx_loading repository (real only)'),
+        DeclareLaunchArgument('omx_loading_dir', default_value=default_arm_dir(),
+                              description='arm/ folder of this repository (real only)'),
         simulation,
         navigation,
         ui_sim,

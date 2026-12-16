@@ -20,7 +20,7 @@ ros2 launch loading_bringup loading.launch.py sim:=false    # 실물 + 조종판
 | `station` | `true` | omx-station을 함께 띄움 (실물일 때만) |
 | `station_port` | `8091` | omx-station 포트 |
 | `station_url` | `http://localhost:8091` | 조종판이 부를 omx-station 주소. 다른 PC에서 돌리면 그 주소 |
-| `omx_loading_dir` | `~/omx_loading` | omx_loading 저장소 위치. 여기서 `python3 -m omx_loading.station`을 실행 |
+| `omx_loading_dir` | 이 저장소의 `arm/` | `python3 -m omx_loading.station`을 실행할 폴더. `--symlink-install`로 빌드했으면 스스로 찾고, 아니면 `~/tinyhaul_ws/src/tinyhaul/arm` |
 
 ## 무엇이 뜨는가
 
