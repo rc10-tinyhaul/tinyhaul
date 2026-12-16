@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- scripts/make_base.py 가 loading_sim/config/base.yaml 로 만든 그림. 손으로 고치지 않는다. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 1600" width="2400mm" height="1600mm" font-family="'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif">
+  <title>tinyhaul 기지 바닥 그림</title>
+  <rect x="0" y="0" width="2400" height="1600" fill="#dcdcd8" stroke="none" stroke-width="0"/>
+  <rect x="190" y="270" width="320" height="1300" fill="#9e9e9e" stroke="none" stroke-width="0"/>
+  <rect x="1640" y="270" width="320" height="1300" fill="#9e9e9e" stroke="none" stroke-width="0"/>
+  <rect x="190" y="1250" width="1770" height="320" fill="#9e9e9e" stroke="none" stroke-width="0"/>
+  <rect x="190" y="870" width="1770" height="320" fill="#9e9e9e" stroke="none" stroke-width="0"/>
+  <rect x="190" y="270" width="1770" height="320" fill="#9e9e9e" stroke="none" stroke-width="0"/>
+  <rect x="370" y="30" width="1170" height="240" fill="#9e9e9e" stroke="none" stroke-width="0"/>
+  <rect x="1960" y="600" width="280" height="260" fill="#9e9e9e" stroke="none" stroke-width="0"/>
+  <polygon points="350.0,1254.0 373.8,1199.6 350.0,1213.2 326.2,1199.6" fill="#f4f4f0" stroke="none" stroke-width="0"/>
+  <polygon points="1800.0,866.0 1776.2,920.4 1800.0,906.8 1823.8,920.4" fill="#f4f4f0" stroke="none" stroke-width="0"/>
+  <polygon points="734.0,1410.0 679.6,1386.2 693.2,1410.0 679.6,1433.8" fill="#f4f4f0" stroke="none" stroke-width="0"/>
+  <polygon points="1534.0,1410.0 1479.6,1386.2 1493.2,1410.0 1479.6,1433.8" fill="#f4f4f0" stroke="none" stroke-width="0"/>
+  <polygon points="834.0,1030.0 779.6,1006.2 793.2,1030.0 779.6,1053.8" fill="#f4f4f0" stroke="none" stroke-width="0"/>
+  <polygon points="1494.0,1030.0 1439.6,1006.2 1453.2,1030.0 1439.6,1053.8" fill="#f4f4f0" stroke="none" stroke-width="0"/>
+  <polygon points="1066.0,430.0 1120.4,453.8 1106.8,430.0 1120.4,406.2" fill="#f4f4f0" stroke="none" stroke-width="0"/>
+  <polygon points="1366.0,430.0 1420.4,453.8 1406.8,430.0 1420.4,406.2" fill="#f4f4f0" stroke="none" stroke-width="0"/>
+  <rect x="1235" y="1130" width="90" height="30" fill="#f4f4f0" stroke="none" stroke-width="0"/>
+  <rect x="1235" y="1070" width="90" height="30" fill="#f4f4f0" stroke="none" stroke-width="0"/>
+  <rect x="1235" y="1010" width="90" height="30" fill="#f4f4f0" stroke="none" stroke-width="0"/>
+  <rect x="1235" y="950" width="90" height="30" fill="#f4f4f0" stroke="none" stroke-width="0"/>
+  <rect x="1235" y="1510" width="90" height="30" fill="#f4f4f0" stroke="none" stroke-width="0"/>
+  <rect x="1235" y="1450" width="90" height="30" fill="#f4f4f0" stroke="none" stroke-width="0"/>
+  <rect x="1235" y="1390" width="90" height="30" fill="#f4f4f0" stroke="none" stroke-width="0"/>
+  <rect x="1235" y="1330" width="90" height="30" fill="#f4f4f0" stroke="none" stroke-width="0"/>
+  <rect x="530" y="270" width="20" height="320" fill="#1c40f2" stroke="none" stroke-width="0"/>
+  <rect x="1600" y="870" width="20" height="320" fill="#1c40f2" stroke="none" stroke-width="0"/>
+  <rect x="1640" y="1200" width="320" height="20" fill="#1c40f2" stroke="none" stroke-width="0"/>
+  <rect x="1040" y="50" width="480" height="200" fill="none" stroke="#2f9e44" stroke-width="12"/>
+  <rect x="520" y="50" width="480" height="200" fill="none" stroke="#2f9e44" stroke-width="12"/>
+  <rect x="255" y="510" width="190" height="370" fill="none" stroke="#e07b1a" stroke-width="10" stroke-dasharray="40 24"/>
+  <rect x="1330" y="335" width="400" height="190" fill="none" stroke="#e07b1a" stroke-width="10" stroke-dasharray="40 24"/>
+  <rect x="1960" y="600" width="280" height="260" fill="none" stroke="#e07b1a" stroke-width="10" stroke-dasharray="40 24"/>
+  <rect x="270" y="873" width="160" height="14" fill="#111111" stroke="none" stroke-width="0"/>
+  <rect x="2223" y="620" width="14" height="220" fill="#111111" stroke="none" stroke-width="0"/>
+  <rect x="1323" y="350" width="14" height="160" fill="#111111" stroke="none" stroke-width="0"/>
+  <rect x="1960" y="855" width="280" height="10" fill="#111111" stroke="none" stroke-width="0"/>
+  <rect x="1960" y="595" width="280" height="10" fill="#111111" stroke="none" stroke-width="0"/>
+  <rect x="510" y="1190" width="690" height="60" fill="#b9a48c" stroke="#8c8073" stroke-width="6"/>
+  <rect x="1360" y="1190" width="280" height="60" fill="#b9a48c" stroke="#8c8073" stroke-width="6"/>
+  <rect x="510" y="590" width="690" height="280" fill="#b9a48c" stroke="#8c8073" stroke-width="6"/>
+  <rect x="1360" y="590" width="280" height="280" fill="#b9a48c" stroke="#8c8073" stroke-width="6"/>
+  <rect x="0" y="0" width="30" height="1600" fill="#8c8073" stroke="none" stroke-width="0"/>
+  <rect x="2370" y="0" width="30" height="1600" fill="#8c8073" stroke="none" stroke-width="0"/>
+  <rect x="30" y="1570" width="2340" height="30" fill="#8c8073" stroke="none" stroke-width="0"/>
+  <rect x="30" y="0" width="2340" height="30" fill="#8c8073" stroke="none" stroke-width="0"/>
+  <text x="900" y="540" font-size="32" fill="#f4f4f0" text-anchor="middle" font-weight="600" dominant-baseline="middle">북쪽 도로</text>
+  <text x="1020" y="920" font-size="32" fill="#f4f4f0" text-anchor="middle" font-weight="600" dominant-baseline="middle">가운데 도로</text>
+  <text x="1020" y="1520" font-size="32" fill="#f4f4f0" text-anchor="middle" font-weight="600" dominant-baseline="middle">남쪽 도로</text>
+  <text x="1280" y="86" font-size="30" fill="#f4f4f0" text-anchor="middle" font-weight="600" dominant-baseline="middle">차고 A</text>
+  <text x="760" y="86" font-size="30" fill="#f4f4f0" text-anchor="middle" font-weight="600" dominant-baseline="middle">차고 B</text>
+  <text x="1710" y="369" font-size="28" fill="#f4f4f0" text-anchor="end" font-weight="600" dominant-baseline="middle">충전 자리</text>
+  <text x="2020" y="896" font-size="28" fill="#222222" text-anchor="middle" font-weight="600" dominant-baseline="middle">도크</text>
+  <text x="479" y="695" font-size="28" fill="#f4f4f0" text-anchor="middle" font-weight="600" dominant-baseline="middle" transform="rotate(90 479 695)">적재소</text>
+</svg>

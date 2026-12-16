@@ -1,0 +1,235 @@
+<?xml version="1.0" ?>
+<!--
+  scripts/make_base.py 가 config/base.yaml 로 만든 파일. 손으로 고치지 않는다.
+  기지 2400 x 1600 mm. 원점 = 판의 남서쪽 모서리, +x 동쪽, +y 북쪽.
+  벽과 건물만 충돌이 있다 (라이다에 보임). 도로와 칸은 그림이다. 로봇은 launch 가 놓는다.
+-->
+<sdf version="1.10">
+  <world name="loading_station">
+    <physics name="1ms" type="ignored">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-contact-system" name="gz::sim::systems::Contact"/>
+    <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+
+    <gui fullscreen="0">
+      <camera name="user_camera">
+        <pose>1.200 -1.600 2.6 0 0.85 1.5708</pose>
+      </camera>
+    </gui>
+
+    <scene>
+      <ambient>0.5 0.5 0.5 1</ambient>
+      <background>0.75 0.75 0.78 1</background>
+      <shadows>true</shadows>
+    </scene>
+
+    <light name="sun" type="directional">
+      <pose>0 0 5 0 0 0</pose>
+      <cast_shadows>true</cast_shadows>
+      <diffuse>0.9 0.9 0.9 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.4 0.2 -0.9</direction>
+    </light>
+
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry><plane><normal>0 0 1</normal><size>20 20</size></plane></geometry>
+        </collision>
+        <visual name="visual_vis">
+          <geometry><plane><normal>0 0 1</normal><size>20 20</size></plane></geometry>
+          <material>
+            <ambient>0.8 0.8 0.8 1</ambient><diffuse>0.8 0.8 0.8 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- 바닥 그림: 도로, 차고, 정차 구역, 건널목, 대기선, 정지턱. 충돌 없음 -->
+    <model name="base_floor">
+      <static>true</static>
+      <link name="link">
+        <visual name="board"><pose>1.2000 0.8000 0.0005 0 0 0</pose><geometry><box><size>2.4000 1.6000 0.001</size></box></geometry><material><ambient>0.86 0.86 0.85 1</ambient><diffuse>0.86 0.86 0.85 1</diffuse></material></visual>
+        <visual name="road_west"><pose>0.3500 0.6800 0.0010 0 0 0</pose><geometry><box><size>0.3200 1.3000 0.001</size></box></geometry><material><ambient>0.62 0.62 0.62 1</ambient><diffuse>0.62 0.62 0.62 1</diffuse></material></visual>
+        <visual name="road_east"><pose>1.8000 0.6800 0.0010 0 0 0</pose><geometry><box><size>0.3200 1.3000 0.001</size></box></geometry><material><ambient>0.62 0.62 0.62 1</ambient><diffuse>0.62 0.62 0.62 1</diffuse></material></visual>
+        <visual name="road_south"><pose>1.0750 0.1900 0.0010 0 0 0</pose><geometry><box><size>1.7700 0.3200 0.001</size></box></geometry><material><ambient>0.62 0.62 0.62 1</ambient><diffuse>0.62 0.62 0.62 1</diffuse></material></visual>
+        <visual name="road_mid"><pose>1.0750 0.5700 0.0010 0 0 0</pose><geometry><box><size>1.7700 0.3200 0.001</size></box></geometry><material><ambient>0.62 0.62 0.62 1</ambient><diffuse>0.62 0.62 0.62 1</diffuse></material></visual>
+        <visual name="road_north"><pose>1.0750 1.1700 0.0010 0 0 0</pose><geometry><box><size>1.7700 0.3200 0.001</size></box></geometry><material><ambient>0.62 0.62 0.62 1</ambient><diffuse>0.62 0.62 0.62 1</diffuse></material></visual>
+        <visual name="garage_apron"><pose>0.9550 1.4500 0.0010 0 0 0</pose><geometry><box><size>1.1700 0.2400 0.001</size></box></geometry><material><ambient>0.62 0.62 0.62 1</ambient><diffuse>0.62 0.62 0.62 1</diffuse></material></visual>
+        <visual name="dock_pocket"><pose>2.1000 0.8700 0.0010 0 0 0</pose><geometry><box><size>0.2800 0.2600 0.001</size></box></geometry><material><ambient>0.62 0.62 0.62 1</ambient><diffuse>0.62 0.62 0.62 1</diffuse></material></visual>
+        <visual name="crosswalk_mid_0"><pose>1.2800 0.4550 0.0015 0 0 0</pose><geometry><box><size>0.0900 0.0300 0.001</size></box></geometry><material><ambient>0.96 0.96 0.94 1</ambient><diffuse>0.96 0.96 0.94 1</diffuse></material></visual>
+        <visual name="crosswalk_mid_1"><pose>1.2800 0.5150 0.0015 0 0 0</pose><geometry><box><size>0.0900 0.0300 0.001</size></box></geometry><material><ambient>0.96 0.96 0.94 1</ambient><diffuse>0.96 0.96 0.94 1</diffuse></material></visual>
+        <visual name="crosswalk_mid_2"><pose>1.2800 0.5750 0.0015 0 0 0</pose><geometry><box><size>0.0900 0.0300 0.001</size></box></geometry><material><ambient>0.96 0.96 0.94 1</ambient><diffuse>0.96 0.96 0.94 1</diffuse></material></visual>
+        <visual name="crosswalk_mid_3"><pose>1.2800 0.6350 0.0015 0 0 0</pose><geometry><box><size>0.0900 0.0300 0.001</size></box></geometry><material><ambient>0.96 0.96 0.94 1</ambient><diffuse>0.96 0.96 0.94 1</diffuse></material></visual>
+        <visual name="crosswalk_south_0"><pose>1.2800 0.0750 0.0015 0 0 0</pose><geometry><box><size>0.0900 0.0300 0.001</size></box></geometry><material><ambient>0.96 0.96 0.94 1</ambient><diffuse>0.96 0.96 0.94 1</diffuse></material></visual>
+        <visual name="crosswalk_south_1"><pose>1.2800 0.1350 0.0015 0 0 0</pose><geometry><box><size>0.0900 0.0300 0.001</size></box></geometry><material><ambient>0.96 0.96 0.94 1</ambient><diffuse>0.96 0.96 0.94 1</diffuse></material></visual>
+        <visual name="crosswalk_south_2"><pose>1.2800 0.1950 0.0015 0 0 0</pose><geometry><box><size>0.0900 0.0300 0.001</size></box></geometry><material><ambient>0.96 0.96 0.94 1</ambient><diffuse>0.96 0.96 0.94 1</diffuse></material></visual>
+        <visual name="crosswalk_south_3"><pose>1.2800 0.2550 0.0015 0 0 0</pose><geometry><box><size>0.0900 0.0300 0.001</size></box></geometry><material><ambient>0.96 0.96 0.94 1</ambient><diffuse>0.96 0.96 0.94 1</diffuse></material></visual>
+        <visual name="wait_before_load"><pose>0.5400 1.1700 0.0015 0 0 0</pose><geometry><box><size>0.0200 0.3200 0.001</size></box></geometry><material><ambient>0.11 0.25 0.95 1</ambient><diffuse>0.11 0.25 0.95 1</diffuse></material></visual>
+        <visual name="wait_before_dock_mid"><pose>1.6100 0.5700 0.0015 0 0 0</pose><geometry><box><size>0.0200 0.3200 0.001</size></box></geometry><material><ambient>0.11 0.25 0.95 1</ambient><diffuse>0.11 0.25 0.95 1</diffuse></material></visual>
+        <visual name="wait_before_dock_south"><pose>1.8000 0.3900 0.0015 0 0 0</pose><geometry><box><size>0.3200 0.0200 0.001</size></box></geometry><material><ambient>0.11 0.25 0.95 1</ambient><diffuse>0.11 0.25 0.95 1</diffuse></material></visual>
+        <visual name="bay_a_0"><pose>1.2800 1.3600 0.0015 0 0 0</pose><geometry><box><size>0.4800 0.0200 0.001</size></box></geometry><material><ambient>0.18 0.62 0.27 1</ambient><diffuse>0.18 0.62 0.27 1</diffuse></material></visual>
+        <visual name="bay_a_1"><pose>1.2800 1.5400 0.0015 0 0 0</pose><geometry><box><size>0.4800 0.0200 0.001</size></box></geometry><material><ambient>0.18 0.62 0.27 1</ambient><diffuse>0.18 0.62 0.27 1</diffuse></material></visual>
+        <visual name="bay_a_2"><pose>1.0500 1.4500 0.0015 0 0 0</pose><geometry><box><size>0.0200 0.2000 0.001</size></box></geometry><material><ambient>0.18 0.62 0.27 1</ambient><diffuse>0.18 0.62 0.27 1</diffuse></material></visual>
+        <visual name="bay_a_3"><pose>1.5100 1.4500 0.0015 0 0 0</pose><geometry><box><size>0.0200 0.2000 0.001</size></box></geometry><material><ambient>0.18 0.62 0.27 1</ambient><diffuse>0.18 0.62 0.27 1</diffuse></material></visual>
+        <visual name="bay_b_0"><pose>0.7600 1.3600 0.0015 0 0 0</pose><geometry><box><size>0.4800 0.0200 0.001</size></box></geometry><material><ambient>0.18 0.62 0.27 1</ambient><diffuse>0.18 0.62 0.27 1</diffuse></material></visual>
+        <visual name="bay_b_1"><pose>0.7600 1.5400 0.0015 0 0 0</pose><geometry><box><size>0.4800 0.0200 0.001</size></box></geometry><material><ambient>0.18 0.62 0.27 1</ambient><diffuse>0.18 0.62 0.27 1</diffuse></material></visual>
+        <visual name="bay_b_2"><pose>0.5300 1.4500 0.0015 0 0 0</pose><geometry><box><size>0.0200 0.2000 0.001</size></box></geometry><material><ambient>0.18 0.62 0.27 1</ambient><diffuse>0.18 0.62 0.27 1</diffuse></material></visual>
+        <visual name="bay_b_3"><pose>0.9900 1.4500 0.0015 0 0 0</pose><geometry><box><size>0.0200 0.2000 0.001</size></box></geometry><material><ambient>0.18 0.62 0.27 1</ambient><diffuse>0.18 0.62 0.27 1</diffuse></material></visual>
+        <visual name="zone_load_0"><pose>0.3500 0.7300 0.0015 0 0 0</pose><geometry><box><size>0.1900 0.0200 0.001</size></box></geometry><material><ambient>0.88 0.48 0.10 1</ambient><diffuse>0.88 0.48 0.10 1</diffuse></material></visual>
+        <visual name="zone_load_1"><pose>0.3500 1.0800 0.0015 0 0 0</pose><geometry><box><size>0.1900 0.0200 0.001</size></box></geometry><material><ambient>0.88 0.48 0.10 1</ambient><diffuse>0.88 0.48 0.10 1</diffuse></material></visual>
+        <visual name="zone_load_2"><pose>0.2650 0.9050 0.0015 0 0 0</pose><geometry><box><size>0.0200 0.3700 0.001</size></box></geometry><material><ambient>0.88 0.48 0.10 1</ambient><diffuse>0.88 0.48 0.10 1</diffuse></material></visual>
+        <visual name="zone_load_3"><pose>0.4350 0.9050 0.0015 0 0 0</pose><geometry><box><size>0.0200 0.3700 0.001</size></box></geometry><material><ambient>0.88 0.48 0.10 1</ambient><diffuse>0.88 0.48 0.10 1</diffuse></material></visual>
+        <visual name="zone_charge_0"><pose>1.5300 1.0850 0.0015 0 0 0</pose><geometry><box><size>0.4000 0.0200 0.001</size></box></geometry><material><ambient>0.88 0.48 0.10 1</ambient><diffuse>0.88 0.48 0.10 1</diffuse></material></visual>
+        <visual name="zone_charge_1"><pose>1.5300 1.2550 0.0015 0 0 0</pose><geometry><box><size>0.4000 0.0200 0.001</size></box></geometry><material><ambient>0.88 0.48 0.10 1</ambient><diffuse>0.88 0.48 0.10 1</diffuse></material></visual>
+        <visual name="zone_charge_2"><pose>1.3400 1.1700 0.0015 0 0 0</pose><geometry><box><size>0.0200 0.1900 0.001</size></box></geometry><material><ambient>0.88 0.48 0.10 1</ambient><diffuse>0.88 0.48 0.10 1</diffuse></material></visual>
+        <visual name="zone_charge_3"><pose>1.7200 1.1700 0.0015 0 0 0</pose><geometry><box><size>0.0200 0.1900 0.001</size></box></geometry><material><ambient>0.88 0.48 0.10 1</ambient><diffuse>0.88 0.48 0.10 1</diffuse></material></visual>
+        <visual name="zone_unload_0"><pose>2.1000 0.7500 0.0015 0 0 0</pose><geometry><box><size>0.2800 0.0200 0.001</size></box></geometry><material><ambient>0.88 0.48 0.10 1</ambient><diffuse>0.88 0.48 0.10 1</diffuse></material></visual>
+        <visual name="zone_unload_1"><pose>2.1000 0.9900 0.0015 0 0 0</pose><geometry><box><size>0.2800 0.0200 0.001</size></box></geometry><material><ambient>0.88 0.48 0.10 1</ambient><diffuse>0.88 0.48 0.10 1</diffuse></material></visual>
+        <visual name="zone_unload_2"><pose>1.9700 0.8700 0.0015 0 0 0</pose><geometry><box><size>0.0200 0.2600 0.001</size></box></geometry><material><ambient>0.88 0.48 0.10 1</ambient><diffuse>0.88 0.48 0.10 1</diffuse></material></visual>
+        <visual name="zone_unload_3"><pose>2.2300 0.8700 0.0015 0 0 0</pose><geometry><box><size>0.0200 0.2600 0.001</size></box></geometry><material><ambient>0.88 0.48 0.10 1</ambient><diffuse>0.88 0.48 0.10 1</diffuse></material></visual>
+        <visual name="bump_load"><pose>0.3500 0.7200 0.0035 0 0 0</pose><geometry><box><size>0.1600 0.0200 0.004</size></box></geometry><material><ambient>0.07 0.07 0.07 1</ambient><diffuse>0.07 0.07 0.07 1</diffuse></material></visual>
+        <visual name="bump_unload"><pose>2.2300 0.8700 0.0035 0 0 0</pose><geometry><box><size>0.0200 0.2200 0.004</size></box></geometry><material><ambient>0.07 0.07 0.07 1</ambient><diffuse>0.07 0.07 0.07 1</diffuse></material></visual>
+        <visual name="bump_charge"><pose>1.3300 1.1700 0.0035 0 0 0</pose><geometry><box><size>0.0200 0.1600 0.004</size></box></geometry><material><ambient>0.07 0.07 0.07 1</ambient><diffuse>0.07 0.07 0.07 1</diffuse></material></visual>
+        <visual name="guide_0"><pose>2.1000 0.7400 0.0035 0 0 0</pose><geometry><box><size>0.2800 0.0100 0.004</size></box></geometry><material><ambient>0.07 0.07 0.07 1</ambient><diffuse>0.07 0.07 0.07 1</diffuse></material></visual>
+        <visual name="guide_1"><pose>2.1000 1.0000 0.0035 0 0 0</pose><geometry><box><size>0.2800 0.0100 0.004</size></box></geometry><material><ambient>0.07 0.07 0.07 1</ambient><diffuse>0.07 0.07 0.07 1</diffuse></material></visual>
+        <visual name="bin_A_0"><pose>2.3000 0.9540 0.0015 0 0 0</pose><geometry><box><size>0.1200 0.0080 0.001</size></box></geometry><material><ambient>0.07 0.07 0.07 1</ambient><diffuse>0.07 0.07 0.07 1</diffuse></material></visual>
+        <visual name="bin_A_1"><pose>2.3000 1.0660 0.0015 0 0 0</pose><geometry><box><size>0.1200 0.0080 0.001</size></box></geometry><material><ambient>0.07 0.07 0.07 1</ambient><diffuse>0.07 0.07 0.07 1</diffuse></material></visual>
+        <visual name="bin_A_2"><pose>2.2440 1.0100 0.0015 0 0 0</pose><geometry><box><size>0.0080 0.1200 0.001</size></box></geometry><material><ambient>0.07 0.07 0.07 1</ambient><diffuse>0.07 0.07 0.07 1</diffuse></material></visual>
+        <visual name="bin_A_3"><pose>2.3560 1.0100 0.0015 0 0 0</pose><geometry><box><size>0.0080 0.1200 0.001</size></box></geometry><material><ambient>0.07 0.07 0.07 1</ambient><diffuse>0.07 0.07 0.07 1</diffuse></material></visual>
+        <visual name="bin_B_0"><pose>2.3000 0.6740 0.0015 0 0 0</pose><geometry><box><size>0.1200 0.0080 0.001</size></box></geometry><material><ambient>0.07 0.07 0.07 1</ambient><diffuse>0.07 0.07 0.07 1</diffuse></material></visual>
+        <visual name="bin_B_1"><pose>2.3000 0.7860 0.0015 0 0 0</pose><geometry><box><size>0.1200 0.0080 0.001</size></box></geometry><material><ambient>0.07 0.07 0.07 1</ambient><diffuse>0.07 0.07 0.07 1</diffuse></material></visual>
+        <visual name="bin_B_2"><pose>2.2440 0.7300 0.0015 0 0 0</pose><geometry><box><size>0.0080 0.1200 0.001</size></box></geometry><material><ambient>0.07 0.07 0.07 1</ambient><diffuse>0.07 0.07 0.07 1</diffuse></material></visual>
+        <visual name="bin_B_3"><pose>2.3560 0.7300 0.0015 0 0 0</pose><geometry><box><size>0.0080 0.1200 0.001</size></box></geometry><material><ambient>0.07 0.07 0.07 1</ambient><diffuse>0.07 0.07 0.07 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- 테두리 벽과 건물: 라이다가 보는 것. Nav2 지도(loading_bringup/maps/nav/base.pgm)와 같다 -->
+    <model name="wall_west">
+      <static>true</static>
+      <pose>0.0150 0.8000 0.0750 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.0300 1.6000 0.15</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>0.0300 1.6000 0.15</size></box></geometry>
+          <material><ambient>0.55 0.50 0.45 1</ambient><diffuse>0.55 0.50 0.45 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="wall_east">
+      <static>true</static>
+      <pose>2.3850 0.8000 0.0750 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.0300 1.6000 0.15</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>0.0300 1.6000 0.15</size></box></geometry>
+          <material><ambient>0.55 0.50 0.45 1</ambient><diffuse>0.55 0.50 0.45 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="wall_south">
+      <static>true</static>
+      <pose>1.2000 0.0150 0.0750 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>2.3400 0.0300 0.15</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>2.3400 0.0300 0.15</size></box></geometry>
+          <material><ambient>0.55 0.50 0.45 1</ambient><diffuse>0.55 0.50 0.45 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="wall_north">
+      <static>true</static>
+      <pose>1.2000 1.5850 0.0750 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>2.3400 0.0300 0.15</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>2.3400 0.0300 0.15</size></box></geometry>
+          <material><ambient>0.55 0.50 0.45 1</ambient><diffuse>0.55 0.50 0.45 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="building_south_west">
+      <static>true</static>
+      <pose>0.8550 0.3800 0.0750 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.6900 0.0600 0.15</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>0.6900 0.0600 0.15</size></box></geometry>
+          <material><ambient>0.73 0.64 0.55 1</ambient><diffuse>0.73 0.64 0.55 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="building_south_east">
+      <static>true</static>
+      <pose>1.5000 0.3800 0.0750 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.2800 0.0600 0.15</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>0.2800 0.0600 0.15</size></box></geometry>
+          <material><ambient>0.73 0.64 0.55 1</ambient><diffuse>0.73 0.64 0.55 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="building_north_west">
+      <static>true</static>
+      <pose>0.8550 0.8700 0.0750 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.6900 0.2800 0.15</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>0.6900 0.2800 0.15</size></box></geometry>
+          <material><ambient>0.73 0.64 0.55 1</ambient><diffuse>0.73 0.64 0.55 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="building_north_east">
+      <static>true</static>
+      <pose>1.5000 0.8700 0.0750 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.2800 0.2800 0.15</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>0.2800 0.2800 0.15</size></box></geometry>
+          <material><ambient>0.73 0.64 0.55 1</ambient><diffuse>0.73 0.64 0.55 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- 원점의 좌표축, 그림만: x 빨강, y 초록, z 파랑, 0.2 m -->
+    <model name="world_axes">
+      <static>true</static>
+      <link name="link">
+        <visual name="x"><pose>0.10 0 0.003 0 0 0</pose><geometry><box><size>0.20 0.008 0.006</size></box></geometry>
+          <material><ambient>1 0 0 1</ambient><diffuse>1 0 0 1</diffuse><emissive>1 0 0 1</emissive></material></visual>
+        <visual name="y"><pose>0 0.10 0.003 0 0 0</pose><geometry><box><size>0.008 0.20 0.006</size></box></geometry>
+          <material><ambient>0 0.8 0 1</ambient><diffuse>0 0.8 0 1</diffuse><emissive>0 0.8 0 1</emissive></material></visual>
+        <visual name="z"><pose>0 0 0.10 0 0 0</pose><geometry><box><size>0.008 0.008 0.20</size></box></geometry>
+          <material><ambient>0 0 1 1</ambient><diffuse>0 0 1 1</diffuse><emissive>0 0 1 1</emissive></material></visual>
+      </link>
+    </model>
+
+    <!-- 적재소의 공급 상자와 부품 5개 (가상 시연. 자리는 omx_demo/armio.py 의 PART_HOME) -->
+    <model name="supply_bin">
+      <static>true</static>
+      <pose>0.1700 1.0070 0 0 0 1.5708</pose>
+      <link name="link">
+        <collision name="floor"><pose>0 0 0.0025 0 0 0</pose><geometry><box><size>0.22 0.17 0.005</size></box></geometry></collision>
+        <visual name="floor_vis"><pose>0 0 0.0025 0 0 0</pose><geometry><box><size>0.22 0.17 0.005</size></box></geometry><material><ambient>0.85 0.1 0.1 1</ambient><diffuse>0.85 0.1 0.1 1</diffuse></material></visual>
+        <collision name="wall_px"><pose>0.1075 0 0.008 0 0 0</pose><geometry><box><size>0.005 0.17 0.006</size></box></geometry></collision>
+        <visual name="wall_px_vis"><pose>0.1075 0 0.008 0 0 0</pose><geometry><box><size>0.005 0.17 0.006</size></box></geometry><material><ambient>0.85 0.1 0.1 1</ambient><diffuse>0.85 0.1 0.1 1</diffuse></material></visual>
+        <collision name="wall_nx"><pose>-0.1075 0 0.008 0 0 0</pose><geometry><box><size>0.005 0.17 0.006</size></box></geometry></collision>
+        <visual name="wall_nx_vis"><pose>-0.1075 0 0.008 0 0 0</pose><geometry><box><size>0.005 0.17 0.006</size></box></geometry><material><ambient>0.85 0.1 0.1 1</ambient><diffuse>0.85 0.1 0.1 1</diffuse></material></visual>
+        <collision name="wall_py"><pose>0 0.0825 0.008 0 0 0</pose><geometry><box><size>0.21 0.005 0.006</size></box></geometry></collision>
+        <visual name="wall_py_vis"><pose>0 0.0825 0.008 0 0 0</pose><geometry><box><size>0.21 0.005 0.006</size></box></geometry><material><ambient>0.85 0.1 0.1 1</ambient><diffuse>0.85 0.1 0.1 1</diffuse></material></visual>
+        <collision name="wall_ny"><pose>0 -0.0825 0.008 0 0 0</pose><geometry><box><size>0.21 0.005 0.006</size></box></geometry></collision>
+        <visual name="wall_ny_vis"><pose>0 -0.0825 0.008 0 0 0</pose><geometry><box><size>0.21 0.005 0.006</size></box></geometry><material><ambient>0.85 0.1 0.1 1</ambient><diffuse>0.85 0.1 0.1 1</diffuse></material></visual>
+      </link>
+    </model>
+    <include><uri>model://part_green</uri><name>part_01</name><pose>0.2200 0.9320 0.011 0 0 0</pose></include>
+    <include><uri>model://part_green</uri><name>part_02</name><pose>0.1200 0.9320 0.011 0 0 0</pose></include>
+    <include><uri>model://part_green</uri><name>part_03</name><pose>0.1700 1.0070 0.011 0 0 0</pose></include>
+    <include><uri>model://part_green</uri><name>part_04</name><pose>0.2200 1.0720 0.011 0 0 0</pose></include>
+    <include><uri>model://part_green</uri><name>part_05</name><pose>0.1200 1.0820 0.011 0 0 0</pose></include>
+  </world>
+</sdf>

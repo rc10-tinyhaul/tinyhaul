@@ -2,7 +2,7 @@
 
 적재소 시뮬레이션입니다. 보통은 조종판과 함께 `ros2 launch loading_bringup loading.launch.py`로 띄웁니다. 아래는 시뮬레이션만 띄울 때입니다.
 
- 한 Gazebo 월드에 OMX-F 팔 2대(`omx1`, `omx2`), 트레일러를 끄는 Pinky Pro 트럭 1대(`pinky1` + `pinky1_trailer`), 기본 Pinky Pro 1대(`pinky2`)를 띄웁니다.
+ 한 Gazebo 월드에 OMX-F 팔 3대(`omx1`, `omx2`, `omx3`), 트레일러를 끄는 Pinky Pro 트럭 1대(`pinky1` + `pinky1_trailer`), 기본 Pinky Pro 1대(`pinky2`)를 띄웁니다.
 
 ```bash
 ros2 launch loading_sim loading_station.launch.py              # Gazebo 창 포함
@@ -13,7 +13,7 @@ ros2 launch loading_sim loading_station.launch.py robots:=pinky1,omx1   # 일부
 
 ## 팀 작업 구조 (2026-12-15)
 
-로봇 4대(`pinky1`, `pinky2`, `omx1`, `omx2`)를 한 사람이 한 대씩 맡습니다. 같은 파일을 여럿이 고치지 않도록 나눴습니다.
+로봇 5대(`pinky1`, `pinky2`, `omx1`, `omx2`, `omx3`)를 한 사람이 한 대씩 맡습니다. 같은 파일을 여럿이 고치지 않도록 나눴습니다.
 
 | 위치 | 내용 | 누가 고치나 |
 |---|---|---|
@@ -22,36 +22,51 @@ ros2 launch loading_sim loading_station.launch.py robots:=pinky1,omx1   # 일부
 | `launch/loading_station.launch.py` | 월드, 정차 자리, 위·사이드 카메라, 실행 인자(`robots`, `omx_only` 등) | 거의 안 고침 |
 
 - 로봇을 더하려면 `config/robots/`에 파일을 만들고 `robots.py`의 `ROBOTS`에 이름을 넣습니다.
-- 자리를 바꾸면 관제 지도(`loading_ui/layout.py`)와 OMX 스크립트(`omx_demo/armio.py`의 `ARM_BASE`, omx1만)도 맞춥니다. 아직 이 둘은 설정 파일을 읽지 않습니다.
-- 두 팔은 이름이 대칭입니다: `/omx1/...`, `/omx2/...`, Gazebo 모델 `omx1`, `omx2`, TF 프레임 `omx1/<링크>`, `omx2/<링크>` (2026-12-15, `[사용자 지정]`). 각 팔의 `omxN/world`는 그 팔 밑동에 있고 아레나의 `world`와 이어져 있지 않습니다.
+- 자리는 `config/base.yaml`(기지 배치)에 있습니다. 로봇 설정은 좌표 대신 그 파일의 자리 이름을 적습니다(Pinky는 `place`, 팔은 `station`). 관제 지도(`loading_ui/layout.py`)와 OMX 스크립트(`omx_demo/armio.py`)도 같은 파일을 읽으므로, 자리를 바꿀 때는 `base.yaml`만 고칩니다.
+- 두 팔은 이름이 대칭입니다: `/omx1/...`, `/omx2/...`, Gazebo 모델 `omx1`, `omx2`, TF 프레임 `omx1/<링크>`, `omx2/<링크>` (2026-12-15, `[사용자 지정]`). 각 팔의 `omxN/world`는 그 팔 밑동에 있고 기지의 `world`와 이어져 있지 않습니다.
 - 각자 짜는 동작 코드는 한 파일을 나눠 쓰지 말고 로봇별 폴더나 패키지에 둡니다(OMX 시연 코드는 `omx_demo/`).
 
-## 배치 (아레나 좌표, m)
+## 배치 (기지 좌표, m)
 
-바닥은 2000 × 2000 mm 아레나 지도입니다(`loading_bringup/maps/area_map.svg`, 기준표 `area_map.yaml`). 원점은 트랙 타원의 중심이고, +x는 오른쪽, +y는 지도의 위쪽입니다. 바닥은 x -1.2 ~ 0.8, y -1.0 ~ 1.0입니다.
+기지는 2400 × 1600 mm 판입니다 `[가정]`. 원점은 판의 남서쪽 모서리이고, +x는 동쪽, +y는 북쪽입니다.
 
-가상 지도는 인쇄 매트와 세 군데가 다릅니다 `[사용자 지정, 2026-12-15]`: 빨간 칸(x -1.09 ~ -0.90, y -0.375 ~ -0.025)을 '적재구역 LOAD'로 적었고, omx2 앞(같은 x, y +0.455 ~ +0.805)에 파란 '주유구역 FUEL' 칸을 새로 그렸고, 그 자리에 있던 바닥 메모와 300 mm 축척은 1400 mm 아래(y -0.88 ~ -0.48)로 옮겼습니다. SVG를 고치면 PyQt5 `QSvgRenderer`로 2000 × 2000 PNG를 다시 그려 `area_map.png`와 `arena.png` 두 곳에 넣습니다(rsvg·inkscape 없음). 인쇄 매트의 일부 한글이 깨져 그려지는 것은 원래 PNG도 같습니다.
+![기지 치수 도면](../../docs/base-plan.svg)
+
+배치는 `config/base.yaml` 하나에 mm로 적혀 있고, `scripts/make_base.py`가 거기서 네 가지를 만듭니다.
+
+| 생성물 | 내용 |
+|---|---|
+| `worlds/base.sdf` | 이 패키지의 Gazebo 월드 |
+| `loading_bringup/maps/nav/base.yaml`, `base.pgm` | Nav2 지도 |
+| `loading_bringup/maps/base.svg` | 바닥 그림. 조종판 배경이자 인쇄 원본 |
+| `docs/base-plan.svg` | 치수 도면 (위 그림) |
+
+```bash
+python3 scripts/make_base.py           # 저장소 루트에서. base.yaml 을 고친 뒤 다시 생성
+python3 scripts/make_base.py --check   # 치수 검사 + 생성물이 설정과 같은지 (scripts/check.sh 가 돌림)
+```
+
+생성물은 손으로 고치지 않습니다. 치수 검사는 판을 벗어나는 것, 차고 칸과 도크의 길이, 두 트럭(꺾이는 트레일러, 고정 트레일러)이 모퉁이를 도는 여유, 팔이 닿는 거리, 트럭 치수가 이 패키지의 모델과 같은지를 봅니다.
 
 | 물건 | 위치 | 비고 |
 |---|---|---|
-| 아레나 바닥 그림 | 가운데 (-0.2, 0) | `models/arena_floor`. 그림만 있고 충돌은 없음 |
-| 정차 자리 | 적재구역(인쇄 매트의 주유구역) x -1.09 ~ -0.90, y -0.375 ~ -0.025 | 트럭이 아래(-y)를 보고 섬. 적재함 가운데 (-0.995, -0.115) `[가정]` |
-| OMX 밑동 | (-1.15, -0.28) | 적재구역 왼쪽, 바닥 왼쪽 끝 `[가정]` |
+| 도로 | 서 x 0.35, 동 x 1.80, 남 y 0.19, 가운데 y 0.57, 북 y 1.17 (중심선). 폭 0.32 | 그림만 있고 충돌은 없음. 한 방향으로 돎(서쪽 도로는 남으로, 북쪽 도로는 서로) |
+| 적재소 정차 자리 (`places.load`) | 바퀴 축 (0.35, 0.77), 남쪽(-y)을 봄 | 서쪽 도로에 그대로 섬. 적재함 가운데 (0.35, 0.985) |
+| OMX 밑동 (`omx1`) | (0.195, 0.82), 방향 0° | 적재함 가운데에서 (-155, -165) mm. 2차 경기장 때와 같은 관계 |
+| 공급 상자 + 녹색 부품 5개 | (0.17, 1.007), 90° 돌림(바깥 x 170 × y 220) | 팔의 트레일러 쪽(+y). 팔, 상자, 적재함의 서로 간 위치는 전과 같음 `[사용자 지정, 2026-12-15]`. 부품은 라운드마다 무작위 자리(아래 "시연 기록") |
+| 두 번째 OMX(`omx2`) 밑동 | (2.30, 0.87), 방향 180° | 하역장 도크 뒤에서 서쪽(-x)을 봄. 팔만(창고 칸은 그림). `omx2:=false`로 끔 |
+| 세 번째 OMX(`omx3`) 밑동 | (1.60, 1.39), 방향 -90° | 충전 자리 북쪽에서 도로(-y)를 봄. 팔만(충전기와 충전구 모형은 없음). `robots:=`에서 빼면 끔 |
+| pinky1 (트럭) | 차고 A (1.19, 1.45), 서쪽(-x)을 봄 | `config/robots/pinky1.yaml`의 `place: garage_a` |
+| pinky2 (기본 Pinky) | 차고 B (0.77, 1.45), 서쪽을 봄 | `place: garage_b` |
 | OMX 시작 자세 | `[0, -1.57, 1.57, 1.57, 0]` | ROBOTIS omx_f `home`(웅크린 자세). 두 팔 모두 이 자세로 생성(`ARM_REST`), 시연도 여기서 시작하고 끝남 `[사용자 지정, 2026-12-15]` |
-| 사이드 카메라 | (-1.08, +0.45, 0.15), -y를 봄 | `side_camera:=true`일 때만. 팔 높이를 보는 가상 전용 카메라(`/sim/side_camera/image_raw`), 시연 데이터에 넣지 않음 `[사용자 지정, 2026-12-15]` |
+| 사이드 카메라 | (0.265, 1.55, 0.15), -y를 봄 | `side_camera:=true`일 때만. 팔 높이를 보는 가상 전용 카메라(`/sim/side_camera/image_raw`), 시연 데이터에 넣지 않음 `[사용자 지정, 2026-12-15]` |
 | xyz 축 | 원점 (0, 0) | x 빨강, y 초록, z 파랑, 0.2 m. 보이기만 함(`world_axes`) |
-| 두 번째 OMX(`omx2`) 밑동 | (-1.15, +0.55), 방향 0° | 원래 바닥 메모 옆 검은 괄호선 아래 끝(약 x -1.09, y +0.55 `[계산]`, 메모는 지금 아래로 옮김)에 밑판 +x 가장자리를 맞춤. 앞에 파란 주유구역, x는 첫 OMX와 같음 `[사용자 지정, 2026-12-15]`. 팔만(공급 상자·정차 자리 없음). `omx2:=false`로 끔 |
-| 공급 상자 + 녹색 부품 5개 | (-1.175, -0.093), 90° 돌림(바깥 x 170 × y 220) | 팔의 트레일러 쪽(+y). +x 가장자리를 OMX 밑판(x -1.09)에 맞춤, 트레일러 몸체와 x로 약 60 mm `[사용자 지정, 2026-12-15]`. 상자→입구를 직선으로 옮길 수 있고(밑동에서 약 190 mm 떨어져 지나감), Pinky 위를 지나지 않음. 부품은 라운드마다 무작위 자리(아래 "시연 기록") |
-| pinky1 (트럭, T10) | 주차칸 P_DN (0, -0.245), 아래(-y)를 봄. 트레일러는 위쪽으로 칸 안에 들어감 | `area_map.yaml`의 parking.assignment |
-| pinky2 (기본 Pinky, T00) | 주차칸 P_UP (0, 0.162), 위(+y)를 봄 | 같음 |
 
-배치는 로봇 자리 `config/robots/*.yaml`, 정차 자리 `launch/loading_station.launch.py`의 `DOCK`, `worlds/loading_station.sdf`, `loading_ui/layout.py`에 있습니다. 바꿀 때는 함께 고칩니다.
+하역장 도크(후진으로 트레일러를 넣는 자리), 충전 자리, 차고 칸, 대기선, 건널목의 좌표는 `config/base.yaml`에 있습니다. 정지턱과 가이드는 지금 그림만 있고 충돌이 없습니다 `[가정]`.
 
-바닥 그림을 바꾸려면 SVG를 2000 × 2000 픽셀 PNG로 다시 만들어 `models/arena_floor/materials/textures/arena.png`에 넣습니다. Gazebo는 상자 윗면에 그림을 -90° 돌려 붙이므로, `models/arena_floor/model.sdf`의 그림을 +90° 돌려 두었습니다. 그림 파일 자체는 돌리지 않습니다.
+## 벽과 건물 (라이다용)
 
-## 벽과 블록 (라이다용)
-
-경기장 둘레에 벽 4개(안쪽 x -1.70 ~ 1.30, y -1.50 ~ 2.00, 높이 0.25 m, 두께 0.05 m)와 바닥 밖 블록 4개가 있습니다. [pinky_parking](https://github.com/rc10-tinyhaul/pinky_parking)의 `arena.world`에서 그대로 옮겨 왔고, Nav2 지도 `loading_bringup/maps/nav/arena.pgm`이 이것을 그린 것입니다. 바닥 선은 라이다에 보이지 않아서, 위치 추정(AMCL)은 이 벽과 블록을 봅니다. 실물 경기장에는 없습니다 `[가정]`.
+판 둘레의 벽 4개(두께 0.03 m, 높이 0.15 m)와 도로 사이의 건물 4개(높이 0.15 m)에만 충돌이 있습니다. Nav2 지도 `loading_bringup/maps/nav/base.pgm`이 이것을 그린 것이고, 위치 추정(AMCL)이 이 벽과 건물을 봅니다. 팔과 공급 상자는 지도에 없습니다.
 
 `odom_tf:=false`이면 `world → pinkyN/odom` 고정 변환을 내지 않습니다. Nav2를 띄울 때(`loading_bringup nav:=true`) AMCL이 대신 `map → pinkyN/odom`을 냅니다.
 
@@ -61,7 +76,7 @@ OMX가 집어 트럭 적재함으로 옮기는 부품입니다. 따로 적지 �
 
 | 물건 | 값 | 파일 |
 |---|---|---|
-| 공급 상자 | 빨강, 바깥 220 × 170(90° 돌려 x 170 × y 220), 벽 높이 6 (바닥 위), 고정 | `worlds/loading_station.sdf`의 `supply_bin` |
+| 공급 상자 | 빨강, 바깥 220 × 170(90° 돌려 x 170 × y 220), 벽 높이 6 (바닥 위), 고정 | `worlds/base.sdf`의 `supply_bin` (`scripts/make_base.py`가 만듦) |
 | 부품 | 정육각기둥, 면 사이 10 mm, 꼭짓점 사이 11.5(계산), 높이 10 mm, 2 g `[사용자 지정, 2026-12-12]`. 실물(꼭짓점 사이 20 `[실물]`)보다 작습니다. 그리퍼 닫는 값 `GRIP_CLOSE`는 17 mm 부품 기준이라 `[확인 필요]` | `models/part_green`, `models/part_white` |
 | 개수 | 녹색 5개, 흰색 없음 `[사용자 지정, 2026-12-15 저녁]`. 기본 배치(`armio.PART_HOME`, 월드): 상자 가운데와 네 귀퉁이 근처. 시연·시험에서는 라운드마다 무작위 자리 | 월드의 `part_01` ~ `part_05` |
 
@@ -95,7 +110,7 @@ OMX가 집어 트럭 적재함으로 옮기는 부품입니다. 따로 적지 �
 
 ## OMX 데이터 수집용 (`omx_only:=true`)
 
-`ros2 launch loading_sim loading_station.launch.py omx_only:=true`는 OMX, 공급 상자, 정차한 pinky1과 바퀴 달린 트레일러(`truck:=false`면 고정 적재함 `models/truck_bed`), 위 카메라(`models/top_camera`, `/omx1/top_camera/image_raw`)만 띄웁니다. 위 카메라는 (-1.11, -0.10), 높이 0.45 m에서 똑바로 내려다보며 x -1.34~-0.88, y -0.41~+0.21을 담습니다 `[가정]`(실물 위치 모름, 2026-12-15 상자를 옮기며 가운데를 옮김). 화면 없이 돌리려면 `gui:=false`.
+`ros2 launch loading_sim loading_station.launch.py omx_only:=true`는 OMX, 공급 상자, 정차한 pinky1과 바퀴 달린 트레일러(`truck:=false`면 고정 적재함 `models/truck_bed`), 위 카메라(`models/top_camera`, `/omx1/top_camera/image_raw`)만 띄웁니다. 위 카메라는 (0.235, 1.00), 높이 0.45 m에서 똑바로 내려다보며 x 0.005~0.465, y 0.69~1.31을 담습니다 `[가정]`(실물 위치 모름, 2026-12-15 상자를 옮기며 가운데를 옮김). 화면 없이 돌리려면 `gui:=false`.
 
 | 고정 적재함 | 값 | 출처 |
 |---|---|---|

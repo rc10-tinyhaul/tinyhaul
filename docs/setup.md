@@ -84,6 +84,7 @@ scripts/check.sh          # 마지막 줄이 "CHECK PASSED"
 ```
 
 - 이 저장소의 ROS 2 패키지(`ros/`)를 컨테이너에서 빌드하고 시험(`colcon test`)을 돌립니다. 화면에는 결과 한 줄만 나오고, 실패하면 오류의 끝부분이 나옵니다. 전체 기록은 컨테이너의 `/tmp/tinyhaul_check.log`입니다.
+- 먼저 기지 배치를 검사합니다(`scripts/make_base.py --check`). 기지의 치수 도면, 바닥 그림, 시뮬레이션 월드, Nav2 지도는 `ros/loading_sim/config/base.yaml`에서 만든 것이라 손으로 고치지 않습니다. 배치를 고쳤으면 `python3 scripts/make_base.py`로 다시 만들어 함께 커밋합니다.
 - 빌드와 시험은 launch 파일의 오타나 빠진 설정 파일을 잡지 못합니다. launch, 월드, 모델을 고쳤으면 3장처럼 한 번 띄워 봅니다.
 - 컨테이너의 `/ws`에서 직접 빌드할 때는 이 저장소의 패키지만 고릅니다. 외부 저장소에는 쓰지 않는 패키지가 함께 들어 있어 전체 빌드는 실패합니다.
 
@@ -97,7 +98,7 @@ scripts/check.sh          # 마지막 줄이 "CHECK PASSED"
 tinyhaul/               ros 컨테이너의 /ws/src/tinyhaul, arm 컨테이너의 /tinyhaul 에 연결됩니다
 ├── ros/                ROS 2 패키지
 ├── arm/                로봇팔 코드 (ROS 없음)
-├── scripts/            확인(check.sh), 호스트 준비, 설치
+├── scripts/            확인(check.sh), 기지 생성(make_base.py), 시나리오 그림 생성(make_scenario.js), 호스트 준비, 설치
 ├── docker/ros, arm/    이미지 정의
 ├── compose*.yaml       컨테이너 설정
 ├── tinyhaul.repos      이미지에 넣는 외부 저장소와 고정한 버전

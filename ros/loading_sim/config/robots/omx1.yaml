@@ -4,6 +4,6 @@ type: omx
 namespace: omx1            # /omx1/controller_manager, /omx1/arm_controller/..., /omx1/joint_states,
                            # /omx1/wrist_camera/..., /omx1/camera_tilt; TF frames omx1/<link>
 model: omx1                # Gazebo model name
-pose: [-1.15, -0.28, 0.0]  # x, y [m], yaw [deg]: left of the fuel zone, base plate +x edge on x -1.09
+station: load             # where its base is: stations.<name>.arm in config/base.yaml (west of the loading stop)
 # Start pose = ROBOTIS omx_f "home" (omx_f.srdf), folded down [사용자 지정, 2026-12-15]
 rest: [0.0, -1.57, 1.57, 1.57, 0.0]

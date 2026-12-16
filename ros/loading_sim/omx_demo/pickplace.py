@@ -1,9 +1,10 @@
 """Scripted pick (from bin) and place (into the docked truck bed) test."""
 import sys, time, numpy as np, rclpy
-from armio import Arm, ARM_BASE, ARM_JOINTS, PART_HOME, go, part_yaw
+from armio import Arm, ARM_BASE, ARM_JOINTS, BIN_CENTRE, PART_HOME, go, part_yaw
+from armio import DOCK as _DOCK
 from omx_kin import ik_down, ik_tilt
 
-DOCK = np.array([-0.995, -0.115])   # truck_bed body centre (spawned facing -y: its front/lid toward -y)
+DOCK = np.array(_DOCK)   # truck_bed body centre at the loading stop (config/base.yaml; facing -y: its front/lid toward -y)
 BED_FLOOR = 0.040   # truck_bed floor above the ground (models/truck_bed, 2026-12-12)
 RIM_TOP = 0.085
 BED_HALF = (0.030, 0.080)   # inner 60 (world x) x 160 (world y) around DOCK
@@ -33,7 +34,7 @@ GRIP_OPEN = 0.4   # rad: fingertips ~49 mm apart. 0.5 hit the bin wall (32 mm fr
 HOME = [0.0, -1.57, 1.57, 1.57, 0.0]
 # Folded-up shape the arm swings round in: tool ~132 mm out, 285 mm up [계산]
 TRAVEL = [0.0, -1.0, 0.1, 1.2, 0.0]
-SIDE_J1 = float(np.arctan2(-0.093 + 0.28, -1.175 + 1.15))   # joint1 facing the bin (~97 deg)
+SIDE_J1 = float(np.arctan2(BIN_CENTRE[1] - ARM_BASE[1], BIN_CENTRE[0] - ARM_BASE[0]))   # joint1 facing the bin (~97 deg)
 
 def ik(c, z, yaw=0.0, q0=None):
     """Fingers close across two flats of the hexagon at part yaw `yaw` (vertices on the

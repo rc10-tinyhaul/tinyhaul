@@ -2,6 +2,8 @@
 
 트럭(pinky1)이 바닥 선을 밟지 않고 트랙을 도는 작업입니다.
 
+> 이 패키지는 2차 경기장의 타원 트랙(검은 선 3개, 간격 190 mm)에 맞춰 만들었습니다. 지금 기지에는 차선이 없어 `loading_bringup`이 기본으로 띄우지 않습니다(`lane:=true`로 켬). 아래의 사용법과 측정값은 그 트랙에서의 것입니다.
+
 | 단계 | 내용 | 노드 |
 |---|---|---|
 | 1 | 앞 카메라 영상에서 검은 차선을 찾아, 22 cm 앞 차선 중심을 숫자로 냄 | `lane_detector` |
@@ -11,11 +13,11 @@
 
 ## 실행
 
-`loading_bringup`이 시뮬레이션과 함께 세 노드를 켭니다(`lane:=false`로 끔). 차선 주행은 켜 두기만 하고, 조종판에서 눌러야 움직입니다.
+`loading_bringup`에 `lane:=true`를 주면 시뮬레이션과 함께 세 노드를 켭니다. 차선 주행은 켜 두기만 하고, 조종판에서 눌러야 움직입니다.
 
 ```bash
-ros2 launch loading_bringup loading.launch.py                       # Gazebo + 조종판 + 차선 노드
-ros2 launch loading_bringup loading.launch.py \
+ros2 launch loading_bringup loading.launch.py lane:=true            # Gazebo + 조종판 + 차선 노드
+ros2 launch loading_bringup loading.launch.py lane:=true \
     lane_log:=/tmp/lane.csv score_log:=/tmp/score.csv               # 검출 값, 채점을 CSV로도 기록
 ```
 

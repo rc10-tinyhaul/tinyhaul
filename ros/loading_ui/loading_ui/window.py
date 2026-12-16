@@ -22,7 +22,7 @@ ARM_PRESETS = {
     # ROBOTIS omx_f home). Keep equal by hand when a worker changes `rest`.
     '처음 자세': [0.0, -1.57, 1.57, 1.57, 0.0],
     '상자 위': [-1.22, 0.6, 0.3, 0.7, 0.0],        # supply bin, below-right of the arm
-    '적재함 위': [0.82, 0.6, 0.3, 0.7, 0.0],       # truck bed docked in the fuel zone
+    '적재함 위': [0.82, 0.6, 0.3, 0.7, 0.0],       # truck bed at the loading stop
 }
 JOINT_LIMIT = {'joint1': math.pi, 'joint2': 2.0, 'joint3': 2.0, 'joint4': 2.0,
                'joint5': math.pi}
