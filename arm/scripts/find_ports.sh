@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 두 팔의 포트와 카메라를 찾습니다. 결과를 scripts/env.sh 에 적습니다.
+# 두 팔의 포트와 카메라를 찾습니다. 쌍 확인과 등록은 scripts/check_arms.py, scripts/register_set.py 를 씁니다.
 set -u
 echo "== 시리얼 장치 =="
 ls -l /dev/serial/by-id/ 2>/dev/null || echo "(없음. 전원과 USB 를 확인하세요)"

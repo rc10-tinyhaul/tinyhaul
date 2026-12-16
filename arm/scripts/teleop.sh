@@ -3,7 +3,7 @@
 set -eu
 source "$(dirname "$0")/env.sh"
 python3 "$(dirname "$0")/camera_setup.py"
-echo "조종합니다."
+echo "쌍 $OMX_SET 을 조종합니다."
 lerobot-teleoperate \
   --robot.type=omx_follower --robot.port="$OMX_FOLLOWER_PORT" --robot.id="$OMX_FOLLOWER_ID" \
   --robot.cameras="$OMX_CAMERAS" \

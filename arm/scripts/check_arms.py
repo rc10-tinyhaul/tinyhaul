@@ -19,6 +19,9 @@ import time
 
 from lerobot.motors import Motor, MotorNormMode, SerialMotorsBus
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from omx_loading import sets as omx_sets  # noqa: E402
+
 ARMS = {
     'follower': {  # 작업용 팔 OMX-F
         'shoulder_pan': (11, 'xl430-w250'), 'shoulder_lift': (12, 'xl430-w250'),
@@ -130,6 +133,12 @@ def main(argv):
     if not ports:
         print('OpenRB-150 을 찾지 못했습니다. USB 케이블을 확인합니다.')
         return 1
+    try:
+        registry = omx_sets.load_sets()
+    except Exception:
+        registry = {}
+    owner = {str(cfg.get(role, '')).upper(): name for name, cfg in registry.items()
+             for role in ('follower_board', 'leader_board')}
     found = {}
     for port in ports:
         if not os.access(port, os.R_OK | os.W_OK):
@@ -139,9 +148,14 @@ def main(argv):
         arm = check(port)
         if arm:
             found[arm] = port
-    print('\n== scripts/env.sh 에 적을 값')
-    for arm, var in (('follower', 'OMX_FOLLOWER_PORT'), ('leader', 'OMX_LEADER_PORT')):
-        print(f'  {var}={found.get(arm, "(찾지 못함)")}')
+    print('\n== 쌍')
+    for arm in ('follower', 'leader'):
+        if arm in found:
+            serial = omx_sets.board_serial(found[arm])
+            name = owner.get(serial or '', '등록되지 않음 → python scripts/register_set.py')
+            print(f'  {NAMES[arm]}: 쌍 {name}  (보드 {serial})')
+        else:
+            print(f'  {NAMES[arm]}: 찾지 못함')
     return 0 if len(found) == 2 else 1
 
 

@@ -1,0 +1,21 @@
+# OMX 쌍 목록. 한 쌍은 작업용 팔, 조종용 팔, 카메라 두 대입니다.
+#
+# 보드 일련번호와 카메라 이름은 장비에 딸린 값이라 어느 PC 에 꽂아도 같습니다.
+# scripts/env.sh 가 꽂혀 있는 보드를 보고 어느 쌍인지 알아냅니다(omx_loading/sets.py).
+#
+# 새 쌍은 그 쌍을 꽂은 PC 에서 python scripts/register_set.py 로 등록하고 이 파일을 커밋합니다.
+#
+#   follower_board / leader_board: 작업용 팔 / 조종용 팔 제어 보드(OpenRB-150)의 일련번호
+#   cameras: /dev/v4l/by-id 의 이름에서 '-video-index0' 앞부분. top 은 전체, wrist 는 손목
+#   exposure: 카메라 노출(scripts/camera_setup.py). auto 는 자동. 조명이 바뀌면 다시 맞춥니다
+
+sets:
+  A:
+    follower_board: 82ACFCAC50323952582E3120FF071703
+    leader_board: 018AE73550323952582E3120FF052F23
+    cameras:
+      top: usb-Jieli_Technology_USB_Composite_Device
+      wrist: usb-Innomaker_Innomaker-U20CAM-720P_SN0001
+    exposure:
+      top: auto
+      wrist: 300
