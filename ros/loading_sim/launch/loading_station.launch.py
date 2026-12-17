@@ -107,6 +107,9 @@ def nvidia_env():
             SetEnvironmentVariable('__GLX_VENDOR_LIBRARY_NAME', 'nvidia')]
 
 
+START_ARGS = ('pinky1', 'pinky2')            # pinkyN_at:=<place>
+
+
 def robot_actions(context):
     """The robots named in robots:= (omx2:=false drops omx2), each from its config file."""
     names = [n.strip() for n in LaunchConfiguration('robots').perform(context).split(',') if n.strip()]
@@ -116,7 +119,8 @@ def robot_actions(context):
     if LaunchConfiguration('omx2').perform(context) != 'true':
         names = [n for n in names if n != 'omx2']
     omx_only = LaunchConfiguration('omx_only').perform(context) == 'true'
-    cfgs = [load_robot(n) for n in names]
+    cfgs = [load_robot(n, LaunchConfiguration(f'{n}_at').perform(context) if n in START_ARGS else None)
+            for n in names]
     actions = []
     for c in cfgs:
         if c['type'] == 'omx':
@@ -182,6 +186,9 @@ def generate_launch_description():
                               description='omx_only: sim-only side camera /sim/side_camera/image_raw (arm height)'),
         DeclareLaunchArgument('omx2', default_value='true',
                               description='false: leave omx2 out (same as dropping it from robots:=)'),
+        *[DeclareLaunchArgument(f'{n}_at', default_value='',
+                                description=f'start {n} at this place of config/base.yaml (empty: its config file)')
+          for n in START_ARGS],
         DeclareLaunchArgument('robots', default_value=','.join(ROBOTS),
                               description='robots to spawn, comma separated (config/robots/<name>.yaml)'),
         SetEnvironmentVariable('GZ_SIM_RESOURCE_PATH', resource_path),

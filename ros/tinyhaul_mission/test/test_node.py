@@ -1,0 +1,129 @@
+"""노드가 명령을 거절하는 경우. 이 패키지가 설치된 곳(scripts/check.sh 의 colcon test)에서만 돈다.
+
+호스트에서 돌리면 ROS 가 깔려 있어도 이 패키지와 loading_sim 이 설치되어 있지 않아 노드가 설정
+파일을 찾지 못하므로 이 파일의 시험만 건너뛴다.
+
+모듈을 불러올 때 pytest.skip 을 부르지 않는다. ROS 의 launch_testing pytest 플러그인이 수집할 때
+모듈을 미리 불러 보는데, 그때 건너뛰기 예외가 나면 test 폴더의 다른 시험까지 수집되지 않는다.
+"""
+
+import threading
+import time
+
+import pytest
+
+
+def _not_installed():
+    """rclpy 가 있고 이 패키지와 loading_sim 이 설치되어 있으면 None, 아니면 그 이유.
+
+    어떤 예외든 종류와 설명을 이유에 남긴다. 예상한 것(ImportError, PackageNotFoundError)이
+    아닌 오류도 조용히 묻히지 않고 건너뛴 사유(pytest -rs)에 그대로 보인다.
+    """
+    try:
+        import rclpy  # noqa: F401
+        from ament_index_python.packages import get_package_share_directory
+        for package in ('tinyhaul_mission', 'loading_sim'):
+            get_package_share_directory(package)
+    except Exception as e:
+        return f'{type(e).__name__}: {e}'
+    return None
+
+
+REASON = _not_installed()
+INSTALLED = REASON is None
+pytestmark = pytest.mark.skipif(
+    not INSTALLED, reason=f'설치된 패키지가 아님 ({REASON}). scripts/check.sh 로 돌립니다')
+
+if INSTALLED:
+    import rclpy
+    from rclpy.parameter import Parameter
+    from tinyhaul_mission.node import AlreadyRunning, MissionNode
+
+
+@pytest.fixture
+def node():
+    rclpy.init()
+    made = MissionNode(parameter_overrides=[Parameter('only_one', value=0.0)])
+    yield made
+    made.cancel.set()                               # 남은 일을 멈추고 끝나기를 기다린 뒤 노드를 닫는다
+    for thread in made.busy.values():
+        thread.join(timeout=3.0)
+    made.destroy_node()
+    rclpy.shutdown()
+
+
+def test_second_truck_is_refused_while_the_spot_is_taken(node):
+    node._charge('pinky1', {'go': False})          # 가짜 트럭: 아무도 "섰음"을 알리지 않아 자리에서 기다림
+    assert node.trucks['pinky1']['state'] in ('to_charge', 'at_charge')
+    node._charge('pinky2', {'go': False})
+    assert '충전 자리를 pinky1 이 쓰는 중입니다' == node.note
+    assert 'pinky2' not in node.busy
+
+
+def test_ack_does_not_wait_for_a_stopping_job(node):
+    hold = threading.Event()
+    node.busy['pinky1'] = threading.Thread(target=hold.wait, daemon=True)
+    node.busy['pinky1'].start()
+    node.trucks['pinky1'] = {**node.trucks['pinky1'], 'state': 'need_human'}
+    node.cancel.set()
+    start = time.monotonic()
+    node._ack('pinky1', {})
+    assert time.monotonic() - start < 0.5
+    assert '멈추는 중' in node.note
+    assert node.trucks['pinky1']['state'] == 'need_human' and node.cancel.is_set()
+    hold.set()
+    node.busy['pinky1'].join(timeout=1.0)
+    node._ack('pinky1', {})
+    assert node.trucks['pinky1']['state'] == 'idle' and not node.cancel.is_set()
+
+
+def test_released_truck_keeps_the_spot_until_it_moves(node):
+    node.trucks['pinky1'] = {**node.trucks['pinky1'], 'state': 'released', 'place': 'charge'}
+    node._charge('pinky2', {'go': False})
+    assert node.note == '충전 자리를 pinky1 이 쓰는 중입니다' and 'pinky2' not in node.busy
+    node._go('pinky1', {'place': 'garage_a_road'})  # 다른 곳으로 떠나면 자리가 풀림
+    node.busy['pinky1'].join(timeout=3.0)
+    node._charge('pinky2', {'go': False})
+    assert node.trucks['pinky2']['place'] == 'charge' and 'pinky2' in node.busy
+
+
+def test_truck_that_is_not_ready_is_refused_and_takes_no_spot(node):
+    node.truck.not_ready.add('pinky2')              # Nav2 가 아직 켜지는 중인 트럭
+    node._charge('pinky2', {'go': True})
+    assert '준비되지 않았습니다' in node.note and 'pinky2' not in node.busy
+    assert node.trucks['pinky2']['state'] == 'idle'
+    node._go('pinky2', {'place': 'garage_b_road'})
+    assert '준비되지 않았습니다' in node.note and 'pinky2' not in node.busy
+    node._charge('pinky1', {'go': False})           # 자리를 차지하지 않았으므로 다른 트럭은 받는다
+    assert 'pinky1' in node.busy
+    node.truck.not_ready.clear()
+
+
+def test_state_says_which_truck_is_ready(node):
+    import json
+    seen = []
+    node.state_pub.publish = lambda msg: seen.append(json.loads(msg.data))
+    node.truck.not_ready.add('pinky2')
+    node._publish()
+    assert seen[-1]['trucks']['pinky1']['ready'] is True
+    assert seen[-1]['trucks']['pinky2']['ready'] is False
+
+
+def test_second_manager_does_not_start(node):
+    with pytest.raises(AlreadyRunning):
+        MissionNode(parameter_overrides=[Parameter('only_one', value=3.0)])
+
+
+def test_sim_restart_clears_the_remembered_poses(node):
+    from nav_msgs.msg import Odometry
+    from tinyhaul_mission.ros_truck import RosTruck
+    truck = RosTruck(node, ['pinky1'], node.base, node.stations)
+    cleared = []
+    truck.tf.clear = lambda: cleared.append(True)
+    entry = truck.trucks['pinky1']
+    for seconds in (20, 21, 0):                     # 시뮬레이션을 다시 띄워 시간이 0 으로 돌아감
+        msg = Odometry()
+        msg.header.stamp.sec = seconds
+        truck._on_odom(entry, msg)
+    assert cleared == [True]
+    assert truck.ready('pinky1') is False           # Nav2 가 없으면 준비되지 않은 것

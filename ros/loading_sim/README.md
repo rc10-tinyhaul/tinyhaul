@@ -9,6 +9,7 @@ ros2 launch loading_sim loading_station.launch.py              # Gazebo 창 포�
 ros2 launch loading_sim loading_station.launch.py rviz:=true   # RViz도 함께
 ros2 launch loading_sim loading_station.launch.py gui:=false   # 창 없이 서버만
 ros2 launch loading_sim loading_station.launch.py robots:=pinky1,omx1   # 일부 로봇만
+ros2 launch loading_sim loading_station.launch.py pinky2_at:=charge   # 트럭을 차고 대신 base.yaml 의 다른 자리에서 시작
 ```
 
 ## 팀 작업 구조 (2026-12-15)

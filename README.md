@@ -87,7 +87,8 @@ tinyhaul/
 | [ros/loading_bringup](ros/loading_bringup) | 전체 런처와 아레나 지도(`maps/`) |
 | [ros/loading_ui](ros/loading_ui) | 조종판(PyQt): 2D 지도, Pinky 주행, OMX 팔(omx1, omx2) 조종, 카메라 |
 | [ros/loading_lane](ros/loading_lane) | Pinky 차선 카메라: 차선 찾기, 따라가기, 점수 |
-| [arm](arm) | 실물 OMX: 시연 기록, 학습, 추론 스크립트. 2026-12-15 에 따로 있던 `rc10-tinyhaul/omx_loading` 을 커밋 기록째 옮겨 옴 |
+| [ros/tinyhaul_mission](ros/tinyhaul_mission) | 임무 관리자(창 없음): 트럭과 로봇팔 제어기 사이의 순서. 지금은 충전만 |
+| [arm](arm) | 실물 OMX: 시연 기록, 학습, 추론 스크립트와 로봇팔 제어기(`omx-station`). 2026-12-15 에 따로 있던 `rc10-tinyhaul/omx_loading` 을 커밋 기록째 옮겨 옴 |
 
 데이터셋과 가중치는 저장소에 넣지 않습니다.
 
@@ -102,7 +103,7 @@ vcs import < tinyhaul/tinyhaul.repos           # ROBOTIS·Pinky 패키지 받기
 cd ~/tinyhaul_ws
 source /opt/ros/jazzy/setup.bash
 rosdep install --from-paths src -iy            # apt 로 받는 의존 패키지
-colcon build --symlink-install --packages-up-to loading_bringup loading_sim loading_ui loading_lane
+colcon build --symlink-install --packages-up-to loading_bringup loading_sim loading_ui loading_lane tinyhaul_mission
 source install/setup.bash
 ros2 launch loading_bringup loading.launch.py  # Gazebo + 조종판
 ```
