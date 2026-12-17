@@ -28,7 +28,7 @@ ros2 launch loading_sim loading_station.launch.py robots:=pinky1,omx1   # 일부
 
 ## 배치 (기지 좌표, m)
 
-기지는 2400 × 1600 mm 판입니다 `[가정]`. 원점은 판의 남서쪽 모서리이고, +x는 동쪽, +y는 북쪽입니다.
+기지는 2500 × 1600 mm 판입니다 `[가정]`. 원점은 판의 남서쪽 모서리이고, +x는 동쪽, +y는 북쪽입니다.
 
 ![기지 치수 도면](../../docs/base-plan.svg)
 

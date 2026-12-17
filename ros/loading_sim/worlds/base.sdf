@@ -1,7 +1,7 @@
 <?xml version="1.0" ?>
 <!--
   scripts/make_base.py 가 config/base.yaml 로 만든 파일. 손으로 고치지 않는다.
-  기지 2400 x 1600 mm. 원점 = 판의 남서쪽 모서리, +x 동쪽, +y 북쪽.
+  기지 2500 x 1600 mm. 원점 = 판의 남서쪽 모서리, +x 동쪽, +y 북쪽.
   벽과 건물만 충돌이 있다 (라이다에 보임). 도로와 칸은 그림이다. 로봇은 launch 가 놓는다.
 -->
 <sdf version="1.10">
@@ -22,7 +22,7 @@
 
     <gui fullscreen="0">
       <camera name="user_camera">
-        <pose>1.200 -1.600 2.6 0 0.85 1.5708</pose>
+        <pose>1.250 -1.600 2.6 0 0.85 1.5708</pose>
       </camera>
     </gui>
 
@@ -59,7 +59,7 @@
     <model name="base_floor">
       <static>true</static>
       <link name="link">
-        <visual name="board"><pose>1.2000 0.8000 0.0005 0 0 0</pose><geometry><box><size>2.4000 1.6000 0.001</size></box></geometry><material><ambient>0.86 0.86 0.85 1</ambient><diffuse>0.86 0.86 0.85 1</diffuse></material></visual>
+        <visual name="board"><pose>1.2500 0.8000 0.0005 0 0 0</pose><geometry><box><size>2.5000 1.6000 0.001</size></box></geometry><material><ambient>0.86 0.86 0.85 1</ambient><diffuse>0.86 0.86 0.85 1</diffuse></material></visual>
         <visual name="road_west"><pose>0.3500 0.6800 0.0010 0 0 0</pose><geometry><box><size>0.3200 1.3000 0.001</size></box></geometry><material><ambient>0.62 0.62 0.62 1</ambient><diffuse>0.62 0.62 0.62 1</diffuse></material></visual>
         <visual name="road_east"><pose>1.8000 0.6800 0.0010 0 0 0</pose><geometry><box><size>0.3200 1.3000 0.001</size></box></geometry><material><ambient>0.62 0.62 0.62 1</ambient><diffuse>0.62 0.62 0.62 1</diffuse></material></visual>
         <visual name="road_south"><pose>1.0750 0.1900 0.0010 0 0 0</pose><geometry><box><size>1.7700 0.3200 0.001</size></box></geometry><material><ambient>0.62 0.62 0.62 1</ambient><diffuse>0.62 0.62 0.62 1</diffuse></material></visual>
@@ -127,7 +127,7 @@
     </model>
     <model name="wall_east">
       <static>true</static>
-      <pose>2.3850 0.8000 0.0750 0 0 0</pose>
+      <pose>2.4850 0.8000 0.0750 0 0 0</pose>
       <link name="link">
         <collision name="collision"><geometry><box><size>0.0300 1.6000 0.15</size></box></geometry></collision>
         <visual name="visual"><geometry><box><size>0.0300 1.6000 0.15</size></box></geometry>
@@ -137,20 +137,20 @@
     </model>
     <model name="wall_south">
       <static>true</static>
-      <pose>1.2000 0.0150 0.0750 0 0 0</pose>
+      <pose>1.2500 0.0150 0.0750 0 0 0</pose>
       <link name="link">
-        <collision name="collision"><geometry><box><size>2.3400 0.0300 0.15</size></box></geometry></collision>
-        <visual name="visual"><geometry><box><size>2.3400 0.0300 0.15</size></box></geometry>
+        <collision name="collision"><geometry><box><size>2.4400 0.0300 0.15</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>2.4400 0.0300 0.15</size></box></geometry>
           <material><ambient>0.55 0.50 0.45 1</ambient><diffuse>0.55 0.50 0.45 1</diffuse></material>
         </visual>
       </link>
     </model>
     <model name="wall_north">
       <static>true</static>
-      <pose>1.2000 1.5850 0.0750 0 0 0</pose>
+      <pose>1.2500 1.5850 0.0750 0 0 0</pose>
       <link name="link">
-        <collision name="collision"><geometry><box><size>2.3400 0.0300 0.15</size></box></geometry></collision>
-        <visual name="visual"><geometry><box><size>2.3400 0.0300 0.15</size></box></geometry>
+        <collision name="collision"><geometry><box><size>2.4400 0.0300 0.15</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>2.4400 0.0300 0.15</size></box></geometry>
           <material><ambient>0.55 0.50 0.45 1</ambient><diffuse>0.55 0.50 0.45 1</diffuse></material>
         </visual>
       </link>

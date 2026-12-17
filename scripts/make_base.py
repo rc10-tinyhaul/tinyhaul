@@ -269,6 +269,16 @@ def check(base):
         info[f'팔 거리 ({station})'] = f'{d:.0f} mm'
         if d > checks['arm_reach']:
             errors.append(f'{station}: 팔 밑동에서 {d:.0f} mm, 한계 {checks["arm_reach"]} mm')
+
+    # 팔 뒤에 팔꿈치가 접힐 자리가 있는가 (접은 자세에서 팔꿈치가 밑동 뒤로 나온다)
+    for station in ('load', 'unload', 'charge'):
+        ax, ay, yaw = stations[station]['arm']
+        bx, by = -math.cos(math.radians(yaw)), -math.sin(math.radians(yaw))
+        gaps = [g for g, along in ((ax - t, -bx), (w - t - ax, bx), (ay - t, -by), (h - t - ay, by))
+                if along > 0.5]
+        info[f'팔 뒤 여유 ({station})'] = f'{gaps[0]:.0f} mm'
+        if gaps[0] < checks['arm_back']:
+            errors.append(f'{station}: 팔 뒤로 벽까지 {gaps[0]:.0f} mm, 필요 {checks["arm_back"]} mm')
     return errors, info
 
 

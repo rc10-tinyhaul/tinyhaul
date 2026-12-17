@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 1200" font-family="'IBM Plex Sans KR', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1875 1200" font-family="'IBM Plex Sans KR', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
 <title>tinyhaul 시나리오</title>
 <desc>트럭 두 대가 차고에서 나와 적재소에서 화물을 싣고, 하역장 도크에 후진으로 붙여 내리고, 길가 충전 자리에서 충전한 뒤 차고에 후진으로 들어가는 한 바퀴. 트레일러는 연결 고리에서 꺾인다. 약 59초마다 되풀이된다.</desc>
-<rect width="1800" height="1200" fill="#dde2e6"/>
+<rect width="1875" height="1200" fill="#dde2e6"/>
 <g id="ground">
-<rect x="0" y="0" width="1800" height="1200" fill="#dde2e6"/>
+<rect x="0" y="0" width="1875" height="1200" fill="#dde2e6"/>
 <path d="M262.5 322.5L1350 322.5L1350 1057.5L262.5 1057.5ZM262.5 772.5L1350 772.5" fill="none" stroke="#121417" stroke-width="280" stroke-linejoin="round"/>
 <rect x="267.5" y="24" width="897.5" height="178.5" fill="#121417"/>
 <rect x="1470" y="440" width="220" height="215" fill="#121417"/>
@@ -20,14 +20,14 @@
 <text x="640" y="424" font-size="26" font-weight="600" fill="#b4bcc3">북쪽 도로 · 복귀</text>
 <text x="420" y="874" font-size="26" font-weight="600" fill="#b4bcc3">가운데 도로 · 지름길</text>
 <text x="420" y="1160" font-size="26" font-weight="600" fill="#b4bcc3">남쪽 도로 · 우회</text>
-<text x="422" y="232" font-size="21.88" font-weight="600" fill="#b4bcc3">대기선</text>
-<text x="1128" y="682" font-size="21.88" font-weight="600" fill="#b4bcc3">대기선</text>
-<text x="1238" y="944" font-size="21.88" font-weight="600" fill="#b4bcc3">대기선</text>
-<text x="1575" y="682" font-size="21.88" font-weight="600" text-anchor="middle" fill="#566676">후진 도크</text>
+<text x="422" y="232" font-size="22.79" font-weight="600" fill="#b4bcc3">대기선</text>
+<text x="1128" y="682" font-size="22.79" font-weight="600" fill="#b4bcc3">대기선</text>
+<text x="1238" y="944" font-size="22.79" font-weight="600" fill="#b4bcc3">대기선</text>
+<text x="1575" y="682" font-size="22.79" font-weight="600" text-anchor="middle" fill="#566676">후진 도크</text>
 <rect x="780" y="37.5" width="360" height="150" fill="none" stroke="#2e9e40" stroke-width="8"/>
-<text x="1132.5" y="180.5" font-size="22" font-weight="600" text-anchor="end" fill="#f4f6f8">차고 A</text>
+<text x="1132.5" y="180.5" font-size="22.79" font-weight="600" text-anchor="end" fill="#f4f6f8">차고 A</text>
 <rect x="390" y="37.5" width="360" height="150" fill="none" stroke="#2e9e40" stroke-width="8"/>
-<text x="742.5" y="180.5" font-size="22" font-weight="600" text-anchor="end" fill="#f4f6f8">차고 B</text>
+<text x="742.5" y="180.5" font-size="22.79" font-weight="600" text-anchor="end" fill="#f4f6f8">차고 B</text>
 <rect x="997.5" y="251" width="300" height="143" fill="none" stroke="#f2b705" stroke-width="8" stroke-dasharray="26 16"/>
 <text x="1320" y="122" font-size="32" font-weight="700" fill="#16202b">충전소 · OMX</text>
 <rect x="398" y="202.5" width="14" height="240" fill="#1c40f2"/>
@@ -59,7 +59,7 @@
 <rect x="392.5" y="452.5" width="497.5" height="190" fill="none" stroke="#aab4be" stroke-width="6"/>
 <rect x="1020" y="442.5" width="210" height="210" fill="#bcc5ce"/>
 <rect x="1030" y="452.5" width="190" height="190" fill="none" stroke="#aab4be" stroke-width="6"/>
-<rect x="11" y="11" width="1778" height="1178" fill="none" stroke="#8c8073" stroke-width="22"/>
+<rect x="11" y="11" width="1853" height="1178" fill="none" stroke="#8c8073" stroke-width="22"/>
 </g>
 <g id="stations">
 <rect x="45" y="645" width="90" height="75" fill="#f6f8fa"/>
@@ -69,8 +69,8 @@
 <rect x="64" y="444.5" width="127" height="82.5" fill="#f6f8fa"/>
 <rect x="64" y="444.5" width="127" height="82.5" fill="none" stroke="#2f6bd8" stroke-width="5"/>
 <text x="40" y="150" font-size="32" font-weight="700" fill="#16202b">적재소 · OMX</text>
-<text x="24" y="746" font-size="21.88" font-weight="500" fill="#566676">입고 트레이</text>
-<text x="28" y="351" font-size="21.88" font-weight="500" fill="#566676">종류별 칸</text>
+<text x="24" y="746" font-size="22.79" font-weight="500" fill="#566676">입고 트레이</text>
+<text x="28" y="351" font-size="22.79" font-weight="500" fill="#566676">종류별 칸</text>
 <rect x="1680" y="397.5" width="90" height="90" fill="#f6f8fa"/>
 <rect x="1680" y="397.5" width="90" height="90" fill="none" stroke="#566676" stroke-width="5"/>
 <text x="1725" y="385.5" font-size="26" font-weight="600" text-anchor="middle" fill="#16202b">A 창고</text>

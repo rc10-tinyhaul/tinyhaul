@@ -44,7 +44,7 @@ ros2 launch loading_bringup loading.launch.py sim:=false    # 실물 + 조종판
 
 | 파일 | 내용 |
 |---|---|
-| `base.svg` | 기지 바닥 그림(2400 × 1600 mm, 1 mm = 1 단위): 도로, 차고, 정차 구역, 건널목, 대기선과 벽·건물이 놓일 자리. 조종판 2D 뷰어의 배경이고 인쇄 원본 |
+| `base.svg` | 기지 바닥 그림(2500 × 1600 mm, 1 mm = 1 단위): 도로, 차고, 정차 구역, 건널목, 대기선과 벽·건물이 놓일 자리. 조종판 2D 뷰어의 배경이고 인쇄 원본 |
 | `nav/base.yaml`, `nav/base.pgm` | Nav2 지도(2 cm 칸). 테두리 벽과 건물 4개만 있고, 바닥 그림은 없습니다 |
 
 둘 다 `scripts/make_base.py`가 `loading_sim/config/base.yaml`(기지 배치)에서 만듭니다. `loading_sim`의 월드도 같은 파일에서 나오므로 지도와 월드가 어긋나지 않습니다. 손으로 고치지 않고, 배치를 고친 뒤 다시 생성합니다(`loading_sim` README의 "배치").
