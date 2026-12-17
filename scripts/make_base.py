@@ -370,6 +370,12 @@ def make_world(base):
         f'    <include><uri>model://part_green</uri><name>part_{i:02d}</name>'
         f'<pose>{(bx + dx) / 1000:.4f} {(by + dy) / 1000:.4f} 0.011 0 0 0</pose></include>'
         for i, (dx, dy) in enumerate(PART_OFFSETS, 1))
+    # 처음 시점: 판 한가운데 위에서 똑바로 내려다보고 북쪽이 화면 위 (docs/base-visual.html 과 같은 방향).
+    # 높이는 기본 창 크기에서 판 전체가 들어오는 값 [이 PC 에서 눈으로 확인]
+    camera = f'{w / 2000:.3f} {h / 2000:.3f} {0.64 * w / 1000:.2f} 0 1.5708 1.5708'
+    gui = Path(__file__).with_name('make_base_gui.xml').read_text(encoding='utf-8')
+    gui = re.sub(r'<!--.*?-->\n?', '', gui, flags=re.S).replace('@CAMERA_POSE@', camera)
+    gui = '\n'.join('      ' + line if line else '' for line in gui.strip().split('\n'))
     nl = '\n'
     return f"""<?xml version="1.0" ?>
 <!--
@@ -394,9 +400,7 @@ def make_world(base):
     </plugin>
 
     <gui fullscreen="0">
-      <camera name="user_camera">
-        <pose>{w / 2000:.3f} {-h / 1000:.3f} 2.6 0 0.85 1.5708</pose>
-      </camera>
+{gui}
     </gui>
 
     <scene>
