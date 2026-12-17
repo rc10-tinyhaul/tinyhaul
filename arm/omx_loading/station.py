@@ -1,7 +1,11 @@
-"""적재소 제어기.
+"""로봇팔 제어기. 적재소, 하역장, 충전소가 같은 프로그램을 자리만 바꿔 띄운다.
 
 최종 프로젝트(tinyhaul)의 로봇팔 API 를 그대로 구현한다 (docs/trd.md 3.2절).
-POST /load 로 싣기를 시작하고, GET /state 로 상태를 묻고, POST /stop 으로 멈춘다.
+POST /<작업 종류> 로 작업을 시작하고, GET /state 로 상태를 묻고, POST /stop 으로 멈춘다.
+
+    omx-station --place load      적재소: /sort, /load (포트 8091)
+    omx-station --place unload    하역장: /unload      (포트 8092)
+    omx-station --place charge    충전소: /charge      (포트 8093)
 
 실제로 팔을 움직이는 부분은 "실행기"로 따로 둔다. 지금은 가짜 실행기만 있고,
 정해진 동작 재생과 정책 실행은 장비로 확인한 뒤에 더한다.
@@ -12,21 +16,42 @@ import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+# 자리마다 받는 작업 종류와 포트 (docs/trd.md 3.2절)
+PLACES = {
+    'load': (('sort', 'load'), 8091),
+    'unload': (('unload',), 8092),
+    'charge': (('charge',), 8093),
+}
+
+# 작업 중의 단계(/state 의 phase). 임무 관리자는 충전의 holding(꽂고 유지) 동안 트럭에 충전을 표시한다.
+# 단계가 정해지지 않은 작업은 phase 가 null 이다.
+PHASES = {
+    'charge': ('picking', 'inserting', 'holding', 'removing', 'placing'),
+}
+
 
 class FakeExecutor:
-    """팔 없이 정해진 시간 뒤에 정해진 결과를 돌려준다. 시험과 뼈대 확인에 쓴다."""
+    """팔 없이 정해진 시간 뒤에 정해진 결과를 돌려준다. 시험과 뼈대 확인에 쓴다.
+
+    단계(PHASES)가 있는 작업은 시간을 단계 수로 나눠 차례로 알린다.
+    """
 
     def __init__(self, seconds=2.0, result='ok'):
         self.seconds = seconds
         self.result = result
 
-    def run(self, request, stop_event):
-        """싣기를 한 번 수행하고 'ok', 'failed', 'need_human' 중 하나를 돌려준다.
+    def run(self, kind, request, stop_event, set_phase):
+        """작업을 한 번 수행하고 'ok', 'failed', 'need_human' 중 하나를 돌려준다.
 
+        단계가 바뀔 때마다 set_phase(단계) 를 부른다.
         stop_event 가 켜지면 바로 멈추고 None 을 돌려준다.
         """
-        if stop_event.wait(self.seconds):
-            return None
+        phases = PHASES.get(kind) or (None,)
+        for phase in phases:
+            if phase:
+                set_phase(phase)
+            if stop_event.wait(self.seconds / len(phases)):
+                return None
         return self.result
 
     def stop(self):
@@ -36,8 +61,9 @@ class FakeExecutor:
 class Station:
     """요청을 받아 실행기를 한 번에 하나씩 돌리고 상태를 기억한다."""
 
-    def __init__(self, executor):
+    def __init__(self, executor, kinds=('load',)):
         self.executor = executor
+        self.kinds = tuple(kinds)
         self._lock = threading.Lock()
         self._stop = threading.Event()
         self._thread = None
@@ -46,38 +72,50 @@ class Station:
         self.job = None
         self.result = None
         self.clear = True
+        self.phase = None
 
     def snapshot(self):
         with self._lock:
-            return {'state': self.state, 'job': self.job, 'result': self.result, 'clear': self.clear}
+            return {'state': self.state, 'job': self.job, 'result': self.result, 'clear': self.clear,
+                    'phase': self.phase}
 
-    def load(self, request):
-        """싣기를 시작한다. 이미 하는 중이면 None 을 돌려준다."""
+    def start(self, kind, request):
+        """작업을 시작한다. 이미 하는 중이면 None 을 돌려준다."""
         with self._lock:
             if self.state == 'busy':
                 return None
             self._count += 1
             job = f'j-{self._count}'
-            self.state, self.job, self.result, self.clear = 'busy', job, None, False
+            self.state, self.job, self.result, self.clear, self.phase = 'busy', job, None, False, None
             self._stop.clear()
-            self._thread = threading.Thread(target=self._run, args=(job, request), daemon=True)
+            self._thread = threading.Thread(target=self._run, args=(job, kind, request), daemon=True)
             self._thread.start()
             return job
 
-    def _run(self, job, request):
+    def load(self, request):
+        """싣기를 시작한다. 이미 하는 중이면 None 을 돌려준다."""
+        return self.start('load', request)
+
+    def _set_phase(self, job, phase):
+        with self._lock:
+            if self.job == job and self.state == 'busy':
+                self.phase = phase
+
+    def _run(self, job, kind, request):
         try:
-            result = self.executor.run(request, self._stop)
+            result = self.executor.run(kind, request, self._stop,
+                                       lambda phase: self._set_phase(job, phase))
         except Exception:  # 실행기의 어떤 오류든 상태로 알리고, 사람이 보게 한다
             result = 'error'
         with self._lock:
             if self.job != job:
                 return
-            if result is None:                      # /stop 으로 멈춤. 팔이 어디 있는지 모른다
+            if result is None:                      # /stop 으로 멈춤. 팔이 어디 있는지 모른다(phase 는 멈춘 단계로 남김)
                 self.state, self.result, self.clear = 'stopped', 'need_human', False
             elif result == 'error':
                 self.state, self.result, self.clear = 'error', 'need_human', False
             else:
-                self.state, self.result = 'idle', result
+                self.state, self.result, self.phase = 'idle', result, None
                 self.clear = result != 'need_human'
 
     def stop(self):
@@ -127,12 +165,13 @@ def make_handler(station):
                 self._send(404, {'error': 'not found'})
 
         def do_POST(self):
-            if self.path == '/load':
+            kind = self.path.lstrip('/')
+            if kind in station.kinds:
                 request = self._body()
                 if request is None:
                     self._send(400, {'error': 'bad json'})
                     return
-                job = station.load(request)
+                job = station.start(kind, request)
                 if job is None:
                     self._send(409, {'error': 'busy', **station.snapshot()})
                 else:
@@ -153,17 +192,22 @@ def serve(station, host='0.0.0.0', port=8091):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description='적재소 제어기')
-    parser.add_argument('--port', type=int, default=8091)
+    parser = argparse.ArgumentParser(description='로봇팔 제어기')
+    parser.add_argument('--place', choices=sorted(PLACES), default='load',
+                        help='자리. 받는 작업 종류와 기본 포트가 정해진다 (load 8091, unload 8092, charge 8093)')
+    parser.add_argument('--port', type=int, help='포트. 비우면 자리의 기본 포트')
     parser.add_argument('--host', default='0.0.0.0')
     parser.add_argument('--executor', choices=['fake'], default='fake',
                         help='팔을 움직이는 방식. 지금은 fake(팔 없이 몇 초 뒤 성공)만 있다')
     parser.add_argument('--fake-seconds', type=float, default=2.0)
     parser.add_argument('--fake-result', choices=['ok', 'failed', 'need_human'], default='ok')
     args = parser.parse_args(argv)
-    station = Station(FakeExecutor(args.fake_seconds, args.fake_result))
-    server = serve(station, args.host, args.port)
-    print(f'적재소 제어기: http://{args.host}:{args.port} (실행기 {args.executor})')
+    kinds, port = PLACES[args.place]
+    port = args.port or port
+    station = Station(FakeExecutor(args.fake_seconds, args.fake_result), kinds)
+    server = serve(station, args.host, port)
+    print(f"로봇팔 제어기 ({args.place}): http://{args.host}:{port} "
+          f"/{', /'.join(kinds)} (실행기 {args.executor})", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

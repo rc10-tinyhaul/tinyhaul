@@ -9,8 +9,9 @@ allow=""; args=()
 for a in "$@"; do [ "$a" = "--allow-other-set" ] && allow="$a" || args+=("$a"); done
 set -- "${args[@]}"
 job="$(omx_sets robot-name "${1:?학습 이름}" $allow)"; duration="${2:-30}"; shift $(( $# > 1 ? 2 : 1 ))
+OMX_TASK="${OMX_TASK:-$(omx_task_for "$job")}"
 python3 "$(dirname "$0")/camera_setup.py"
-echo "쌍 $OMX_SET: $job 을 ${duration}초 실행합니다."
+echo "쌍 $OMX_SET: $job 을 ${duration}초 실행합니다. 작업 문장: $OMX_TASK"
 lerobot-rollout \
   --strategy.type=base \
   --policy.path="$OMX_OUTPUT_ROOT/train/$job/checkpoints/last/pretrained_model" \

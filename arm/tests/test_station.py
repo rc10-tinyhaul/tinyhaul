@@ -5,15 +5,15 @@ import urllib.request
 
 import pytest
 
-from omx_loading.station import FakeExecutor, Station, serve
+from omx_loading.station import PHASES, FakeExecutor, Station, main, serve
 
 
 @pytest.fixture
 def server():
     made = []
 
-    def start(seconds=0.05, result='ok'):
-        station = Station(FakeExecutor(seconds, result))
+    def start(seconds=0.05, result='ok', kinds=('load',)):
+        station = Station(FakeExecutor(seconds, result), kinds)
         httpd = serve(station, '127.0.0.1', 0)
         threading.Thread(target=httpd.serve_forever, daemon=True).start()
         made.append((station, httpd))
@@ -38,11 +38,13 @@ def call(url, method='GET', body=None):
 
 def test_load_runs_and_reports_ok(server):
     station, url = server()
-    assert call(url + '/state') == (200, {'state': 'idle', 'job': None, 'result': None, 'clear': True})
+    assert call(url + '/state') == (200, {'state': 'idle', 'job': None, 'result': None, 'clear': True,
+                                         'phase': None})
     code, body = call(url + '/load', 'POST', {'mission': 'm-0001', 'item': 'red', 'slot': 0})
     assert code == 200 and body == {'job': 'j-1'}
     assert station.wait()
-    assert call(url + '/state')[1] == {'state': 'idle', 'job': 'j-1', 'result': 'ok', 'clear': True}
+    assert call(url + '/state')[1] == {'state': 'idle', 'job': 'j-1', 'result': 'ok', 'clear': True,
+                                      'phase': None}
 
 
 def test_busy_rejects_second_load_and_is_not_clear(server):
@@ -58,7 +60,8 @@ def test_stop_halts_and_needs_human(server):
     station, url = server(seconds=5.0)
     call(url + '/load', 'POST', {})
     assert call(url + '/stop', 'POST') == (200, {'state': 'stopped'})
-    assert call(url + '/state')[1] == {'state': 'stopped', 'job': 'j-1', 'result': 'need_human', 'clear': False}
+    assert call(url + '/state')[1] == {'state': 'stopped', 'job': 'j-1', 'result': 'need_human', 'clear': False,
+                                      'phase': None}
     # 멈춘 뒤에는 다시 요청할 수 있다 (사람이 확인한 뒤 보낸다)
     assert call(url + '/load', 'POST', {})[1] == {'job': 'j-2'}
 
@@ -81,3 +84,39 @@ def test_unknown_path_and_bad_json(server):
     with pytest.raises(urllib.error.HTTPError) as error:
         urllib.request.urlopen(request, timeout=5)
     assert error.value.code == 400
+
+
+def test_charge_reports_phases_in_order(server):
+    station, url = server(seconds=0.5, kinds=('charge',))
+    assert call(url + '/charge', 'POST', {'truck': 'pinky1'}) == (200, {'job': 'j-1'})
+    seen = []
+    while station.snapshot()['state'] == 'busy':
+        phase = call(url + '/state')[1]['phase']
+        if phase and (not seen or seen[-1] != phase):
+            seen.append(phase)
+    assert seen and list(PHASES['charge'][:len(seen)]) == seen[:len(PHASES['charge'])]
+    assert 'holding' in seen
+    assert call(url + '/state')[1] == {'state': 'idle', 'job': 'j-1', 'result': 'ok', 'clear': True,
+                                      'phase': None}
+
+
+def test_place_serves_only_its_kinds(server):
+    station, url = server(kinds=('charge',))
+    assert call(url + '/load', 'POST', {})[0] == 404
+    assert call(url + '/charge', 'POST', {})[0] == 200
+    station.wait()
+    assert call(url + '/charge', 'POST', {})[1] == {'job': 'j-2'}
+
+
+def test_charge_busy_and_stop_keeps_the_phase(server):
+    station, url = server(seconds=5.0, kinds=('charge',))
+    call(url + '/charge', 'POST', {'truck': 'pinky1'})
+    assert call(url + '/charge', 'POST', {'truck': 'pinky2'})[0] == 409
+    assert call(url + '/stop', 'POST') == (200, {'state': 'stopped'})
+    state = call(url + '/state')[1]
+    assert state['state'] == 'stopped' and state['phase'] == 'picking' and state['clear'] is False
+
+
+def test_unknown_place_is_refused():
+    with pytest.raises(SystemExit):
+        main(['--place', 'nowhere'])
