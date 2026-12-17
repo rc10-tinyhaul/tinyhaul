@@ -152,13 +152,21 @@
 
 ### 3.4 임무 관리자와 트럭, 관제 화면 `[제안]`
 
-임무 관리자는 `ros/`에 새 ROS 2 패키지로 만든다. 조종판(`ros/loading_ui`) 안에 넣지 않는다. 창 없이도 임무 한 바퀴를 돌릴 수 있어야 하고(INT-3), 화면을 바꿔도 그대로 써야 하기 때문이다.
+임무 관리자는 ROS 2 패키지 `ros/tinyhaul_mission`이다. 조종판(`ros/loading_ui`) 안에 넣지 않는다. 창 없이도 임무 한 바퀴를 돌릴 수 있어야 하고(INT-3), 화면을 바꿔도 그대로 써야 하기 때문이다. 지금은 충전만 들어 있다. 다른 단계를 붙이는 방법은 그 패키지의 README에 있다.
 
 | 상대 | 방법 |
 |---|---|
-| 트럭 | 트럭마다의 Nav2 액션(`navigate_to_pose`)으로 정차 구역과 차고에 보낸다. 후진 접안은 새로 만든다. 정지 확인(3.3절)에는 트럭의 속도와 위치 추정을 쓴다 |
-| 로봇팔 제어기 | 3.2절의 HTTP API. 바탕은 조종판의 `loading_ui/station_client.py` |
-| 관제 화면 | 주문 넣기, 임무 목록 읽기, 사람 확인(INT-5), 전체 정지(SAF-4). 형식(토픽, 서비스)은 임무 관리자를 만들 때 정한다 |
+| 트럭 | 트럭마다의 Nav2 액션(`navigate_to_pose`)으로 정차 구역과 차고에 보낸다. 후진 접안은 새로 만든다. 정지 확인(3.3절)에는 트럭의 속도(`odom`)와 기지 좌표의 위치(TF `world → pinkyN/base_footprint`)를 쓴다: 1초 동안 멈춰 있고, 정차 구역 안이고, 방향이 자리 방향에서 20° 안 `[가정]` |
+| 트럭 표시 | `pinky_pro`의 `set_emotion`(화면 표정), `set_led`(LED) 서비스. 충전 중은 `happy`와 초록, 사람 필요는 `sad`와 빨강, 끄면 `basic`과 LED 끔 `[제안]` |
+| 로봇팔 제어기 | 3.2절의 HTTP API (`tinyhaul_mission/arm_client.py`). 작업마다 시간 제한을 넘으면 `/stop`을 보낸다 |
+| 관제 화면 | 아래 두 토픽. 조종판의 충전 패널이 생기기 전까지 터미널 도구 `mission_cmd`가 같은 토픽을 쓴다 |
+
+| 토픽 | 형식 | 방향 | 내용 |
+|---|---|---|---|
+| `/mission/command` | `std_msgs/String` (JSON) | 화면 → 임무 관리자 | `{"cmd": "charge", "truck": "pinky1", "go": true}`, `stopped`(사람이 "섰음"), `go`(자리로), `stop`(전체 정지), `ack`(사람 확인) |
+| `/mission/state` | `std_msgs/String` (JSON), 마지막 값 유지(transient local) | 임무 관리자 → 화면 | `{"trucks": {"pinky1": {"state", "place", "step", "phase", "job", "result", "note", "ready"}}, "stopped": false, "note": ""}`. 바뀔 때와 1초마다. `ready`는 트럭을 보낼 수 있는지다(Nav2의 `amcl`과 `bt_navigator`가 켜졌는지). 거짓이면 임무 관리자가 트럭을 보내는 명령을 거절한다 |
+
+주문 넣기와 임무 목록은 주문·배차를 만들 때 이 두 토픽에 명령과 항목을 더한다 `[제안]`.
 
 관제 화면은 지금의 조종판(`ros/loading_ui`, PyQt)이다. 조종판을 띄운 PC 한 대에서 한 사람이 쓴다. 여러 PC에서 함께 보는 화면은 필요해지면 정한다.
 
