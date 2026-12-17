@@ -9,6 +9,7 @@
     ros2 launch loading_bringup loading.launch.py lane_log:=/tmp/lane.csv   # also write lane CSV
     ros2 launch loading_bringup loading.launch.py nav:=true     # sim + Nav2 for both Pinkies
     ros2 launch loading_bringup loading.launch.py score_log:=/tmp/score.csv  # lane grade CSV
+    ros2 launch loading_bringup loading.launch.py nav:=true mission:=true   # + mission manager (charging)
 
 sim:=true   starts loading_sim (Gazebo, OMX, pinky1 truck + trailer, pinky2).
             lane:=true adds loading_lane's lane detector on pinky1's front camera;
@@ -129,6 +130,26 @@ def generate_launch_description():
         condition=real_and(LaunchConfiguration('station'), sim),
     )
 
+    # Mission manager (tinyhaul_mission; charging only for now). In the sim it drives the trucks
+    # through Nav2 when nav:=true, otherwise a person reports "stopped" (mission_cmd stopped).
+    mission = Node(
+        package='tinyhaul_mission', executable='mission', name='tinyhaul_mission',
+        parameters=[{'truck': PythonExpression(
+            ["'nav' if '", sim, "' == 'true' and '", LaunchConfiguration('nav'),
+             "' == 'true' else 'fake'"])}],
+        output='screen',
+        condition=IfCondition(LaunchConfiguration('mission')),
+    )
+    # Sim: a stand-in charging controller (fake executor, no arm) on the mission manager's default
+    # address http://localhost:8093. Real: the charging PC runs omx-station --place charge.
+    charge_station = ExecuteProcess(
+        cmd=['python3', '-m', 'omx_loading.station', '--place', 'charge', '--fake-seconds', '10'],
+        cwd=LaunchConfiguration('omx_loading_dir'),
+        name='omx_station_charge',
+        output='screen',
+        condition=both(sim, LaunchConfiguration('mission')),
+    )
+
     real_note = LogInfo(
         msg=['[실물 모드] 각 Pinky에서 bringup(ros2 launch pinky_bringup bringup_robot.launch.xml)을 켜고 '
              '같은 ROS_DOMAIN_ID로 맞추세요. OMX는 omx-station(', station_url, ')으로만 움직이며, '
@@ -156,7 +177,10 @@ def generate_launch_description():
         DeclareLaunchArgument('station_url', default_value='http://localhost:8091',
                               description='omx-station address for the panel (real only)'),
         DeclareLaunchArgument('omx_loading_dir', default_value=default_arm_dir(),
-                              description='arm/ folder of this repository (real only)'),
+                              description='arm/ folder of this repository'),
+        DeclareLaunchArgument('mission', default_value='false',
+                              description='mission manager (tinyhaul_mission); in the sim also a '
+                                          'stand-in charging controller on port 8093'),
         simulation,
         navigation,
         ui_sim,
@@ -165,5 +189,7 @@ def generate_launch_description():
         lane_score,
         ui_real,
         station,
+        mission,
+        charge_station,
         real_note,
     ])
