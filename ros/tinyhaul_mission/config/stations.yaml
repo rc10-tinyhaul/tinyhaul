@@ -1,0 +1,14 @@
+# 자리별 작업 값. 자리 작업 순서(station_step.py)가 읽는다.
+# 좌표는 여기에 적지 않고 loading_sim 의 config/base.yaml 에서 읽는다.
+# 로봇팔 제어기 주소는 실행할 때 <자리>_url 매개변수로 넘긴다. 비우면 http://localhost:<port>.
+#
+# 다른 자리(적재소 load, 하역장 unload)를 붙일 때 같은 꼴로 더한다.
+
+charge:                 # 충전소 (OMX 3)
+  kind: charge          # 로봇팔 요청: POST /charge (기술 요구사항 3.2절)
+  port: 8093            # [제안] 충전소 제어기 포트
+  place: charge         # base.yaml places: 트럭을 보낼 자리 (바퀴 축)
+  zone: charge          # base.yaml stations.charge.zone: 섰는지 확인할 정차 구역
+  yaw_tolerance: 20     # [가정] 도. 정차 방향이 자리 방향에서 벗어나도 되는 범위
+  timeout: 120          # [가정] 초. 팔의 결과를 기다리는 시간. 넘으면 /stop 을 보내고 사람을 부른다
+  stop_wait: 60         # [가정] 초. 트럭이 섰다고 확인될 때까지 기다리는 시간. 넘으면 충전 없이 출발
