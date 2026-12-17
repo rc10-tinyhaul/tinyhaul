@@ -12,8 +12,21 @@ export OMX_REPO
 export OMX_EPISODE_S="${OMX_EPISODE_S:-30}"
 export OMX_RESET_S="${OMX_RESET_S:-15}"
 
-# 작업 문장: 데이터셋과 추론에서 같아야 합니다.
-export OMX_TASK="Pick the cube and place it in the tray"
+# 작업 문장: 데이터셋과 추론에서 같아야 합니다. record.sh 와 rollout.sh 가 이름의 첫 단어로 고릅니다
+# (load_easy_A → 싣기, act_charge_mon1_A → 충전). 정책 이름(act_, diffusion_)은 건너뜁니다.
+# 싣기 문장은 OMX 과정에서 모은 데이터와 같게 둡니다. 나머지는 [제안]입니다. 직접 정하려면 OMX_TASK 를 줍니다.
+omx_task_for() {
+  local name="${1#act_}"
+  name="${name#diffusion_}"
+  case "$name" in
+    charge*) echo "Plug the charger into the truck and put it back" ;;
+    unload*) echo "Pick the cube from the truck and place it in the bin" ;;
+    sort*)   echo "Sort the cubes into the bins by colour" ;;
+    load*)   echo "Pick the cube and place it in the tray" ;;
+    *)       echo "작업 문장을 이름($1)에서 알 수 없어 싣기 문장을 씁니다. 이름을 charge_, load_, unload_, sort_ 로 시작하거나 OMX_TASK 를 주세요." >&2
+             echo "Pick the cube and place it in the tray" ;;
+  esac
+}
 
 # 데이터셋과 가중치를 두는 곳 (저장소 밖이어도 됩니다)
 export OMX_DATA_ROOT="${OMX_DATA_ROOT:-$OMX_REPO/data}"

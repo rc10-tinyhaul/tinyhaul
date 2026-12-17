@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 # 시연 기록. 사용: scripts/record.sh <데이터셋 이름> <시연 수> [추가 옵션]
 # 예: scripts/record.sh load_easy_mon1 30      → 쌍 이름이 붙어 load_easy_mon1_A 로 저장됩니다
+# 이름의 첫 단어(charge, load, unload, sort)가 작업 문장을 정합니다(env.sh 의 omx_task_for)
 # 키: → 다음 시연, ← 방금 것 다시, ESC 끝
 set -eu
 source "$(dirname "$0")/env.sh"
 name="$(omx_sets record-name "${1:?데이터셋 이름}")"; count="${2:?시연 수}"; shift 2
+OMX_TASK="${OMX_TASK:-$(omx_task_for "$name")}"
 python3 "$(dirname "$0")/camera_setup.py"
-echo "쌍 $OMX_SET: 데이터셋 $name 에 시연 $count 개를 기록합니다."
+echo "쌍 $OMX_SET: 데이터셋 $name 에 시연 $count 개를 기록합니다. 작업 문장: $OMX_TASK"
 lerobot-record \
   --robot.type=omx_follower --robot.port="$OMX_FOLLOWER_PORT" --robot.id="$OMX_FOLLOWER_ID" \
   --robot.cameras="$OMX_CAMERAS" \

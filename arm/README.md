@@ -35,6 +35,7 @@ OMX 한 쌍은 작업용 팔, 조종용 팔, 카메라 두 대입니다. 어느 
 - `config/sets.yaml`에 쌍마다 보드 일련번호, 카메라 이름, 노출 값이 있습니다. 장비에 딸린 값이라 어느 PC에서나 같습니다.
 - `scripts/env.sh`가 꽂혀 있는 보드를 보고 어느 쌍인지 알아냅니다(`omx_loading/sets.py`).
 - 데이터와 정책은 쌍마다 나눕니다. `record.sh`가 데이터셋 이름 끝에 쌍 이름을 붙입니다(`load_easy` → `load_easy_A`). 다른 쌍의 데이터를 섞지 않습니다.
+- 데이터셋 이름은 작업 종류로 시작합니다: `charge_`, `load_`, `unload_`, `sort_`. `record.sh`와 `rollout.sh`가 이 첫 단어로 작업 문장(LeRobot의 task)을 고릅니다(`scripts/env.sh`의 `omx_task_for`). 다른 이름이면 싣기 문장을 쓰고 알려 줍니다.
 
 ## 데이터와 가중치
 
