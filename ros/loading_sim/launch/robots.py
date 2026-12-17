@@ -44,14 +44,19 @@ def metres(pose):
     return [pose[0] / 1000.0, pose[1] / 1000.0, pose[2]]
 
 
-def load_robot(name):
+def load_robot(name, place=None):
     """config/robots/<name>.yaml as a dict, with pose: x, y [m], yaw [deg]. The file names where
     the robot stands in the base layout (place: for a Pinky, station: for an arm); an explicit
-    pose: still works."""
+    pose: still works. place: start a Pinky at another place of the base layout instead
+    (pinkyN_at:=<place>)."""
     with open(os.path.join(share('loading_sim'), 'config', 'robots', f'{name}.yaml')) as f:
         cfg = yaml.safe_load(f)
     cfg['name'] = name
     base = load_base()
+    if place:
+        if place not in base['places']:
+            raise RuntimeError(f'{name}_at:= unknown place {place!r}; known: {", ".join(base["places"])}')
+        cfg['place'] = place
     if 'place' in cfg:
         cfg['pose'] = metres(base['places'][cfg['place']])
     elif 'station' in cfg:

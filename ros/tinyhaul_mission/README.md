@@ -44,11 +44,20 @@ ros2 run tinyhaul_mission mission_cmd state
 ./run.sh sim nav:=true mission:=true              # 터미널 1 (창이 뜹니다): 시뮬레이션, Nav2, 임무 관리자, 가짜 충전소 제어기
 
 ./run.sh                                          # 터미널 2
-ros2 run tinyhaul_mission mission_cmd charge pinky2 --wait       # 트럭이 준비되면 보냄
-ros2 run tinyhaul_mission mission_cmd watch
-ros2 run tinyhaul_mission mission_cmd go pinky2 garage_b_road    # 출발 허용 뒤 다른 자리로
+ros2 run tinyhaul_mission mission_cmd watch                      # 상태가 바뀔 때마다 한 줄
+
+./run.sh                                          # 터미널 3
+ros2 run tinyhaul_mission mission_cmd charge pinky2 --wait       # 트럭이 준비되면 차고에서 충전 자리로 보내 충전
 ```
 
+충전만 바로 보려면 트럭을 충전 자리에서 시작시킵니다. 충전은 충전 자리에 섰는지 확인하는 데서 시작하므로 주행을 기다리지 않아도 됩니다.
+
+```bash
+./run.sh sim nav:=true mission:=true pinky2_at:=charge          # 터미널 1: 트럭 B 를 충전 자리에서 시작 (loading_bringup 의 옵션)
+ros2 run tinyhaul_mission mission_cmd charge pinky2 --here      # 다른 터미널: 보내지 않고 충전
+```
+
+- **트럭이 가는 동안에는 `mission_cmd state`를 되풀이해 띄우지 않습니다.** 진행은 `watch` 하나로 봅니다. 명령을 몇 초마다 새로 띄우면 그 부하로 Nav2가 "앞에 충돌"을 되풀이하다 포기하는 일이 있었습니다 `[이 PC에서 확인: 8초마다 띄우면 5번 중 5번 실패, 띄우지 않으면 2번 중 2번 도착]`.
 - **Nav2가 켜지기 전에는 트럭을 보낼 수 없습니다.** Nav2는 트럭마다 차례로 켜지고, 느린 PC에서는 몇 분 걸립니다. 그 전의 명령은 "아직 준비되지 않았습니다"로 거절됩니다. `--wait`를 붙이면 준비될 때까지 기다렸다 보내고, `mission_cmd state`에는 준비되지 않은 트럭이 "(준비 안 됨)"으로 나옵니다.
 - **Gazebo 창이나 조종판 창을 닫으면 전체가 꺼집니다**([loading_bringup](../loading_bringup/README.md)). 임무 관리자도 함께 꺼집니다.
 - 임무 관리자는 하나만 뜹니다. 이미 떠 있으면 나중에 띄운 것은 알리고 끝납니다.

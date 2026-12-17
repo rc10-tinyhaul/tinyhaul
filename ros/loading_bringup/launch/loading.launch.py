@@ -61,6 +61,9 @@ def generate_launch_description():
     ui = LaunchConfiguration('ui')
     station_url = LaunchConfiguration('station_url')
 
+    # pinkyN_at:=<place>: start that Pinky somewhere else than its garage bay (sim only)
+    starts = {f'{n}_at': LaunchConfiguration(f'{n}_at') for n in ('pinky1', 'pinky2')}
+
     simulation = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(os.path.join(
             get_package_share_directory('loading_sim'), 'launch', 'loading_station.launch.py')),
@@ -69,6 +72,7 @@ def generate_launch_description():
                           # with Nav2, AMCL publishes map -> pinkyN/odom instead
                           'odom_tf': PythonExpression(
                               ["'false' if '", LaunchConfiguration('nav'), "' == 'true' else 'true'"]),
+                          **starts,
                           }.items(),
         condition=IfCondition(sim),
     )
@@ -76,6 +80,7 @@ def generate_launch_description():
     navigation = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(os.path.join(
             get_package_share_directory('loading_bringup'), 'launch', 'nav.launch.py')),
+        launch_arguments=starts.items(),
         condition=both(sim, LaunchConfiguration('nav')),
     )
 
@@ -178,6 +183,10 @@ def generate_launch_description():
                               description='omx-station address for the panel (real only)'),
         DeclareLaunchArgument('omx_loading_dir', default_value=default_arm_dir(),
                               description='arm/ folder of this repository'),
+        *[DeclareLaunchArgument(f'{n}_at', default_value='',
+                                description=f'start {n} at this place of config/base.yaml, '
+                                            'e.g. charge (sim only; empty: its garage bay)')
+          for n in ('pinky1', 'pinky2')],
         DeclareLaunchArgument('mission', default_value='false',
                               description='mission manager (tinyhaul_mission); in the sim also a '
                                           'stand-in charging controller on port 8093'),

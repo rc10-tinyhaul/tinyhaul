@@ -20,6 +20,7 @@ ros2 launch loading_bringup loading.launch.py sim:=false    # 실물 + 조종판
 | `lane_log` | `''` | 차선 검출 값과 Gazebo 실제 값을 이 CSV 파일에 기록. 비우면 기록 안 함 |
 | `score_log` | `''` | 채점(트럭·트레일러와 선 사이 여유)을 이 CSV 파일에 기록. 비우면 기록 안 함 |
 | `mission` | `false` | 임무 관리자(`tinyhaul_mission`, 지금은 충전만)를 함께 띄움. 시뮬레이션에서는 가짜 충전소 제어기(포트 8093, 팔 없이 10초 뒤 성공)도 띄움. `nav:=true`면 Nav2로 트럭을 보내고, 아니면 사람이 "섰음"을 알림 |
+| `pinky1_at`, `pinky2_at` | `''` | 그 트럭을 차고 대신 `base.yaml`의 이 자리에서 시작(예: `pinky2_at:=charge`). Gazebo의 시작 자리와 Nav2의 처음 위치가 함께 바뀜. 시뮬레이션일 때만 |
 | `station` | `true` | omx-station을 함께 띄움 (실물일 때만) |
 | `station_port` | `8091` | omx-station 포트 |
 | `station_url` | `http://localhost:8091` | 조종판이 부를 omx-station 주소. 다른 PC에서 돌리면 그 주소 |

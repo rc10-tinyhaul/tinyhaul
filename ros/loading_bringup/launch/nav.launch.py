@@ -24,6 +24,7 @@ Per robot (N = 1, 2), all under /pinkyN:
 """
 
 import copy
+import math
 import os
 import tempfile
 from pathlib import Path
@@ -35,7 +36,7 @@ from launch.actions import DeclareLaunchArgument, OpaqueFunction
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 
-from loading_ui.layout import PINKY_START, TRUCKS
+from loading_ui.layout import BASE, PINKY_START, TRUCKS
 
 ROBOTS = ('pinky1', 'pinky2')
 LOCALIZATION = ['map_server', 'amcl']
@@ -135,7 +136,13 @@ def setup(context):
              parameters=[{'use_sim_time': True}]),
     ]
     for ns in ROBOTS:
-        params = robot_params(base, ns, PINKY_START[ns],
+        # pinkyN_at:=<place>: the sim spawned it there, so AMCL starts there too
+        place = LaunchConfiguration(f'{ns}_at').perform(context)
+        start = PINKY_START[ns]
+        if place:
+            x, y, yaw = BASE['places'][place]
+            start = (x / 1000.0, y / 1000.0, math.radians(yaw))
+        params = robot_params(base, ns, start,
                               footprint=TRUCK_FOOTPRINT if ns in TRUCKS else None,
                               goal_tolerance=float(tolerance) if tolerance else None)
         path = out_dir / f'{ns}_nav2.yaml'
@@ -151,6 +158,9 @@ def generate_launch_description():
         DeclareLaunchArgument('params_file', default_value=os.path.join(
             share('pinky_navigation'), 'params', 'nav2_params.yaml')),
         # pinky_navigation's 0.25 m would stop a truck outside the 190 mm wide loading stop zone
+        *[DeclareLaunchArgument(f'{ns}_at', default_value='',
+                                description=f'place where the sim started {ns} (empty: its config file)')
+          for ns in ROBOTS],
         DeclareLaunchArgument('goal_tolerance', default_value='0.05',
                               description='arrival distance [m] (pinky_navigation: 0.25)'),
         OpaqueFunction(function=setup),
