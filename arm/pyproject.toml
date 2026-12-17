@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "omx_loading"
 version = "0.1.0"
-description = "OMX 적재소: 평가 기록 도구와 적재소 제어기"
+description = "OMX: 평가 기록 도구와 로봇팔 제어기"
 requires-python = ">=3.10"
 license = {text = "Apache-2.0"}
 dependencies = ["pyyaml"]

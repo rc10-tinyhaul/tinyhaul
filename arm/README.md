@@ -11,7 +11,7 @@
 ```bash
 ./run.sh arm                  # 저장소 폴더에서. 컨테이너의 /tinyhaul/arm 으로 들어감
 python -m pytest -q           # 이 폴더의 프로그램 시험 (로봇 없이 돎)
-omx-station --port 8091       # 로봇팔 제어기 (가짜 실행)
+omx-station --place charge    # 로봇팔 제어기 (가짜 실행). 자리: load 8091, unload 8092, charge 8093
 ```
 
 | 명령 | 하는 일 | 로봇 |
@@ -46,7 +46,7 @@ OMX 한 쌍은 작업용 팔, 조종용 팔, 카메라 두 대입니다. 어느 
 
 | 위치 | 내용 |
 |---|---|
-| `omx_loading/station.py` | 로봇팔 제어기(`omx-station`). 로봇팔 API([기술 요구사항](../docs/trd.md) 3.2절)의 바탕 |
+| `omx_loading/station.py` | 로봇팔 제어기(`omx-station`). 로봇팔 API([기술 요구사항](../docs/trd.md) 3.2절)를 구현. 세 자리가 `--place`만 바꿔 같이 씀 |
 | `omx_loading/evaluation.py` | 평가 기록(`omx-eval`) |
 | `omx_loading/sets.py`, `config/sets.yaml` | 쌍 인식과 이름 규칙 |
 | `scripts/` | 조종, 기록, 재생, 학습, 추론 |

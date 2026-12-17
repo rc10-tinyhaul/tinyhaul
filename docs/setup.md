@@ -129,7 +129,8 @@ python -m pytest -q          # 로봇 없이 도는 시험
 - LeRobot의 버전은 `scripts/setup_lerobot.sh`(커밋)와 `docker/arm/constraints.txt`(하위 패키지)에만 적혀 있습니다. 버전을 올릴 때는 이 두 파일을 고치고 `docker compose build arm`을 실행합니다.
 - 팔과 카메라는 컨테이너를 띄운 뒤에 꽂아도 보이도록 호스트의 `/dev`를 연결합니다. 경로는 호스트와 같습니다(`/dev/serial/by-id`, `/dev/v4l/by-id`).
 - 데이터셋(`arm/data/`)과 가중치(`arm/outputs/`)는 저장소 폴더에 남고 git에는 들어가지 않습니다. 내려받은 공개 데이터와 LeRobot의 보정 파일은 호스트의 `~/.cache/huggingface`에 둡니다.
-- 로봇팔 제어기의 포트는 기본 8091입니다. 자리마다 다르게 띄우려면 `ARM_PORT=8092 ./run.sh arm up`입니다.
+- 로봇팔 제어기는 자리를 골라 띄웁니다: `omx-station --place charge`(충전소, 포트 8093). 적재소는 `load`(8091), 하역장은 `unload`(8092)입니다. `ros` 컨테이너에서는 `http://arm:8093`으로 부릅니다.
+- 호스트나 다른 PC에서 부르려면 그 포트를 컨테이너 밖으로 엽니다: `ARM_PORT=8093 ./run.sh arm up`. 기본은 8091만 엽니다.
 - NVIDIA GPU가 없어도 조종과 기록은 됩니다. 학습과 추론은 GPU가 있는 PC에서 합니다.
 
 **확인한 것과 아직 확인하지 않은 것**
