@@ -21,7 +21,7 @@ omx-station --place charge    # 로봇팔 제어기 (가짜 실행). 자리: loa
 | `python scripts/register_set.py` | 처음 꽂은 쌍을 `config/sets.yaml`에 등록 | 필요 |
 | `python scripts/camera_setup.py --check` | 노출을 적용하고 카메라마다 fps와 밝기를 잼 | 카메라 |
 | `scripts/teleop.sh` | 조종. **팔이 바로 움직입니다** | 필요 |
-| `scripts/record.sh <이름> <시연 수>` | 시연 기록. **팔이 움직입니다** | 필요 |
+| `scripts/record.sh <이름> <시연 수>` | 시연 기록. 같은 이름이 있으면 이어서 기록할지 물음. **팔이 움직입니다** | 필요 |
 | `scripts/replay.sh`, `scripts/rollout.sh` | 재생, 추론. **팔이 움직입니다** | 필요 |
 | `scripts/train.sh <act\|diffusion> <데이터셋>` | 학습 | |
 | `scripts/train_trial.sh` | 공개 데이터로 학습 속도와 GPU 메모리를 잼 | |
@@ -36,7 +36,7 @@ OMX 한 쌍은 작업용 팔, 조종용 팔, 카메라 두 대입니다. 어느 
 - `scripts/env.sh`가 꽂혀 있는 보드를 보고 어느 쌍인지 알아냅니다(`omx_loading/sets.py`).
 - 데이터와 정책은 쌍마다 나눕니다. `record.sh`가 데이터셋 이름 끝에 쌍 이름을 붙입니다(`load_20261219` → `load_20261219_A`). 다른 쌍의 데이터를 섞지 않습니다.
 - 데이터셋 이름은 작업 종류로 시작합니다: `charge_`, `load_`, `unload_`, `sort_`. `record.sh`와 `rollout.sh`가 이 첫 단어로 작업 문장(LeRobot의 task)을 고릅니다(`scripts/env.sh`의 `omx_task_for`). 다른 이름이면 싣기 문장을 쓰고 알려 줍니다.
-- 데이터셋 이름은 `<작업>[_<구성>]_<연월일>`로 씁니다: `charge_20261219`, 구성이 다르면 `charge_fixed_20261219`. 시각은 넣지 않습니다. 데이터셋 하나는 같은 날 같은 배치에서 모은 시연 묶음이라, 수집이 끊기면 같은 이름에 `--resume=true`를 붙여 잇습니다(`scripts/record.sh charge_20261219 20 --resume=true`). 같은 날 배치를 바꿔 새로 모을 때만 끝에 글자를 붙입니다(`charge_20261219b`).
+- 데이터셋 이름은 `<작업>[_<구성>]_<연월일>`로 씁니다: `charge_20261219`, 구성이 다르면 `charge_fixed_20261219`. 시각은 넣지 않습니다. 데이터셋 하나는 같은 날 같은 배치에서 모은 시연 묶음이라, 수집이 끊기면 같은 이름으로 `record.sh`를 다시 실행합니다. 이미 있는 이름이면 이어서 기록할지, 덮어쓸지, 그만둘지 묻습니다. 시연 수는 이번에 더 기록할 개수이고, 덮어써도 옛 것은 `<이름>.old-<시각>`으로 남습니다. 시연을 저장하기 전에 끝나 빈 폴더만 남은 것은 묻지 않고 지웁니다. 같은 날 배치를 바꿔 새로 모을 때만 끝에 글자를 붙입니다(`charge_20261219b`).
 
 ## 데이터와 가중치
 
