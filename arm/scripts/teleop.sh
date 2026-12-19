@@ -5,7 +5,7 @@ source "$(dirname "$0")/env.sh"
 python3 "$(dirname "$0")/camera_setup.py"
 echo "쌍 $OMX_SET 을 조종합니다."
 omx_park_on_exit
-lerobot-teleoperate \
+omx_lerobot lerobot-teleoperate \
   --robot.type=omx_follower --robot.port="$OMX_FOLLOWER_PORT" --robot.id="$OMX_FOLLOWER_ID" --robot.calibration_dir="$OMX_CALIBRATION_DIR" "${OMX_KEEP_TORQUE[@]}" \
   --robot.cameras="$OMX_CAMERAS" \
   --teleop.type=omx_leader --teleop.port="$OMX_LEADER_PORT" --teleop.id="$OMX_LEADER_ID" --teleop.calibration_dir="$OMX_CALIBRATION_DIR" \

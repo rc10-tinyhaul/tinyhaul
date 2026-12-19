@@ -37,3 +37,4 @@ def test_rest_file(tmp_path):
     (tmp_path / 'bad.yaml').write_text('rest: {shoulder_pan: 1}\n')
     with pytest.raises(p.ParkError):
         p.load_rest(str(tmp_path / 'bad.yaml'))
+

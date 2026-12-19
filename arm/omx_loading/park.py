@@ -57,3 +57,4 @@ def path(start, goal, speed_deg_s=30.0, hz=50, min_seconds=1.0):
         ease = t * t * (3 - 2 * t)
         steps.append({joint: round(start[joint] + (goal[joint] - start[joint]) * ease) for joint in JOINTS})
     return steps
+

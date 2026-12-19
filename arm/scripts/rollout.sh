@@ -13,7 +13,7 @@ OMX_TASK="${OMX_TASK:-$(omx_task_for "$job")}"
 python3 "$(dirname "$0")/camera_setup.py"
 echo "쌍 $OMX_SET: $job 을 ${duration}초 실행합니다. 작업 문장: $OMX_TASK"
 omx_park_on_exit
-lerobot-rollout \
+omx_lerobot lerobot-rollout \
   --strategy.type=base \
   --policy.path="$OMX_OUTPUT_ROOT/train/$job/checkpoints/last/pretrained_model" \
   --robot.type=omx_follower --robot.port="$OMX_FOLLOWER_PORT" --robot.id="$OMX_FOLLOWER_ID" --robot.calibration_dir="$OMX_CALIBRATION_DIR" "${OMX_KEEP_TORQUE[@]}" \

@@ -17,10 +17,10 @@ omx-station --place charge    # 로봇팔 제어기 (가짜 실행). 자리: loa
 | 명령 | 하는 일 | 로봇 |
 |---|---|---|
 | `python scripts/check_arms.py` | 두 팔의 모터를 읽고 어느 쌍인지 알려 줌. 팔을 움직이지 않음 | 필요 |
-| `python scripts/check_arms.py --align` | 조종 전에 두 팔의 자세 차이를 보여 줌 | 필요 |
+| `python scripts/check_arms.py --align` | 두 팔의 자세 차이를 보여 줌 | 필요 |
 | `python scripts/register_set.py` | 처음 꽂은 쌍을 `config/sets.yaml`에 등록 | 필요 |
 | `python scripts/camera_setup.py --check` | 노출을 적용하고 카메라마다 fps와 밝기를 잼 | 카메라 |
-| `scripts/teleop.sh` | 조종. **팔이 바로 움직입니다** | 필요 |
+| `scripts/teleop.sh` | 조종. 시작할 때 작업용 팔이 조종용 팔의 자세까지 천천히 따라붙음. **팔이 바로 움직입니다** | 필요 |
 | `scripts/record.sh <이름> <시연 수>` | 시연 기록. 같은 이름이 있으면 이어서 기록할지 물음. **팔이 움직입니다** | 필요 |
 | `scripts/replay.sh`, `scripts/rollout.sh` | 재생, 추론. **팔이 움직입니다** | 필요 |
 | `python scripts/park.py` | 작업용 팔을 쉬는 자세로 천천히 내린 뒤 힘을 풂. 위 네 명령이 끝날 때 자동으로 실행됨. **팔이 움직입니다** | 필요 |
@@ -28,7 +28,7 @@ omx-station --place charge    # 로봇팔 제어기 (가짜 실행). 자리: loa
 | `scripts/train.sh <act\|diffusion> <데이터셋>` | 학습 | |
 | `scripts/train_trial.sh` | 공개 데이터로 학습 속도와 GPU 메모리를 잼 | |
 
-**팔을 움직이는 명령은 사람이 확인한 뒤 실행합니다.** 실행 전에 주변을 비우고, 조종을 시작하기 전에 `check_arms.py --align`으로 두 팔의 자세를 맞춥니다.
+**팔을 움직이는 명령은 사람이 확인한 뒤 실행합니다.** 실행 전에 주변을 비우고, 두 팔을 쉬는 자세에 내려놓은 채 시작합니다. 팔을 움직이는 명령은 시작할 때 작업용 팔이 첫 목표 자세까지 천천히 따라붙고, 끝날 때 쉬는 자세로 천천히 내려갑니다([docs/hardware.md](docs/hardware.md)).
 
 ## 쌍
 

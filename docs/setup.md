@@ -150,7 +150,7 @@ python -m pytest -q          # 로봇 없이 도는 시험
 1. `python scripts/check_arms.py`: 두 팔이 읽히고 어느 쌍인지 나오는지
 2. 작업용 팔의 전원을 껐다 켜고, 조종용 팔의 USB를 뽑았다 꽂은 뒤 1을 다시 (컨테이너를 다시 띄우지 않고)
 3. `python scripts/camera_setup.py --check`: 카메라 두 대가 30 fps이고 노출이 적용되는지
-4. `python scripts/check_arms.py --align` 뒤 `scripts/teleop.sh`: 조종과 카메라 화면
+4. `scripts/teleop.sh`: 조종과 카메라 화면 (시작할 때 작업용 팔이 조종용 팔의 자세까지 천천히 따라붙음)
 5. `scripts/record.sh env_check 1`: 시연 하나. `→` 키로 넘어가는지
 6. `scripts/replay.sh`, 학습한 정책이 있으면 `scripts/rollout.sh`
 
