@@ -10,9 +10,9 @@ OMX_TASK="${OMX_TASK:-$(omx_task_for "$name")}"
 python3 "$(dirname "$0")/camera_setup.py"
 echo "쌍 $OMX_SET: 데이터셋 $name 에 시연 $count 개를 기록합니다. 작업 문장: $OMX_TASK"
 lerobot-record \
-  --robot.type=omx_follower --robot.port="$OMX_FOLLOWER_PORT" --robot.id="$OMX_FOLLOWER_ID" \
+  --robot.type=omx_follower --robot.port="$OMX_FOLLOWER_PORT" --robot.id="$OMX_FOLLOWER_ID" --robot.calibration_dir="$OMX_CALIBRATION_DIR" \
   --robot.cameras="$OMX_CAMERAS" \
-  --teleop.type=omx_leader --teleop.port="$OMX_LEADER_PORT" --teleop.id="$OMX_LEADER_ID" \
+  --teleop.type=omx_leader --teleop.port="$OMX_LEADER_PORT" --teleop.id="$OMX_LEADER_ID" --teleop.calibration_dir="$OMX_CALIBRATION_DIR" \
   --display_data=true \
   --dataset.repo_id="local/$name" --dataset.root="$OMX_DATA_ROOT/$name" \
   --dataset.num_episodes="$count" --dataset.single_task="$OMX_TASK" \

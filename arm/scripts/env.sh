@@ -47,6 +47,9 @@ if [ "${OMX_NO_ROBOT:-0}" != 1 ]; then
   # LeRobot 은 이 이름으로 보정 파일을 저장합니다. 쌍마다 나눠 두 쌍의 보정이 섞이지 않게 합니다.
   export OMX_FOLLOWER_ID="omx_follower_${OMX_SET}"
   export OMX_LEADER_ID="omx_leader_${OMX_SET}"
+  # 보정 파일은 PC 의 캐시가 아니라 저장소(config/calibration)에서 읽습니다. 조립 차이를 메운 값(Homing_Offset)이
+  # 모터에 들어 있어도, 파일이 없는 PC 에서는 LeRobot 이 기본값으로 덮어써 버리기 때문입니다.
+  export OMX_CALIBRATION_DIR="$OMX_REPO/config/calibration"
 
   # 카메라 이름(top, wrist)은 바꾸지 않습니다. MJPG 로 지정하지 않으면 어떤 카메라는 30 fps 가 나오지 않습니다.
   export OMX_CAMERAS="{ top: {type: opencv, index_or_path: '${OMX_CAM_TOP}', width: 640, height: 480, fps: 30, fourcc: MJPG}, wrist: {type: opencv, index_or_path: '${OMX_CAM_WRIST}', width: 640, height: 480, fps: 30, fourcc: MJPG}}"

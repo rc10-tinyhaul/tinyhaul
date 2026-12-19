@@ -10,6 +10,6 @@ set -- "${args[@]}"
 name="$(omx_sets robot-name "${1:?데이터셋 이름}" $allow)"; episode="${2:-0}"; shift $(( $# > 1 ? 2 : 1 ))
 echo "쌍 $OMX_SET: $name 의 $episode 번 시연을 재생합니다."
 lerobot-replay \
-  --robot.type=omx_follower --robot.port="$OMX_FOLLOWER_PORT" --robot.id="$OMX_FOLLOWER_ID" \
+  --robot.type=omx_follower --robot.port="$OMX_FOLLOWER_PORT" --robot.id="$OMX_FOLLOWER_ID" --robot.calibration_dir="$OMX_CALIBRATION_DIR" \
   --dataset.repo_id="local/$name" --dataset.root="$OMX_DATA_ROOT/$name" \
   --dataset.episode="$episode" "$@"
