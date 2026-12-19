@@ -86,8 +86,8 @@ OMX는 쌍마다 이름(A, B, …)이 있고, 어느 PC에 어느 쌍을 꽂아�
 
 | 이름 | 규칙 | 예 |
 |---|---|---|
-| 데이터셋 | `record.sh`가 끝에 쌍 이름을 붙임 | `load_easy_mon1` → `load_easy_mon1_A` |
-| 학습 | `<정책>_<데이터셋>`이라 쌍 이름이 끝에 남음 | `act_load_easy_mon1_A` |
+| 데이터셋 | `record.sh`가 끝에 쌍 이름을 붙임 | `load_20261219` → `load_20261219_A` |
+| 학습 | `<정책>_<데이터셋>`이라 쌍 이름이 끝에 남음 | `act_load_20261219_A` |
 | 로봇 이름 | 쌍마다 다름. 보정 파일 `config/calibration/<로봇 이름>.json`의 이름 | `omx_follower_A` |
 
 - `replay.sh`, `rollout.sh`는 이름의 쌍과 꽂힌 쌍이 다르면 실행 전에 멈춥니다. 일부러 다른 쌍에서 돌려 볼 때만 `--allow-other-set`을 붙입니다.
@@ -197,7 +197,7 @@ lerobot-record \
   --teleop.port=/dev/omx_leader \
   --teleop.id=omx_leader_arm \
   --display_data=true \
-  --dataset.repo_id=local/load_easy_mon1 \
+  --dataset.repo_id=local/load_20261219 \
   --dataset.num_episodes=30 \
   --dataset.single_task="Pick the cube and place it in the tray"
 ```
@@ -214,7 +214,7 @@ lerobot-replay \
   --robot.type=omx_follower \
   --robot.port=/dev/omx_follower \
   --robot.id=omx_follower_arm \
-  --dataset.repo_id=local/load_easy_mon1 \
+  --dataset.repo_id=local/load_20261219 \
   --dataset.episode=0
 ```
 
@@ -224,10 +224,10 @@ lerobot-replay \
 
 ```bash
 lerobot-train \
-  --dataset.repo_id=local/load_easy_mon1 \
+  --dataset.repo_id=local/load_20261219 \
   --policy.type=act \
-  --output_dir=outputs/train/act_load_easy_mon1 \
-  --job_name=act_load_easy_mon1 \
+  --output_dir=outputs/train/act_load_20261219 \
+  --job_name=act_load_20261219 \
   --policy.device=cuda
 ```
 
@@ -242,7 +242,7 @@ lerobot-train \
 ```bash
 lerobot-rollout \
   --strategy.type=base \
-  --policy.path=outputs/train/act_load_easy_mon1/checkpoints/last/pretrained_model \
+  --policy.path=outputs/train/act_load_20261219/checkpoints/last/pretrained_model \
   --robot.type=omx_follower \
   --robot.port=/dev/omx_follower \
   --robot.id=omx_follower_arm \

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 학습한 정책을 실물에서 실행합니다. 실행하면 팔이 바로 움직입니다.
 # 사용: scripts/rollout.sh <학습 이름> [초] [--allow-other-set]
-# 예: scripts/rollout.sh act_load_easy_sat1_A 30
+# 예: scripts/rollout.sh act_load_20261219_A 30
 # 학습 이름의 쌍과 지금 꽂힌 쌍이 다르면 멈춥니다. 일부러 다른 쌍에서 돌려 볼 때만 --allow-other-set 을 붙입니다.
 set -eu
 source "$(dirname "$0")/env.sh"
