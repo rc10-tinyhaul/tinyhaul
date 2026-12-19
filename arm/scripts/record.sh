@@ -48,8 +48,9 @@ fi
 
 python3 "$(dirname "$0")/camera_setup.py"
 echo "쌍 $OMX_SET: 데이터셋 $name 에 시연 $count 개를 기록합니다. 작업 문장: $OMX_TASK"
+omx_park_on_exit
 lerobot-record \
-  --robot.type=omx_follower --robot.port="$OMX_FOLLOWER_PORT" --robot.id="$OMX_FOLLOWER_ID" --robot.calibration_dir="$OMX_CALIBRATION_DIR" \
+  --robot.type=omx_follower --robot.port="$OMX_FOLLOWER_PORT" --robot.id="$OMX_FOLLOWER_ID" --robot.calibration_dir="$OMX_CALIBRATION_DIR" "${OMX_KEEP_TORQUE[@]}" \
   --robot.cameras="$OMX_CAMERAS" \
   --teleop.type=omx_leader --teleop.port="$OMX_LEADER_PORT" --teleop.id="$OMX_LEADER_ID" --teleop.calibration_dir="$OMX_CALIBRATION_DIR" \
   --display_data=true \

@@ -1,0 +1,8 @@
+# 작업용 팔의 쉬는 자세(모터 원값). 조종·기록·재생·추론이 끝나면 팔이 이 자세로 천천히 내려간 뒤 힘이 풀립니다.
+# 팔을 손으로 쉬는 자세에 내려놓고 python scripts/park.py --save 로 다시 저장합니다.
+rest:
+  shoulder_pan: 1981
+  shoulder_lift: 2343
+  elbow_flex: 2538
+  wrist_flex: 1205
+  wrist_roll: 2014

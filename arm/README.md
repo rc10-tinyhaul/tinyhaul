@@ -23,6 +23,8 @@ omx-station --place charge    # 로봇팔 제어기 (가짜 실행). 자리: loa
 | `scripts/teleop.sh` | 조종. **팔이 바로 움직입니다** | 필요 |
 | `scripts/record.sh <이름> <시연 수>` | 시연 기록. 같은 이름이 있으면 이어서 기록할지 물음. **팔이 움직입니다** | 필요 |
 | `scripts/replay.sh`, `scripts/rollout.sh` | 재생, 추론. **팔이 움직입니다** | 필요 |
+| `python scripts/park.py` | 작업용 팔을 쉬는 자세로 천천히 내린 뒤 힘을 풂. 위 네 명령이 끝날 때 자동으로 실행됨. **팔이 움직입니다** | 필요 |
+| `python scripts/park.py --save` | 손으로 내려놓은 지금 자세를 쉬는 자세(`config/rest_pose.yaml`)로 저장. 팔을 움직이지 않음 | 필요 |
 | `scripts/train.sh <act\|diffusion> <데이터셋>` | 학습 | |
 | `scripts/train_trial.sh` | 공개 데이터로 학습 속도와 GPU 메모리를 잼 | |
 

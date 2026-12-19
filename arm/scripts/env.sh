@@ -51,6 +51,16 @@ if [ "${OMX_NO_ROBOT:-0}" != 1 ]; then
   # 모터에 들어 있어도, 파일이 없는 PC 에서는 LeRobot 이 기본값으로 덮어써 버리기 때문입니다.
   export OMX_CALIBRATION_DIR="$OMX_REPO/config/calibration"
 
+  # 끝날 때 팔이 떨어지지 않게 합니다. 팔을 움직이는 스크립트가 LeRobot 을 부르기 전에 omx_park_on_exit 을 부르면,
+  # 끝나도 힘을 풀지 않게 하는 옵션(OMX_KEEP_TORQUE)이 정해지고, 스크립트가 끝날 때 park.py 가 팔을 쉬는 자세로
+  # 천천히 내린 뒤 힘을 풉니다. 쉬는 자세(config/rest_pose.yaml)가 없으면 예전처럼 끝날 때 바로 힘이 풀립니다.
+  OMX_KEEP_TORQUE=()
+  omx_park_on_exit() {
+    [ -f "$OMX_REPO/config/rest_pose.yaml" ] || return 0
+    OMX_KEEP_TORQUE=(--robot.disable_torque_on_disconnect=false)
+    trap 'python3 "$OMX_REPO/scripts/park.py" || true' EXIT
+  }
+
   # 카메라 이름(top, wrist)은 바꾸지 않습니다. MJPG 로 지정하지 않으면 어떤 카메라는 30 fps 가 나오지 않습니다.
   export OMX_CAMERAS="{ top: {type: opencv, index_or_path: '${OMX_CAM_TOP}', width: 640, height: 480, fps: 30, fourcc: MJPG}, wrist: {type: opencv, index_or_path: '${OMX_CAM_WRIST}', width: 640, height: 480, fps: 30, fourcc: MJPG}}"
 fi
