@@ -56,9 +56,15 @@ if [ "${OMX_NO_ROBOT:-0}" != 1 ]; then
   # 천천히 내린 뒤 힘을 풉니다. 쉬는 자세(config/rest_pose.yaml)가 없으면 예전처럼 끝날 때 바로 힘이 풀립니다.
   # LeRobot 의 명령은 omx_lerobot 으로 부릅니다. 시작할 때 작업용 팔이 첫 목표 자세까지 천천히 따라붙게 합니다
   # (omx_loading/soft_start.py). 속도는 OMX_SOFT_START_SPEED [도/초], 기본 30.
+  # OMX_PARK=0 이면 끝나도 힘만 유지하고 내리지 않습니다. 팔이 충전기를 쥔 채 버텨야 하는 정책 실행기
+  # (omx_loading/policy_executor.py)가 꽂기 정책 뒤와 멈출 때 씁니다. 사람이 직접 줄 때는 팔을 받칠 준비를 합니다.
   omx_lerobot() { PYTHONPATH="$OMX_REPO${PYTHONPATH:+:$PYTHONPATH}" python3 -m omx_loading.soft_start "$@"; }
   OMX_KEEP_TORQUE=()
   omx_park_on_exit() {
+    if [ "${OMX_PARK:-1}" = 0 ]; then
+      OMX_KEEP_TORQUE=(--robot.disable_torque_on_disconnect=false)
+      return 0
+    fi
     [ -f "$OMX_REPO/config/rest_pose.yaml" ] || return 0
     OMX_KEEP_TORQUE=(--robot.disable_torque_on_disconnect=false)
     trap 'python3 "$OMX_REPO/scripts/park.py" || true' EXIT
