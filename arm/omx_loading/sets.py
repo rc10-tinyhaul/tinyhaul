@@ -10,6 +10,8 @@
     python3 -m omx_loading.sets record-name NAME      기록할 데이터셋 이름 (쌍 이름을 붙임)
     python3 -m omx_loading.sets robot-name NAME       재생·추론에 쓸 이름. 다른 쌍의 것이면 멈춤
     python3 -m omx_loading.sets train-name NAME       학습할 데이터셋 이름 (로봇 없이, 있는 폴더로 찾음)
+    python3 -m omx_loading.sets merge-names NEW NAME NAME...
+                                                      합칠 때의 이름. 첫 줄은 새 이름, 다음 줄부터 합칠 데이터셋
 """
 import glob
 import os
@@ -188,6 +190,28 @@ def train_name(name, known, root):
     raise SetError(f'"{name}" 이 여러 쌍에 있습니다({", ".join(matches)}). 쌍 이름까지 적습니다.')
 
 
+def merge_names(new, names, known, root):
+    """데이터셋을 합칠 때의 이름: (새 이름, [합칠 이름]). 쌍이 다른 데이터셋은 합치지 않습니다."""
+    if len(names) < 2:
+        raise SetError('합칠 데이터셋을 둘 이상 적습니다.')
+    sources = [train_name(name, known, root) for name in names]
+    if len(set(sources)) != len(sources):
+        raise SetError('같은 데이터셋을 두 번 적었습니다.')
+    sets = {set_of(name, known) for name in sources}
+    if None in sets:
+        raise SetError('쌍 이름(_A 등)으로 끝나지 않는 데이터셋이 있어 어느 쌍의 것인지 알 수 없습니다.')
+    if len(sets) != 1:
+        raise SetError(f'쌍이 다른 데이터셋입니다({", ".join(sorted(sets))}). 두 쌍의 데이터는 섞지 않습니다.')
+    set_name = sets.pop()
+    other = set_of(new, known)
+    if other and other != set_name:
+        raise SetError(f'새 이름 "{new}" 의 쌍이 합칠 데이터셋의 쌍 {set_name} 과 다릅니다.')
+    full = with_set(new, set_name, known)
+    if full in sources or (Path(root) / full).exists():
+        raise SetError(f'"{full}" 은 이미 있습니다. 다른 이름을 씁니다.')
+    return full, sources
+
+
 # ---- 명령
 
 def main(argv):
@@ -209,6 +233,9 @@ def main(argv):
             print(robot_name(args[0], os.environ['OMX_SET'], known, allow_other))
         elif command == 'train-name':
             print(train_name(args[0], known, os.environ.get('OMX_DATA_ROOT', 'data')))
+        elif command == 'merge-names':
+            full, sources = merge_names(args[0], args[1:], known, os.environ.get('OMX_DATA_ROOT', 'data'))
+            print('\n'.join([full, *sources]))
         else:
             print(f'모르는 명령: {command}', file=sys.stderr)
             return 2
