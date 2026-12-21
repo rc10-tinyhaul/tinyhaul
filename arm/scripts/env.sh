@@ -15,10 +15,14 @@ export OMX_RESET_S="${OMX_RESET_S:-15}"
 # 작업 문장: 데이터셋과 추론에서 같아야 합니다. record.sh 와 rollout.sh 가 이름의 첫 단어로 고릅니다
 # (load_20261219_A → 싣기, act_charge_20261219_A → 충전). 정책 이름(act_, diffusion_)은 건너뜁니다.
 # 싣기 문장은 OMX 과정에서 모은 데이터와 같게 둡니다. 나머지는 [제안]입니다. 직접 정하려면 OMX_TASK 를 줍니다.
+# 충전은 꽂기(charge_plug_)와 뽑기(charge_unplug_)를 따로 모으고 정책도 따로 학습합니다. charge_ 만 쓴 이름은
+# 집기부터 놓기까지 한 번에 모은 데이터입니다(2026-12-19 까지).
 omx_task_for() {
   local name="${1#act_}"
   name="${name#diffusion_}"
   case "$name" in
+    charge_plug*)   echo "Pick up the charger and plug it into the truck" ;;
+    charge_unplug*) echo "Unplug the charger from the truck and put it back on the stand" ;;
     charge*) echo "Plug the charger into the truck and put it back" ;;
     unload*) echo "Pick the cube from the truck and place it in the bin" ;;
     sort*)   echo "Sort the cubes into the bins by colour" ;;
@@ -56,9 +60,15 @@ if [ "${OMX_NO_ROBOT:-0}" != 1 ]; then
   # 천천히 내린 뒤 힘을 풉니다. 쉬는 자세(config/rest_pose.yaml)가 없으면 예전처럼 끝날 때 바로 힘이 풀립니다.
   # LeRobot 의 명령은 omx_lerobot 으로 부릅니다. 시작할 때 작업용 팔이 첫 목표 자세까지 천천히 따라붙게 합니다
   # (omx_loading/soft_start.py). 속도는 OMX_SOFT_START_SPEED [도/초], 기본 30.
+  # OMX_PARK=0 이면 끝나도 힘만 유지하고 내리지 않습니다. 팔이 충전기를 쥔 채 버텨야 하는 정책 실행기
+  # (omx_loading/policy_executor.py)가 꽂기 정책 뒤와 멈출 때 씁니다. 사람이 직접 줄 때는 팔을 받칠 준비를 합니다.
   omx_lerobot() { PYTHONPATH="$OMX_REPO${PYTHONPATH:+:$PYTHONPATH}" python3 -m omx_loading.soft_start "$@"; }
   OMX_KEEP_TORQUE=()
   omx_park_on_exit() {
+    if [ "${OMX_PARK:-1}" = 0 ]; then
+      OMX_KEEP_TORQUE=(--robot.disable_torque_on_disconnect=false)
+      return 0
+    fi
     [ -f "$OMX_REPO/config/rest_pose.yaml" ] || return 0
     OMX_KEEP_TORQUE=(--robot.disable_torque_on_disconnect=false)
     trap 'python3 "$OMX_REPO/scripts/park.py" || true' EXIT

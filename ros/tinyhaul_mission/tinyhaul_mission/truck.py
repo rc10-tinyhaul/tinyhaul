@@ -9,7 +9,7 @@ import threading
 import yaml
 
 # 트럭 화면과 불로 보이는 표시 (기능명세 CHG-2). 실물에서 어떻게 보일지는 ros_truck.py 에 있다
-DISPLAYS = ('off', 'charging', 'need_human')
+DISPLAYS = ('off', 'charging', 'charged', 'need_human')
 
 
 class Truck:

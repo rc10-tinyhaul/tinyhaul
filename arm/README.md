@@ -11,7 +11,7 @@
 ```bash
 ./run.sh arm                  # 저장소 폴더에서. 컨테이너의 /tinyhaul/arm 으로 들어감
 python -m pytest -q           # 이 폴더의 프로그램 시험 (로봇 없이 돎)
-omx-station --place charge    # 로봇팔 제어기 (가짜 실행). 자리: load 8091, unload 8092, charge 8093
+omx-station --place charge    # 로봇팔 제어기 (가짜 실행기). 자리: load 8091, unload 8092, charge 8093
 ```
 
 | 명령 | 하는 일 | 로봇 |
@@ -25,10 +25,12 @@ omx-station --place charge    # 로봇팔 제어기 (가짜 실행). 자리: loa
 | `scripts/replay.sh`, `scripts/rollout.sh` | 재생, 추론. **팔이 움직입니다** | 필요 |
 | `python scripts/park.py` | 작업용 팔을 쉬는 자세로 천천히 내린 뒤 힘을 풂. 위 네 명령이 끝날 때 자동으로 실행됨. **팔이 움직입니다** | 필요 |
 | `python scripts/park.py --save` | 손으로 내려놓은 지금 자세를 쉬는 자세(`config/rest_pose.yaml`)로 저장. 팔을 움직이지 않음 | 필요 |
+| `python scripts/gripper.py` | 작업용 팔의 그리퍼 위치(원값)를 읽음. 팔을 움직이지 않음 | 필요 |
+| `omx-station --place <자리> --executor policy` | 로봇팔 제어기가 `config/policies.yaml`의 정책을 돌림(정책 실행기). `--dry-run`을 붙이면 팔 없이 순서만 봄. **`--dry-run` 없이는 팔이 움직입니다**. 충전의 쓰는 법은 [docs/charger.md](docs/charger.md)의 "제어기로 돌리기" | 필요 |
 | `scripts/train.sh <act\|diffusion> <데이터셋>` | 학습 | |
 | `scripts/train_trial.sh` | 공개 데이터로 학습 속도와 GPU 메모리를 잼 | |
 
-**팔을 움직이는 명령은 사람이 확인한 뒤 실행합니다.** 실행 전에 주변을 비우고, 두 팔을 쉬는 자세에 내려놓은 채 시작합니다. 팔을 움직이는 명령은 시작할 때 작업용 팔이 첫 목표 자세까지 천천히 따라붙고, 끝날 때 쉬는 자세로 천천히 내려갑니다([docs/hardware.md](docs/hardware.md)).
+**팔을 움직이는 명령은 사람이 확인한 뒤 실행합니다.** 실행 전에 주변을 비우고, 두 팔을 쉬는 자세에 내려놓은 채 시작합니다. 팔을 움직이는 명령은 시작할 때 작업용 팔이 첫 목표 자세까지 천천히 따라붙고, 끝날 때 쉬는 자세로 천천히 내려갑니다([docs/hardware.md](docs/hardware.md)). `OMX_PARK=0`을 주면 끝날 때 내리지 않고 힘만 유지합니다(정책 실행기가 씀). 이때는 팔을 받칠 준비를 합니다.
 
 ## 쌍
 
@@ -51,6 +53,7 @@ OMX 한 쌍은 작업용 팔, 조종용 팔, 카메라 두 대입니다. 어느 
 | 위치 | 내용 |
 |---|---|
 | `omx_loading/station.py` | 로봇팔 제어기(`omx-station`). 로봇팔 API([기술 요구사항](../docs/trd.md) 3.2절)를 구현. 세 자리가 `--place`만 바꿔 같이 씀 |
+| `omx_loading/policy_executor.py`, `config/policies.yaml` | 정책 실행기와 작업마다 돌릴 정책. `scripts/rollout.sh`를 따로 띄워 정책을 돌리고, 충전은 꽂기·체결 확인·충전·뽑기를 차례로 함. 자리 담당자는 `policies.yaml`에 자기 작업을 더함 |
 | `omx_loading/evaluation.py` | 평가 기록(`omx-eval`) |
 | `omx_loading/sets.py`, `config/sets.yaml` | 쌍 인식과 이름 규칙 |
 | `scripts/` | 조종, 기록, 재생, 학습, 추론 |

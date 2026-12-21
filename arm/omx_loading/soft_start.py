@@ -12,7 +12,12 @@ LeRobot 은 조종·재생·추론을 시작하는 순간 작업용 팔을 첫 �
 - 기록에는 조종용 팔의 목표가 그대로 남습니다. 따라붙는 구간이 시연에 들어가지 않게, 두 팔을 쉬는 자세에
   두고 시작합니다(그러면 제한할 것이 없습니다).
 
-SoftStart 는 LeRobot 없이 돕니다.
+이어서 돌릴 때(OMX_KEEP_CONFIG=1)는 연결할 때의 모터 설정 쓰기도 건너뜁니다. LeRobot 은 연결할 때마다 설정을
+쓰느라 전체 모터의 힘을 잠깐 끄는데, 팔이 물건을 쥔 채 버티는 중이면 그 사이에 팔이 처지고 그리퍼가 풀립니다.
+정책 실행기(policy_executor.py)가 꽂기 정책에 이어 뽑기 정책을 띄울 때 씁니다. 직전 실행이 같은 설정을 이미
+써 두었으므로 다시 쓰지 않아도 됩니다. 힘이 풀려 있는 모터가 하나라도 있으면 평소대로 설정을 씁니다.
+
+SoftStart 와 keeps_config 는 LeRobot 없이 돕니다.
 """
 import os
 import sys
@@ -21,6 +26,7 @@ import time
 # 팔 관절의 값은 한 바퀴(360°)가 -100~100 입니다(use_degrees=False, 보정 범위 0~4095)
 UNITS_PER_DEGREE = 200 / 360
 LIMITED = ('shoulder_pan.pos', 'shoulder_lift.pos', 'elbow_flex.pos', 'wrist_flex.pos', 'wrist_roll.pos')
+KEEP_CONFIG_ENV = 'OMX_KEEP_CONFIG'
 COMMANDS = ('lerobot-teleoperate', 'lerobot-record', 'lerobot-replay', 'lerobot-rollout')
 
 
@@ -61,6 +67,14 @@ class SoftStart:
         return {**goal, **self.command}
 
 
+def keeps_config(flag, torque):
+    """연결할 때 모터 설정 쓰기를 건너뛸지. flag 는 OMX_KEEP_CONFIG 의 값, torque 는 {모터: Torque_Enable}.
+
+    이어서 돌리라고 했고(flag 가 '1') 모든 모터에 힘이 들어가 있을 때만 건너뜁니다.
+    """
+    return flag == '1' and bool(torque) and all(torque.values())
+
+
 def install(speed_deg_s):
     """작업용 팔(OmxFollower)이 명령을 보낼 때 SoftStart 를 거치게 합니다."""
     from lerobot.robots.omx_follower import OmxFollower
@@ -82,6 +96,20 @@ def install(speed_deg_s):
         return send(self, limited)
 
     OmxFollower.send_action = send_action
+
+    configure = OmxFollower.configure
+
+    def keep_or_configure(self):
+        flag = os.environ.get(KEEP_CONFIG_ENV)
+        if flag == '1':
+            torque = self.bus.sync_read('Torque_Enable', normalize=False)
+            if keeps_config(flag, torque):
+                print('[이어서 시작] 팔이 버티는 중이라 모터 설정을 다시 쓰지 않습니다(힘을 끄지 않음).', flush=True)
+                return None
+            print('[이어서 시작] 힘이 풀린 모터가 있어 평소대로 설정을 씁니다.', flush=True)
+        return configure(self)
+
+    OmxFollower.configure = keep_or_configure
 
 
 def main(argv):

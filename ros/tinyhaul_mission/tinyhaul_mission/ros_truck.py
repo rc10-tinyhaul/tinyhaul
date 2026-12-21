@@ -33,7 +33,8 @@ except ImportError:                        # 이미지에 pinky_interfaces 가 �
 # 표시 -> (화면 표정, LED 색). 표정 이름은 pinky_emotion 의 그림 파일 이름이다
 DISPLAY = {
     'off': ('basic', None),
-    'charging': ('happy', (0, 255, 0)),
+    'charging': ('happy', (255, 160, 0)),       # 충전 중: 주황
+    'charged': ('fun', (0, 255, 0)),            # 충전 완료(뽑는 중): 초록
     'need_human': ('sad', (255, 0, 0)),
 }
 SUCCEEDED, CANCELED = 4, 5                 # action_msgs/GoalStatus

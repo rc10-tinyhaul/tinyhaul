@@ -2,19 +2,25 @@
 
 최종 프로젝트(tinyhaul)의 로봇팔 API 를 그대로 구현한다 (docs/trd.md 3.2절).
 POST /<작업 종류> 로 작업을 시작하고, GET /state 로 상태를 묻고, POST /stop 으로 멈춘다.
+POST /signal 은 충전의 체결 신호를 실행기에 넘긴다.
 
     omx-station --place load      적재소: /sort, /load (포트 8091)
     omx-station --place unload    하역장: /unload      (포트 8092)
     omx-station --place charge    충전소: /charge      (포트 8093)
 
-실제로 팔을 움직이는 부분은 "실행기"로 따로 둔다. 지금은 가짜 실행기만 있고,
-정해진 동작 재생과 정책 실행은 장비로 확인한 뒤에 더한다.
+실제로 팔을 움직이는 부분은 "실행기"로 따로 둔다.
+
+    --executor fake               가짜 실행기(기본). 팔 없이 몇 초 뒤 정해진 결과
+    --executor policy             정책 실행기(policy_executor.py). config/policies.yaml 의 정책을 돌린다. **팔이 움직입니다**
+    --executor policy --dry-run   정책 실행기의 순서만 본다. 정책 대신 그 시간만큼 기다리고 팔을 움직이지 않는다
 """
 import argparse
 import json
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+from .policy_executor import POLICIES_FILE, DryRunCommands, ExecutorError, PolicyExecutor, load_policies
 
 # 자리마다 받는 작업 종류와 포트 (docs/trd.md 3.2절)
 PLACES = {
@@ -23,10 +29,13 @@ PLACES = {
     'charge': (('charge',), 8093),
 }
 
-# 작업 중의 단계(/state 의 phase). 임무 관리자는 충전의 holding(꽂고 유지) 동안 트럭에 충전을 표시한다.
+# 작업 중의 단계(/state 의 phase). docs/trd.md 3.2절.
+#   inserting  집어서 꽂기 (꽂기 정책)       confirming  체결 신호를 기다림
+#   holding    충전 (팔은 쥔 채 버팀)       removing    뽑아서 거치대에 놓기 (뽑기 정책)
+# 임무 관리자는 holding 에 충전 중, 그 뒤 removing 에 충전 완료를 트럭에 표시한다.
 # 단계가 정해지지 않은 작업은 phase 가 null 이다.
 PHASES = {
-    'charge': ('picking', 'inserting', 'holding', 'removing', 'placing'),
+    'charge': ('inserting', 'confirming', 'holding', 'removing'),
 }
 
 
@@ -105,7 +114,8 @@ class Station:
         try:
             result = self.executor.run(kind, request, self._stop,
                                        lambda phase: self._set_phase(job, phase))
-        except Exception:  # 실행기의 어떤 오류든 상태로 알리고, 사람이 보게 한다
+        except Exception as error:  # 실행기의 어떤 오류든 상태로 알리고, 사람이 보게 한다
+            print(f'[제어기] {kind} {job} 오류: {error}', flush=True)
             result = 'error'
         with self._lock:
             if self.job != job:
@@ -117,6 +127,18 @@ class Station:
             else:
                 self.state, self.result, self.phase = 'idle', result, None
                 self.clear = result != 'need_human'
+
+    def signal(self, body):
+        """체결 신호를 실행기에 넘긴다. 실행기가 기다리는 중이라 받았으면 True.
+
+        본문이 틀리면 ValueError. 신호를 받지 않는 실행기(가짜)는 늘 False.
+        """
+        handler = getattr(self.executor, 'signal', None)
+        if handler is None:
+            if not isinstance(body, dict) or body.get('plug') not in ('ok', 'failed'):
+                raise ValueError('본문은 {"plug": "ok"} 또는 {"plug": "failed"} 입니다.')
+            return False
+        return bool(handler(body))
 
     def stop(self):
         self._stop.set()
@@ -178,6 +200,13 @@ def make_handler(station):
                     self._send(200, {'job': job})
             elif self.path == '/stop':
                 self._send(200, station.stop())
+            elif self.path == '/signal':
+                try:
+                    accepted = station.signal(self._body())
+                except ValueError as error:
+                    self._send(400, {'error': str(error)})
+                    return
+                self._send(200, {'accepted': accepted, 'phase': station.snapshot()['phase']})
             else:
                 self._send(404, {'error': 'not found'})
 
@@ -197,17 +226,38 @@ def main(argv=None):
                         help='자리. 받는 작업 종류와 기본 포트가 정해진다 (load 8091, unload 8092, charge 8093)')
     parser.add_argument('--port', type=int, help='포트. 비우면 자리의 기본 포트')
     parser.add_argument('--host', default='0.0.0.0')
-    parser.add_argument('--executor', choices=['fake'], default='fake',
-                        help='팔을 움직이는 방식. 지금은 fake(팔 없이 몇 초 뒤 성공)만 있다')
+    parser.add_argument('--executor', choices=['fake', 'policy'], default='fake',
+                        help='팔을 움직이는 방식. fake: 팔 없이 몇 초 뒤 정해진 결과. '
+                             'policy: --policies 의 정책을 돌림(팔이 움직입니다)')
     parser.add_argument('--fake-seconds', type=float, default=2.0)
     parser.add_argument('--fake-result', choices=['ok', 'failed', 'need_human'], default='ok')
+    parser.add_argument('--policies', default=POLICIES_FILE, help='정책 실행기의 설정 (기본 config/policies.yaml)')
+    parser.add_argument('--dry-run', action='store_true',
+                        help='정책 실행기의 순서만 봄. 정책 대신 그 시간만큼 기다리고 팔을 움직이지 않음')
     args = parser.parse_args(argv)
     kinds, port = PLACES[args.place]
     port = args.port or port
-    station = Station(FakeExecutor(args.fake_seconds, args.fake_result), kinds)
+    if args.executor == 'policy':
+        try:
+            policies = load_policies(args.policies)
+        except (OSError, ExecutorError) as error:
+            parser.error(str(error))
+        missing = [kind for kind in kinds if kind not in policies]
+        if missing:
+            print(f"{args.policies} 에 {', '.join(missing)} 가 없습니다. 그 요청은 error 로 끝납니다.", flush=True)
+        # 순서만 볼 때는 그리퍼를 늘 열림으로 낸다(기준값보다 하나 크게 또는 작게)
+        commands = None
+        if args.dry_run:
+            spec = policies.get(kinds[0], {})
+            above, below = spec.get('gripper_open_above'), spec.get('gripper_open_below')
+            commands = DryRunCommands(above + 1 if above is not None else (below - 1 if below is not None else 0))
+        executor = PolicyExecutor(policies, commands)
+    else:
+        executor = FakeExecutor(args.fake_seconds, args.fake_result)
+    station = Station(executor, kinds)
     server = serve(station, args.host, port)
     print(f"로봇팔 제어기 ({args.place}): http://{args.host}:{port} "
-          f"/{', /'.join(kinds)} (실행기 {args.executor})", flush=True)
+          f"/{', /'.join(kinds)} (실행기 {args.executor}{' dry-run' if args.dry_run else ''})", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

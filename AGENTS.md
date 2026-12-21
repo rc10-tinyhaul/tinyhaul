@@ -26,7 +26,7 @@ scripts/check.sh            # 호스트에서. 컨테이너에서 빌드하고 �
 - 컨테이너는 호스트와 네트워크를 공유하지 않습니다. 호스트의 `ros2` 명령으로는 시뮬레이션 토픽이 보이지 않습니다. 실물 트럭용은 `TINYHAUL_NETWORK=host ./run.sh`이고, 이 모드에서는 시뮬레이션을 띄우지 않습니다.
 - 파이썬 가상환경이 켜진 셸에서는 colcon 빌드가 실패합니다. 컨테이너 안에서 빌드합니다.
 - 로봇팔 쪽은 `./run.sh arm`으로 들어가 `/tinyhaul/arm`에서 `python -m pytest -q`로 확인합니다. 명령은 [arm/README.md](arm/README.md)에 있습니다. `arm/omx_loading/`은 LeRobot 없이 시험이 돌게 유지합니다.
-- **`arm/scripts/`의 `teleop.sh`, `record.sh`, `replay.sh`, `rollout.sh`, `park.py`(`--save` 없이)는 팔을 움직입니다.** 스크립트를 시험할 때 그대로 실행하지 않습니다.
+- **`arm/scripts/`의 `teleop.sh`, `record.sh`, `replay.sh`, `rollout.sh`, `park.py`(`--save` 없이)와 `omx-station --executor policy`(`--dry-run` 없이)는 팔을 움직입니다.** 스크립트를 시험할 때 그대로 실행하지 않습니다. 정책 실행기의 순서는 `--dry-run`이나 가짜 명령(`arm/tests/test_policy_executor.py`)으로 봅니다.
 - LeRobot이나 ROS 패키지의 버전은 `scripts/setup_lerobot.sh`, `docker/arm/constraints.txt`, `tinyhaul.repos`에서만 바꿉니다.
 
 ## 문서

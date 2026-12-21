@@ -38,6 +38,23 @@ ros2 run tinyhaul_mission mission_cmd state
 
 상태가 `at_charge → charging → released`로 가고, 기록 파일에 단계마다 한 줄씩 남습니다. 제어기를 `--fake-result failed`로 띄우면 `released`(충전 없이 출발), `need_human`이면 `need_human`에서 멈춥니다. 멈춘 트럭은 `mission_cmd ack pinky1`로 풉니다.
 
+### 정책 실행기로 충전 한 번
+
+충전소 제어기를 정책 실행기로 띄우면 팔의 단계가 `inserting → confirming → holding → removing`으로 가고, 트럭 표시가 충전 중 → 완료 → 끔으로 바뀝니다. 터미널 2·3은 위와 같습니다.
+
+```bash
+./run.sh arm                                      # 터미널 1: 충전소 제어기
+omx-station --place charge --executor policy --dry-run   # 팔 없이 순서만 (정책 대신 그 시간만큼 기다림)
+omx-station --place charge --executor policy             # 실물 정책. 팔이 움직입니다 (사람이 확인한 뒤)
+
+./run.sh arm                                      # 다른 터미널: 체결 확인(confirming) 중에 체결 신호를 보내 보기
+curl -X POST localhost:8093/signal -d '{"plug": "failed"}'
+```
+
+- 신호를 보내지 않으면 5초 뒤 체결로 보고 충전합니다. 실패 신호를 보내면 충전 없이 뽑고 `failed`라 트럭은 충전 없이 출발합니다(`released`).
+- 끝날 때 팔이 충전기를 쥐고 있으면 제어기가 `need_human`을 알려 트럭이 멈춰 있습니다.
+- 정책 이름과 시간은 `arm/config/policies.yaml`, 실물에서 돌리는 순서는 [충전기 문서](../../arm/docs/charger.md)의 "제어기로 돌리기"에 있습니다.
+
 ### 시뮬레이션에서 (Nav2 트럭)
 
 ```bash
@@ -92,7 +109,7 @@ stateDiagram-v2
     need_human --> idle: ack
 ```
 
-팔의 단계(`/state`의 `phase`)가 `holding`(꽂고 유지)인 동안 트럭에 충전 표시를 켭니다. 실물 트럭에서는 Pinky의 화면 표정과 LED(`pinky_pro`의 `set_emotion`, `set_led` 서비스)로 보이고, 서비스가 없으면(시뮬레이션) 기록만 남깁니다. 실물에서 뜨는지는 아직 확인하지 않았습니다 `[확인 필요]`.
+팔의 단계(`/state`의 `phase`)를 보고 트럭에 표시합니다: `holding`(충전)이면 충전 중, 그 뒤 `removing`(뽑기)이면 충전 완료, 끝나면 끔. 체결에 실패해 `holding` 없이 뽑으면 아무것도 켜지 않습니다. 표정과 색은 [기술 요구사항](../../docs/trd.md) 3.4절에 있습니다. 실물 트럭에서는 Pinky의 화면 표정과 LED(`pinky_pro`의 `set_emotion`, `set_led` 서비스)로 보이고, 서비스가 없으면(시뮬레이션) 기록만 남깁니다. 실물에서 뜨는지는 아직 확인하지 않았습니다 `[확인 필요]`.
 
 ## 파일
 

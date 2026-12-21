@@ -2,7 +2,7 @@
 
 from tinyhaul_mission.arm_client import ArmError
 
-CHARGE_PHASES = ('picking', 'inserting', 'holding', 'removing', 'placing')
+CHARGE_PHASES = ('inserting', 'confirming', 'holding', 'removing')
 
 
 class Clock:
