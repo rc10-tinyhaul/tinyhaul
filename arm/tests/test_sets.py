@@ -115,3 +115,24 @@ def test_repo_sets_file_is_valid():
     for cfg in sets.values():
         if cfg:
             assert {'follower_board', 'leader_board', 'cameras'} <= set(cfg)
+
+
+def test_merge_names(tmp_path):
+    known = {'A', 'B'}
+    for name in ('charge_plug_20261226_A', 'charge_plug_20261228_A', 'charge_plug_20261226_B', 'old.data'):
+        (tmp_path / name).mkdir()
+    # 쌍 이름을 빼도 폴더로 찾고, 새 이름에는 같은 쌍을 붙인다
+    assert s.merge_names('charge_plug_all', ['charge_plug_20261228', 'charge_plug_20261226_A'], known, tmp_path) == \
+        ('charge_plug_all_A', ['charge_plug_20261228_A', 'charge_plug_20261226_A'])
+    with pytest.raises(s.SetError, match='쌍이 다른'):
+        s.merge_names('x', ['charge_plug_20261228_A', 'charge_plug_20261226_B'], known, tmp_path)
+    with pytest.raises(s.SetError, match='새 이름'):
+        s.merge_names('x_B', ['charge_plug_20261228_A', 'charge_plug_20261226_A'], known, tmp_path)
+    with pytest.raises(s.SetError, match='이미 있습니다'):
+        s.merge_names('charge_plug_20261226', ['charge_plug_20261228_A', 'charge_plug_20261226_A'], known, tmp_path)
+    with pytest.raises(s.SetError, match='둘 이상'):
+        s.merge_names('x', ['charge_plug_20261228_A'], known, tmp_path)
+    with pytest.raises(s.SetError, match='두 번'):
+        s.merge_names('x', ['charge_plug_20261228_A', 'charge_plug_20261228'], known, tmp_path)
+    with pytest.raises(s.SetError, match='어느 쌍'):
+        s.merge_names('x', ['charge_plug_20261228_A', 'old.data'], known, tmp_path)

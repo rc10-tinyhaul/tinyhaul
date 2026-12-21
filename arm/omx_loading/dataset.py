@@ -5,10 +5,16 @@ LeRobot 은 같은 이름의 폴더가 있으면 기록을 시작하지 않고 �
 
     python3 -m omx_loading.dataset state ROOT        new | empty | unknown | <시연 수>
     python3 -m omx_loading.dataset set-aside ROOT    폴더를 ROOT.old-<시각> 으로 옮기고 그 경로를 알림
+    python3 -m omx_loading.dataset steps ROOT [에폭] [배치]
+                                                     학습 스텝 수와 저장 간격을 "스텝 간격 프레임" 으로 알림
+
+scripts/train.sh 는 --steps 를 받지 않았을 때 steps 로 데이터셋 크기에 맞는 값을 정합니다. LeRobot 의 기본값은
+데이터셋 크기와 상관없이 100,000 스텝이라, 시연 50개에는 몇 배나 깁니다.
 
 LeRobot 없이 돕니다.
 """
 import json
+import math
 import os
 import sys
 import time
@@ -40,7 +46,38 @@ def set_aside(root, now=None):
     return target
 
 
+def frames(root):
+    """데이터셋의 전체 프레임 수. 읽지 못하면 None."""
+    try:
+        with open(os.path.join(root, 'meta', 'info.json'), encoding='utf-8') as f:
+            count = int(json.load(f)['total_frames'])
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    return count if count > 0 else None
+
+
+def steps(total_frames, epochs=5, batch=8, saves=4):
+    """(학습 스텝 수, 저장 간격). 스텝 = 에폭 × 프레임 ÷ 배치, 100 단위로 올림. 저장은 saves 번."""
+    count = max(100, math.ceil(epochs * total_frames / batch / 100) * 100)
+    return count, max(1, count // saves)
+
+
 def main(argv):
+    if argv and argv[0] == 'steps' and 2 <= len(argv) <= 4:
+        try:
+            epochs = float(argv[2]) if len(argv) > 2 else 5
+            batch = int(argv[3]) if len(argv) > 3 else 8
+            assert epochs > 0 and batch > 0
+        except (ValueError, AssertionError):
+            print('에폭과 배치는 0보다 큰 수입니다.', file=sys.stderr)
+            return 2
+        total = frames(argv[1])
+        if total is None:
+            print(f'{argv[1]} 의 프레임 수를 읽지 못했습니다(meta/info.json).', file=sys.stderr)
+            return 1
+        count, save = steps(total, epochs, batch)
+        print(count, save, total)
+        return 0
     if len(argv) != 2 or argv[0] not in ('state', 'set-aside'):
         print(__doc__, file=sys.stderr)
         return 2

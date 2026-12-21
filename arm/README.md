@@ -27,7 +27,8 @@ omx-station --place charge    # 로봇팔 제어기 (가짜 실행기). 자리: 
 | `python scripts/park.py --save` | 손으로 내려놓은 지금 자세를 쉬는 자세(`config/rest_pose.yaml`)로 저장. 팔을 움직이지 않음 | 필요 |
 | `python scripts/gripper.py` | 작업용 팔의 그리퍼 위치(원값)를 읽음. 팔을 움직이지 않음 | 필요 |
 | `omx-station --place <자리> --executor policy` | 로봇팔 제어기가 `config/policies.yaml`의 정책을 돌림(정책 실행기). `--dry-run`을 붙이면 팔 없이 순서만 봄. **`--dry-run` 없이는 팔이 움직입니다**. 충전의 쓰는 법은 [docs/charger.md](docs/charger.md)의 "제어기로 돌리기" | 필요 |
-| `scripts/train.sh <act\|diffusion> <데이터셋>` | 학습 | |
+| `scripts/train.sh <act\|diffusion> <데이터셋>` | 학습. `--steps`를 주지 않으면 데이터셋 크기에 맞춰 5 에폭으로 정함 | |
+| `scripts/merge.sh <새 이름> <데이터셋> <데이터셋>…` | 같은 쌍의 데이터셋을 하나로 합침(더 모은 시연으로 다시 학습할 때). 원래 것은 그대로 둠 | |
 | `scripts/train_trial.sh` | 공개 데이터로 학습 속도와 GPU 메모리를 잼 | |
 
 **팔을 움직이는 명령은 사람이 확인한 뒤 실행합니다.** 실행 전에 주변을 비우고, 두 팔을 쉬는 자세에 내려놓은 채 시작합니다. 팔을 움직이는 명령은 시작할 때 작업용 팔이 첫 목표 자세까지 천천히 따라붙고, 끝날 때 쉬는 자세로 천천히 내려갑니다([docs/hardware.md](docs/hardware.md)). `OMX_PARK=0`을 주면 끝날 때 내리지 않고 힘만 유지합니다(정책 실행기가 씀). 이때는 팔을 받칠 준비를 합니다.
