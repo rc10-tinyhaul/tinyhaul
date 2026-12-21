@@ -92,7 +92,7 @@ stateDiagram-v2
     need_human --> idle: ack
 ```
 
-팔의 단계(`/state`의 `phase`)가 `holding`(꽂고 유지)인 동안 트럭에 충전 표시를 켭니다. 실물 트럭에서는 Pinky의 화면 표정과 LED(`pinky_pro`의 `set_emotion`, `set_led` 서비스)로 보이고, 서비스가 없으면(시뮬레이션) 기록만 남깁니다. 실물에서 뜨는지는 아직 확인하지 않았습니다 `[확인 필요]`.
+팔의 단계(`/state`의 `phase`)를 보고 트럭에 표시합니다: `holding`(충전)이면 충전 중, 그 뒤 `removing`(뽑기)이면 충전 완료, 끝나면 끔. 체결에 실패해 `holding` 없이 뽑으면 아무것도 켜지 않습니다. 표정과 색은 [기술 요구사항](../../docs/trd.md) 3.4절에 있습니다. 실물 트럭에서는 Pinky의 화면 표정과 LED(`pinky_pro`의 `set_emotion`, `set_led` 서비스)로 보이고, 서비스가 없으면(시뮬레이션) 기록만 남깁니다. 실물에서 뜨는지는 아직 확인하지 않았습니다 `[확인 필요]`.
 
 ## 파일
 

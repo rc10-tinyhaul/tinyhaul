@@ -39,9 +39,9 @@ def test_ok_goes_requests_shows_and_releases():
     outcome, truck, record, changes = run(arm)
     assert outcome.result == 'ok' and outcome.job == 'j-1'
     assert arm.requests == [('charge', {'truck': 'pinky1'})]
-    # 보냄 -> 충전 표시(유지 중) -> 표시 끔 -> 출발 허용
-    assert kinds(truck) == ['go', 'show', 'show', 'release']
-    assert [d for _, w, d in truck.events if w == 'show'] == ['charging', 'off']
+    # 보냄 -> 충전 중 -> 충전 완료(뽑는 중) -> 표시 끔 -> 출발 허용
+    assert kinds(truck) == ['go', 'show', 'show', 'show', 'release']
+    assert [d for _, w, d in truck.events if w == 'show'] == ['charging', 'charged', 'off']
     states = [c['state'] for c in changes]
     assert states[0] == 'to_charge' and 'at_charge' in states and 'charging' in states
     assert states[-1] == 'released' and changes[-1]['result'] == 'ok'
@@ -55,6 +55,23 @@ def test_failed_charge_still_releases_without_charging():
     assert kinds(truck)[-1] == 'release'
     assert changes[-1]['state'] == 'released' and changes[-1]['note'].startswith('충전 없이 출발')
     assert record.lines[-1] == {**record.lines[-1], 'step': 'charge', 'result': 'failed'}
+
+
+def test_failed_plug_shows_nothing_and_releases():
+    """체결 실패 신호: 팔이 holding 없이 뽑기로 가면 충전 중도 완료도 표시하지 않는다."""
+    arm = FakeArm('failed', phases=('inserting', 'confirming', 'removing'))
+    outcome, truck, _, changes = run(arm)
+    assert outcome.result == 'failed'
+    assert [d for _, w, d in truck.events if w == 'show'] == []
+    assert kinds(truck)[-1] == 'release' and changes[-1]['state'] == 'released'
+
+
+def test_stop_while_charged_turns_the_display_to_need_human():
+    arm = FakeArm(result='ok', phases=('inserting', 'confirming', 'holding', 'removing'))
+    arm.result = None                               # 뽑는 중에 끝나지 않음 -> 시간 제한
+    outcome, truck, _, _ = run(arm)
+    assert outcome.result == 'need_human'
+    assert [d for _, w, d in truck.events if w == 'show'] == ['charging', 'charged', 'need_human']
 
 
 def test_arm_need_human_holds_the_truck():
@@ -99,7 +116,7 @@ def test_request_is_sent_only_after_the_person_says_stopped():
     truck.stopped = stopped
     arm.on_request = lambda: truck.events.append(('pinky1', 'request', None))
     ChargeTask(truck, arm, Record(), STATION, clock=clock, sleep=clock.sleep).run('pinky1', go=False)
-    assert kinds(truck) == ['mark_stopped', 'request', 'show', 'show', 'release']
+    assert kinds(truck) == ['mark_stopped', 'request', 'show', 'show', 'show', 'release']
 
 
 def test_release_only_after_clear():

@@ -7,7 +7,8 @@
 
     to_charge   충전 자리로 가는 중 (go=False 로 부르면 건너뜀)
     at_charge   도착. 정차 구역 안에 멈췄는지 확인하는 중
-    charging    충전소 팔이 일하는 중. 팔의 단계가 holding(꽂고 유지)일 때 트럭에 충전 표시를 켠다
+    charging    충전소 팔이 일하는 중. 팔의 단계가 holding(충전)이면 트럭에 충전 중, 그 뒤 removing(뽑기)이면
+                충전 완료를 표시한다. 체결에 실패해 holding 없이 removing 으로 가면 표시하지 않는다
     released    출발 허용. 충전에 실패했어도(failed) 충전 없이 출발을 허용한다 (CHG-4).
                 트럭은 다음 이동 명령을 받을 때까지 자리에 그대로 있으므로 자리를 계속 차지한다
     need_human  사람이 봐야 함. 트럭을 출발시키지 않는다. 사람이 확인하면(ack) idle 로 돌아간다
@@ -21,7 +22,8 @@ import time
 from .station_step import FAILED, NEED_HUMAN, OK, Outcome, StationStep
 
 STATES = ('idle', 'to_charge', 'at_charge', 'charging', 'released', 'need_human')
-HOLD_PHASE = 'holding'          # 로봇팔 제어기의 /state phase 중 충전 표시를 켜는 단계
+HOLD_PHASE = 'holding'          # 로봇팔 제어기의 /state phase 중 충전 중을 표시하는 단계
+DONE_PHASE = 'removing'         # 충전한 뒤(holding 을 지난 뒤) 이 단계면 충전 완료를 표시한다
 # 충전 자리를 차지한 것으로 보는 상태. need_human 과 released 인 트럭도 자리에 서 있다.
 # 다른 곳으로 이동을 시작하면(상태의 place 가 바뀜) 자리가 풀린다
 OCCUPYING = ('to_charge', 'at_charge', 'charging', 'need_human', 'released')
@@ -57,7 +59,7 @@ class ChargeTask:
         place = self.station['place']
         info = {'state': 'idle', 'place': place, 'step': None, 'phase': None, 'job': None,
                 'result': None, 'note': ''}
-        shown = {'display': 'off'}
+        shown = {'display': 'off', 'held': False}
 
         def change(**values):
             info.update(values)
@@ -86,7 +88,14 @@ class ChargeTask:
         def on_arm(state):
             if state.get('phase') != info['phase'] or state.get('job') != info['job']:
                 change(phase=state.get('phase'), job=state.get('job'))
-            show('charging' if state.get('phase') == HOLD_PHASE else 'off')
+            phase = state.get('phase')
+            if phase == HOLD_PHASE:
+                shown['held'] = True
+                show('charging')
+            elif phase == DONE_PHASE and shown['held']:
+                show('charged')
+            else:
+                show('off')
 
         step = StationStep(place, self.station['kind'], self.arm, self.truck, self.record,
                            timeout=float(self.station['timeout']),
