@@ -39,7 +39,7 @@ OMX와 LeRobot에 대해 공식 문서에서 확인한 내용과 3차 프로젝�
 - 조종이나 추론 명령을 실행하면 팔이 바로 움직입니다. 실행 전에 주변을 비웁니다 `[문서]`.
 - 모터는 과부하, 과열(70 °C), 전압 이상이 생기면 스스로 힘을 끕니다. 다시 켜려면 전원을 껐다 켜야 하고, 과열 뒤에는 20분 이상 식히라고 되어 있습니다 `[문서]`.
 - 그리퍼는 전류를 제한하는 방식으로 쥡니다 `[문서]`. 화물을 오래 쥐고 있으면 과부하로 꺼질 수 있으니, 시연에서 쥐고 멈춰 있는 시간을 짧게 합니다 `[추정]`.
-- 연결을 끊으면 힘이 풀립니다 `[문서]`. 팔이 처질 수 있으므로 끄기 전에 손으로 받치거나 내려놓습니다 `[추정]`.
+- 연결을 끊으면 힘이 풀립니다 `[문서]`. 그대로 두면 떠 있던 팔이 떨어지므로, 우리 스크립트는 끝날 때 팔을 쉬는 자세로 내린 뒤 힘을 풉니다(아래 "조종을 시작하기 전"의 주의할 점).
 - 전원이 켜진 채로 케이블을 꽂거나 빼지 않습니다 `[문서]`.
 
 ## 3. 연결과 쌍
@@ -69,7 +69,9 @@ python scripts/check_arms.py
 | 오류 | 없음 | 없음 |
 | 모터에 저장된 보정값 | LeRobot이 연결할 때 쓰는 기본값과 같음 | 같음 (그리퍼만 방향 반대, 기준점 100) |
 
-LeRobot은 연결할 때 보정값이 다르면 기본값을 모터에 씁니다. 지금은 값이 같아서 바뀌는 것이 없습니다.
+LeRobot은 연결할 때 모터의 보정값이 보정 파일과 다르면(파일이 없으면) 기본값을 모터에 씁니다. 그래서 보정 파일을 PC의 캐시가 아니라 저장소의 `config/calibration/`에 두고, 스크립트가 그 파일을 쓰게 했습니다. 어느 PC에서나 같은 보정이 됩니다.
+
+**쌍 A의 조종용 팔은 손목 돌림(wrist_roll)의 기준값이 1024입니다** (2026-12-19) `[실물]`. 그리퍼가 손목 모터에 한 칸(90°) 돌아간 채 끼워져 있어, 두 팔이 겉으로 같은 자세일 때 손목 값이 1024(90°) 달랐습니다. 그대로 조종하면 조종용은 위아래로, 작업용은 좌우로 닫힙니다. 모터의 Homing_Offset과 `config/calibration/omx_leader_A.json`에 1024를 넣어 메웠습니다. 조립을 바로잡으면 두 곳 모두 0으로 되돌립니다.
 
 ### 두 쌍과 여러 PC
 
@@ -84,9 +86,9 @@ OMX는 쌍마다 이름(A, B, …)이 있고, 어느 PC에 어느 쌍을 꽂아�
 
 | 이름 | 규칙 | 예 |
 |---|---|---|
-| 데이터셋 | `record.sh`가 끝에 쌍 이름을 붙임 | `load_easy_mon1` → `load_easy_mon1_A` |
-| 학습 | `<정책>_<데이터셋>`이라 쌍 이름이 끝에 남음 | `act_load_easy_mon1_A` |
-| 로봇 이름 | 쌍마다 다름. LeRobot이 이 이름으로 보정 파일을 저장 | `omx_follower_A` |
+| 데이터셋 | `record.sh`가 끝에 쌍 이름을 붙임 | `load_20261219` → `load_20261219_A` |
+| 학습 | `<정책>_<데이터셋>`이라 쌍 이름이 끝에 남음 | `act_load_20261219_A` |
+| 로봇 이름 | 쌍마다 다름. 보정 파일 `config/calibration/<로봇 이름>.json`의 이름 | `omx_follower_A` |
 
 - `replay.sh`, `rollout.sh`는 이름의 쌍과 꽂힌 쌍이 다르면 실행 전에 멈춥니다. 일부러 다른 쌍에서 돌려 볼 때만 `--allow-other-set`을 붙입니다.
 - `record.sh`는 다른 쌍의 이름으로 기록하지 않습니다.
@@ -98,7 +100,7 @@ OMX는 쌍마다 이름(A, B, …)이 있고, 어느 PC에 어느 쌍을 꽂아�
 python scripts/register_set.py
 ```
 
-팔은 움직이지 않습니다. 모터 번호로 두 팔의 보드를 찾고, 카메라마다 사진을 찍어 보여 준 뒤 전체(`top`)와 손목(`wrist`)을 고르게 하고 `config/sets.yaml`에 적습니다. 이어서 `camera_setup.py --check`로 노출을 맞춰 같은 파일에 적고, **커밋해 올리면** 다른 PC들도 그 쌍을 알아봅니다.
+팔은 움직이지 않습니다. 모터 번호로 두 팔의 보드를 찾고, 카메라마다 사진을 찍어 보여 준 뒤 전체(`top`)와 손목(`wrist`)을 고르게 하고 `config/sets.yaml`에 적습니다. 이어서 `camera_setup.py --check`로 노출을 맞춰 같은 파일에 적고, **커밋해 올리면** 다른 PC들도 그 쌍을 알아봅니다. 처음 조종하면 LeRobot이 기본 보정 파일 두 개를 `config/calibration/`에 만드니 그것도 함께 커밋합니다.
 
 한 쌍의 카메라 두 대가 같은 기종이라 `/dev/v4l/by-id` 이름이 같으면 구분할 수 없습니다. 그때는 한 대를 다른 기종으로 바꿉니다.
 
@@ -114,11 +116,18 @@ python scripts/register_set.py
 
 **조종을 시작하면 작업용 팔이 조종용 팔의 자세로 곧바로 움직입니다.** 두 팔의 자세가 다르면 작업용 팔이 순간적으로 크게 돕니다. 처음 연결했을 때 어깨 회전이 116° 달랐습니다 `[실물]`.
 
+그래서 우리 스크립트는 **작업용 팔이 첫 목표 자세에 다다를 때까지만 속도를 제한합니다**(`omx_loading/soft_start.py`, 관절마다 초당 30° 이하, `OMX_SOFT_START_SPEED`로 바꿈). 다다른 뒤에는 목표를 그대로 따라가므로 평소 조종은 느려지지 않습니다. 조종, 기록, 재생, 추론 모두에 적용됩니다. 두 팔의 자세를 따로 맞출 필요가 없습니다.
+
+- 시작 전에 자세를 미리 맞추는 방식은 쓰지 않습니다. LeRobot이 카메라를 여는 데 3초쯤 걸려 `[실물]`, 그 사이 조종용 팔이 움직이면 맞춘 것이 소용없었습니다.
+- 기록에는 조종용 팔의 목표가 그대로 남습니다. 따라붙는 구간이 시연에 들어가지 않게, **두 팔을 모두 쉬는 자세에 내려놓고 시작합니다.** 그러면 제한할 것이 없습니다.
+- 그리퍼는 제한하지 않습니다(전류 제한이 걸려 있어 세게 물지 않습니다).
+- LeRobot의 명령(`lerobot-teleoperate` 등)을 직접 부르면 이 제한이 걸리지 않습니다. `scripts/`의 스크립트로 실행합니다.
+
+두 팔의 차이를 눈으로 보려면 아래 명령을 씁니다. 관절마다 차이가 도 단위로 계속 나오고, 모든 관절이 ±5° 안이면 "맞음"이 나옵니다.
+
 ```bash
 python scripts/check_arms.py --align
 ```
-
-관절마다 두 팔의 차이가 도 단위로 계속 나옵니다. 조종용 팔을 손으로 움직여 모든 관절이 ±5° 안에 들어 "맞음"이 나오면 Ctrl+C로 끝내고 조종을 시작합니다. 그리퍼는 비교하지 않습니다(전류 제한이 걸려 있어 세게 물지 않습니다).
 
 ### 바닥 회전이 범위를 넘으면 (첫 연결 때 과부하의 원인)
 
@@ -128,8 +137,10 @@ python scripts/check_arms.py --align
 - 범위 밖 값은 그 팔의 전원을 다시 넣으면 0~4095로 돌아옵니다. 조종용 팔은 USB가 전원이라 **조종용 팔의 USB를 뽑았다 꽂습니다**(작업용 팔이나 허브가 아닙니다).
 - **두 팔의 바닥 회전 값이 2048 근처일 때가 정면입니다.** 이 자세에서 전원을 넣으면 좌우로 180°씩 여유가 있어 기준점을 넘을 일이 거의 없습니다. 조종용 팔의 USB는 이 자세에서 꽂습니다.
 - `scripts/check_arms.py`가 범위 밖 값과 오류를 경고합니다. 조종 전에 한 번 돌립니다.
-- 정렬 화면(`--align`)을 켜 둔 채로는 조종이 포트를 열지 못합니다. Ctrl+C로 끄고 같은 터미널에서 조종을 시작합니다.
-- 조종을 끄면 작업용 팔의 힘이 풀려 떨어집니다. 손으로 받친 채로 끕니다.
+- 정렬 화면(`--align`)을 켜 둔 채로는 조종이 포트를 열지 못합니다(`Device or resource busy`). Ctrl+C로 끄고 조종을 시작합니다.
+- 조종·기록·재생·추론이 끝나면 작업용 팔이 쉬는 자세(`config/rest_pose.yaml`)로 천천히 내려간 뒤 힘이 풀립니다 `[실물]`(`scripts/park.py`, 가장 많이 도는 관절이 초당 30° 이하). 끝난 자세에서 쉬는 자세까지 관절을 곧장 움직이므로, 그 사이에 물건이 있으면 닿을 수 있습니다. 시연은 쉬는 자세 가까이에서 끝냅니다.
+- 쉬는 자세는 팔을 손으로 내려놓고 `python scripts/park.py --save`로 저장합니다. 배치를 바꾸면 다시 저장합니다. 이 파일이 없으면 끝날 때 힘이 바로 풀려 팔이 떨어지므로 손으로 받친 채로 끕니다.
+- 내려가는 중에 Ctrl+C를 누르면 그 자리에서 멈추고 힘을 유지합니다. `python scripts/park.py`로 다시 내리거나, 팔을 받치고 전원을 끕니다.
 
 ### 카메라
 
@@ -195,7 +206,7 @@ lerobot-record \
   --teleop.port=/dev/omx_leader \
   --teleop.id=omx_leader_arm \
   --display_data=true \
-  --dataset.repo_id=local/load_easy_mon1 \
+  --dataset.repo_id=local/load_20261219 \
   --dataset.num_episodes=30 \
   --dataset.single_task="Pick the cube and place it in the tray"
 ```
@@ -212,7 +223,7 @@ lerobot-replay \
   --robot.type=omx_follower \
   --robot.port=/dev/omx_follower \
   --robot.id=omx_follower_arm \
-  --dataset.repo_id=local/load_easy_mon1 \
+  --dataset.repo_id=local/load_20261219 \
   --dataset.episode=0
 ```
 
@@ -222,10 +233,10 @@ lerobot-replay \
 
 ```bash
 lerobot-train \
-  --dataset.repo_id=local/load_easy_mon1 \
+  --dataset.repo_id=local/load_20261219 \
   --policy.type=act \
-  --output_dir=outputs/train/act_load_easy_mon1 \
-  --job_name=act_load_easy_mon1 \
+  --output_dir=outputs/train/act_load_20261219 \
+  --job_name=act_load_20261219 \
   --policy.device=cuda
 ```
 
@@ -240,7 +251,7 @@ lerobot-train \
 ```bash
 lerobot-rollout \
   --strategy.type=base \
-  --policy.path=outputs/train/act_load_easy_mon1/checkpoints/last/pretrained_model \
+  --policy.path=outputs/train/act_load_20261219/checkpoints/last/pretrained_model \
   --robot.type=omx_follower \
   --robot.port=/dev/omx_follower \
   --robot.id=omx_follower_arm \

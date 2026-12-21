@@ -9,7 +9,8 @@ for a in "$@"; do [ "$a" = "--allow-other-set" ] && allow="$a" || args+=("$a"); 
 set -- "${args[@]}"
 name="$(omx_sets robot-name "${1:?데이터셋 이름}" $allow)"; episode="${2:-0}"; shift $(( $# > 1 ? 2 : 1 ))
 echo "쌍 $OMX_SET: $name 의 $episode 번 시연을 재생합니다."
-lerobot-replay \
-  --robot.type=omx_follower --robot.port="$OMX_FOLLOWER_PORT" --robot.id="$OMX_FOLLOWER_ID" \
+omx_park_on_exit
+omx_lerobot lerobot-replay \
+  --robot.type=omx_follower --robot.port="$OMX_FOLLOWER_PORT" --robot.id="$OMX_FOLLOWER_ID" --robot.calibration_dir="$OMX_CALIBRATION_DIR" "${OMX_KEEP_TORQUE[@]}" \
   --dataset.repo_id="local/$name" --dataset.root="$OMX_DATA_ROOT/$name" \
   --dataset.episode="$episode" "$@"
