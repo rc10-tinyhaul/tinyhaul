@@ -70,3 +70,12 @@ def test_without_present_position_passes_through():
     soft = s.SoftStart()
     goal = dict(REST, **{'shoulder_lift.pos': 0.0})
     assert soft.limit(goal, None) is goal
+
+
+def test_keeps_config_only_when_asked_and_every_motor_holds():
+    holding = {'shoulder_pan': 1, 'elbow_flex': 1, 'gripper': 1}
+    assert s.keeps_config('1', holding)
+    assert not s.keeps_config(None, holding)                    # 평소: 설정을 씀
+    assert not s.keeps_config('0', holding)
+    assert not s.keeps_config('1', dict(holding, gripper=0))    # 힘이 풀린 모터가 있으면 평소대로
+    assert not s.keeps_config('1', {})

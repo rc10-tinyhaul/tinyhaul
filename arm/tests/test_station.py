@@ -114,7 +114,24 @@ def test_charge_busy_and_stop_keeps_the_phase(server):
     assert call(url + '/charge', 'POST', {'truck': 'pinky2'})[0] == 409
     assert call(url + '/stop', 'POST') == (200, {'state': 'stopped'})
     state = call(url + '/state')[1]
-    assert state['state'] == 'stopped' and state['phase'] == 'picking' and state['clear'] is False
+    assert state['state'] == 'stopped' and state['phase'] == 'inserting' and state['clear'] is False
+
+
+def test_signal_to_fake_executor_is_not_used_and_bad_body_is_refused(server):
+    station, url = server(seconds=1.0, kinds=('charge',))
+    call(url + '/charge', 'POST', {'truck': 'pinky1'})
+    assert call(url + '/signal', 'POST', {'plug': 'ok'}) == (200, {'accepted': False, 'phase': 'inserting'})
+    assert call(url + '/signal', 'POST', {'plug': 'maybe'})[0] == 400
+    assert call(url + '/signal', 'POST', {})[0] == 400
+
+
+def test_policy_executor_without_its_kind_is_an_error(tmp_path):
+    from omx_loading.policy_executor import PolicyExecutor
+    station = Station(PolicyExecutor({}), ('load',))
+    station.load({})
+    assert station.wait()
+    assert station.snapshot() == {'state': 'error', 'job': 'j-1', 'result': 'need_human', 'clear': False,
+                                  'phase': None}
 
 
 def test_unknown_place_is_refused():
