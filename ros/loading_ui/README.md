@@ -91,7 +91,7 @@ ROS 다리(bridge)로 받으면 물체 이름이 빠져서, 시뮬레이션에�
 | 멈춤 | `POST /stop`. 멈춘 뒤에는 `need_human` 상태가 되어 사람이 확인하고 다시 싣기를 보냅니다 |
 | 비상 정지 | 실물 모드에서는 Pinky 정지와 함께 `omx-station`에 `/stop`도 보냅니다 |
 
-지금 `omx-station`에는 가짜 실행기만 있어 실물 팔은 움직이지 않습니다(2초 뒤 `ok`). 정책 실행기가 omx_loading에 생기면 조종판은 그대로 쓰고 실행기만 바뀝니다.
+bringup이 띄우는 `omx-station`은 가짜 실행기라 실물 팔은 움직이지 않습니다(2초 뒤 `ok`). 정책 실행기(`omx-station --executor policy`, [arm/README.md](../../arm/README.md))는 있지만 싣기 정책을 `arm/config/policies.yaml`에 더해야 씁니다. 그때도 조종판은 그대로 쓰고 실행기만 바뀝니다.
 
 ## 구조
 
