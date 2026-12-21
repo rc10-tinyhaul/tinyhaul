@@ -15,10 +15,14 @@ export OMX_RESET_S="${OMX_RESET_S:-15}"
 # 작업 문장: 데이터셋과 추론에서 같아야 합니다. record.sh 와 rollout.sh 가 이름의 첫 단어로 고릅니다
 # (load_20261219_A → 싣기, act_charge_20261219_A → 충전). 정책 이름(act_, diffusion_)은 건너뜁니다.
 # 싣기 문장은 OMX 과정에서 모은 데이터와 같게 둡니다. 나머지는 [제안]입니다. 직접 정하려면 OMX_TASK 를 줍니다.
+# 충전은 꽂기(charge_plug_)와 뽑기(charge_unplug_)를 따로 모으고 정책도 따로 학습합니다. charge_ 만 쓴 이름은
+# 집기부터 놓기까지 한 번에 모은 데이터입니다(2026-12-19 까지).
 omx_task_for() {
   local name="${1#act_}"
   name="${name#diffusion_}"
   case "$name" in
+    charge_plug*)   echo "Pick up the charger and plug it into the truck" ;;
+    charge_unplug*) echo "Unplug the charger from the truck and put it back on the stand" ;;
     charge*) echo "Plug the charger into the truck and put it back" ;;
     unload*) echo "Pick the cube from the truck and place it in the bin" ;;
     sort*)   echo "Sort the cubes into the bins by colour" ;;
