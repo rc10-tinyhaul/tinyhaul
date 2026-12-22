@@ -15,8 +15,12 @@
     {"cmd": "stopped", "truck": "pinky1"}               가짜 트럭이 가던 자리에 섰다고 사람이 알림
     {"cmd": "go", "truck": "pinky1", "place": "garage_a_road"}   자리(base.yaml places)로 보냄
     {"cmd": "stop"}                                     전체 정지: 하던 일을 멈추고 모든 팔에 /stop
-    {"cmd": "ack", "truck": "pinky1", "skip": false}    사람이 확인함. 멈춘 임무는 그 단계부터 다시 한다.
-                                                        skip=true 면 그 단계를 된 것으로 보고 다음 단계부터
+    {"cmd": "resume"}                                   전체 정지를 푼다. 정지로 멈춘 트럭만 멈춘 단계부터 이어 간다
+    {"cmd": "ack", "truck": "pinky1", "skip": false}    실패로 사람을 부른 트럭을 사람이 확인함. 멈춘 임무는 그 단계부터
+                                                        다시 한다. skip=true 면 그 단계를 된 것으로 보고 다음 단계부터
+
+전체 정지 중에도 주문은 받는다(배차만 미룬다). 트럭이 사람을 기다리는 이유는 상태의 why 에 있다:
+stop(전체 정지로 멈춤, resume 으로 풂) 또는 fault(되지 않아 멈춤, ack 로 풂).
 
 배차(dispatch.py)는 1초마다 비어 있는 트럭에게 다음 일을 준다: 맡은 임무, 기다리는 임무, 충전과 차고 복귀.
 
@@ -58,12 +62,12 @@ LATCHED = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
 
 
 FREE = ('idle', 'released', 'parked')            # 배차가 다음 일을 줄 수 있는 트럭 상태
-NO_TRUCK = ('stop', 'order', 'cancel')            # 트럭 이름이 없는 명령
+NO_TRUCK = ('stop', 'resume', 'order', 'cancel')            # 트럭 이름이 없는 명령
 
 
 def idle(place=None):
     return {'state': 'idle', 'place': place, 'step': None, 'phase': None, 'job': None,
-            'mission': None, 'result': None, 'note': ''}
+            'mission': None, 'result': None, 'note': '', 'why': None}
 
 
 class AlreadyRunning(Exception):
@@ -201,7 +205,13 @@ class MissionNode(Node):
 
     def _change(self, name, info):
         with self._lock:
-            self.trucks[name] = info
+            # 사람을 기다리게 된 이유: 전체 정지 중에 멈췄으면 stop, 아니면 fault. 이미 기다리던 트럭의 이유는 바꾸지 않는다
+            before = self.trucks[name]
+            why = None
+            if info['state'] == 'need_human':
+                why = (before.get('why') if before['state'] == 'need_human' else None) or (
+                    'stop' if self.cancel.is_set() else 'fault')
+            info = self.trucks[name] = {**info, 'why': why}
         self.get_logger().info(f"{name}: {info['state']}"
                                + (f" ({info['step']}, {info['phase']})" if info['step'] else '')
                                + (f" - {info['note']}" if info['note'] else ''))
@@ -229,7 +239,8 @@ class MissionNode(Node):
             self._say(f'모르는 트럭입니다: {name}', warn=True)
             return
         handler = {'charge': self._charge, 'stopped': self._stopped, 'go': self._go,
-                   'stop': self._stop, 'ack': self._ack, 'order': self._order,
+                   'stop': self._stop, 'resume': self._resume, 'ack': self._ack,
+                   'order': self._order,
                    'cancel': self._cancel_mission}.get(cmd)
         if handler is None:
             self._say(f'모르는 명령입니다: {cmd}', warn=True)
@@ -247,7 +258,7 @@ class MissionNode(Node):
         """
         with self._lock:
             if self.cancel.is_set():
-                reason = '전체 정지 중입니다. ack 로 확인한 뒤 다시 보냅니다'
+                reason = '전체 정지 중입니다. resume 으로 푼 뒤 다시 보냅니다'
             elif name in self.busy and self.busy[name].is_alive():
                 reason = f'{name} 은 다른 일을 하는 중입니다'
             elif self.trucks[name]['state'] == 'need_human':
@@ -273,9 +284,14 @@ class MissionNode(Node):
             return
         what = (f" ({made[0].item or '종류 미정'} → 창고 칸 {made[0].to or '미정'})"
                 if made[0].item or made[0].to else '')
-        self._say(f'주문 {made[0].order}{what}: 임무 ' + ', '.join(m.id for m in made))
+        self._say(f'주문 {made[0].order}{what}: 임무 ' + ', '.join(m.id for m in made)
+                  + (' (전체 정지 중이라 정지를 푼 뒤 배차합니다)' if self.cancel.is_set() else ''))
 
     def _cancel_mission(self, name, command):
+        if self.cancel.is_set() and any(m['id'] == command.get('mission') and m['state'] == 'need_human'
+                                        for m in self.board.snapshot()):
+            self._say('전체 정지 중입니다. resume 으로 푼 뒤 취소합니다', warn=True)
+            return
         try:
             mission = self.board.cancel(command.get('mission'))
         except OrderError as error:
@@ -338,25 +354,53 @@ class MissionNode(Node):
                 arm.stop()
             except ArmError as e:
                 self.get_logger().warn(f'{station} 제어기에 정지를 보내지 못했습니다: {e}')
-        self._say('전체 정지. 사람이 확인한 뒤 ack 로 풉니다', warn=True)
+        self._say('전체 정지. 사람이 확인한 뒤 resume 으로 풉니다', warn=True)
 
-    def _ack(self, name, command):
-        """기다리지 않는다. 그 트럭의 일이 아직 멈추는 중이면 거절하고, 사람이 잠시 뒤 다시 보낸다."""
-        with self._lock:
-            working = name in self.busy and self.busy[name].is_alive()
-        if working:
-            self._say(f'{name} 은 일하는 중이라 ack 할 것이 없습니다' if not self.cancel.is_set()
-                      else f'{name} 의 일이 아직 멈추는 중입니다. 잠시 뒤 다시 ack 합니다', warn=True)
+    def _resume(self, name, command):
+        """전체 정지를 푼다. 기다리지 않는다: 아직 멈추는 중인 일이 있으면 거절하고, 사람이 잠시 뒤 다시 보낸다.
+
+        정지로 멈춘 트럭(why 가 stop)만 풀어 멈춘 단계부터 이어 가게 한다. 정지 전에 실패로 사람을
+        부른 트럭(fault)은 그대로 둔다. 사람이 따로 보고 ack 해야 한다.
+        """
+        if not self.cancel.is_set():
+            self._say('전체 정지 중이 아닙니다', warn=True)
             return
         with self._lock:
-            still = any(t.is_alive() for t in self.busy.values())
-            if not still:
+            if any(t.is_alive() for t in self.busy.values()):
+                names = None
+            else:
+                names = [n for n, info in self.trucks.items()
+                         if info['state'] == 'need_human' and info.get('why') == 'stop']
+                resumed = []
+                for n in names:
+                    self.trucks[n] = idle(self.trucks[n].get('place'))   # 트럭은 그 자리에 그대로 서 있다
+                    resumed.append(self.dispatcher.confirm(n))
+                left = [n for n, info in self.trucks.items() if info['state'] == 'need_human']
                 self.cancel.clear()
-            self.trucks[name] = idle(self.trucks[name].get('place'))   # 트럭은 그 자리에 그대로 서 있다
-            resumed = self.dispatcher.confirm(name, bool(command.get('skip')))
+        if names is None:
+            self._say('아직 멈추는 중인 일이 있습니다. 잠시 뒤 다시 resume 합니다', warn=True)
+            return
+        for n in names:
+            self.truck.show(n, 'off')
+        self._say('전체 정지를 풀었습니다' + ''.join(f'. {text}' for text in resumed if text)
+                  + (f". {', '.join(left)} 은 사람의 확인을 기다립니다 (ack)" if left else ''))
+
+    def _ack(self, name, command):
+        """실패로 사람을 부른 트럭을 사람이 확인함. 전체 정지는 풀지 않는다(resume)."""
+        with self._lock:
+            if self.cancel.is_set():
+                reason = '전체 정지 중입니다. resume 으로 푼 뒤 ack 합니다'
+            elif (name in self.busy and self.busy[name].is_alive()) or self.trucks[name]['state'] != 'need_human':
+                reason = f'{name} 은 사람을 기다리고 있지 않아 ack 할 것이 없습니다'
+            else:
+                reason = None
+                self.trucks[name] = idle(self.trucks[name].get('place'))   # 트럭은 그 자리에 그대로 서 있다
+                resumed = self.dispatcher.confirm(name, bool(command.get('skip')))
+        if reason:
+            self._say(reason, warn=True)
+            return
         self.truck.show(name, 'off')
-        self._say(f'{name}: 사람이 확인함' + (f'. {resumed}' if resumed else '')
-                  + (' (아직 멈추는 중인 일이 있어 전체 정지는 유지)' if still else ''))
+        self._say(f'{name}: 사람이 확인함' + (f'. {resumed}' if resumed else ''))
 
 
 def main(args=None):

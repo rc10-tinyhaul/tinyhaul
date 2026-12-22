@@ -117,8 +117,9 @@ ros2 run tinyhaul_mission mission_cmd charge pinky2 --here      # 다른 터미�
 | `charge <트럭>` | 충전 자리로 보내고 충전. `--here`면 이미 충전 자리에 있는 것으로 함. `--wait`면 트럭이 준비될 때까지 기다렸다 보냄(`go`도 같음) |
 | `stopped <트럭>` | 가짜 트럭이 가던 자리에 섰다고 알림 |
 | `go <트럭> <자리>` | `base.yaml`의 `places`로 보냄 |
-| `stop` | 전체 정지: 하던 일을 멈추고 모든 로봇팔 제어기에 `/stop` |
-| `ack <트럭>` | 사람이 확인함. `need_human`과 전체 정지를 풂. 멈춘 임무는 그 단계부터 다시 함. `--skip`이면 그 단계를 된 것으로 보고 다음 단계부터 |
+| `stop` | 전체 정지: 하던 일을 멈추고 모든 로봇팔 제어기에 `/stop`. 정지 중에도 주문은 받고 배차만 미룸 |
+| `resume` | 전체 정지를 풂. 정지로 멈춘 트럭만 멈춘 단계부터 이어 감. 정지 전에 실패로 사람을 부른 트럭은 그대로 남음 |
+| `ack <트럭>` | 실패로 사람을 부른 트럭(`need_human`)을 사람이 확인함. 멈춘 임무는 그 단계부터 다시 함. `--skip`이면 그 단계를 된 것으로 보고 다음 단계부터. 전체 정지 중에는 받지 않음 |
 | `state`, `watch` | 상태 출력 |
 
 `mission_cmd`는 `/mission/command`(std_msgs/String, JSON)에 명령을 싣고, 노드는 `/mission/state`에 트럭별 상태를 싣습니다. 형식은 기술 요구사항 3.4절에 있습니다. 관제 화면도 이 두 토픽을 씁니다.
@@ -140,7 +141,7 @@ stateDiagram-v2
     hauling --> need_human
     docking --> need_human
     unloading --> need_human
-    need_human --> loading: ack (멈춘 단계로. 그림은 loading 에서 멈춘 경우)
+    need_human --> loading: ack, 전체 정지로 멈췄으면 resume (멈춘 단계로. 그림은 loading 에서 멈춘 경우)
     need_human --> failed: cancel
     queued --> failed: cancel
 ```
@@ -160,7 +161,7 @@ stateDiagram-v2
     charging --> released: ok, 또는 failed (충전 없이)
     charging --> need_human: need_human, 시간 초과, 전체 정지
     released --> idle: 다른 곳으로 이동 (그때까지 충전 자리를 차지함)
-    need_human --> idle: ack
+    need_human --> idle: ack, 전체 정지로 멈췄으면 resume
 ```
 
 팔의 단계(`/state`의 `phase`)를 보고 트럭에 표시합니다: `holding`(충전)이면 충전 중, 그 뒤 `removing`(뽑기)이면 충전 완료, 끝나면 끔. 체결에 실패해 `holding` 없이 뽑으면 아무것도 켜지 않습니다. 표정과 색은 [기술 요구사항](../../docs/trd.md) 3.4절에 있습니다. 실물 트럭에서는 Pinky의 화면 표정과 LED(`pinky_pro`의 `set_emotion`, `set_led` 서비스)로 보이고, 서비스가 없으면(시뮬레이션) 기록만 남깁니다. 실물에서 뜨는지는 아직 확인하지 않았습니다 `[확인 필요]`.

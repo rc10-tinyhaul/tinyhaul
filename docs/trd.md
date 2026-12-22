@@ -126,6 +126,8 @@
 
 어느 단계든 되지 않으면(트럭이 가지 못함, 팔이 `failed`나 `need_human`을 알림, 시간 초과, 전체 정지) 임무는 `need_human`이 되고 트럭은 그 자리에 선다. 임무 관리자가 스스로 다시 시도하지는 않는다(INT-6은 아직 없다). 사람이 확인하면(`ack`) 멈춘 단계부터 다시 하고, 사람이 그 단계를 손으로 마쳤으면 건너뛰게 할 수 있다(`ack`의 `skip`).
 
+전체 정지로 멈춘 것과 되지 않아 멈춘 것은 푸는 방법이 다르다. 전체 정지는 `resume`으로 풀고, 그때 정지로 멈춘 트럭만 멈춘 단계부터 이어 간다. 정지 전에 실패로 사람을 부른 트럭은 그대로 남아 사람이 따로 `ack`해야 한다. 전체 정지 중에는 `ack`와 사람을 기다리는 임무의 취소를 받지 않는다. 주문은 정지 중에도 받아 쌓아 두고 배차만 미룬다.
+
 충전과 차고 복귀는 임무가 아니라 트럭의 상태다. 임무를 마친 트럭은 기다리는 임무가 있으면 다시 적재소로 가고, 없으면 충전(`to_charge`, `at_charge`, `charging`, `released`)을 거쳐 차고로 돌아간다(`returning`, `parked`). 입고 분류도 임무가 아니며 적재소 제어기의 작업으로 따로 돈다.
 
 배차는 자리(적재소, 도크, 충전 자리, 차고 칸)를 한 번에 한 대에게만 준다. 트럭의 상태에 있는 `place`가 그 트럭이 서 있거나 가고 있는 자리이고, 다른 자리로 떠나기 시작하면 풀린다. 적재소가 차 있으면 차고의 트럭은 차고에서, 밖에 나와 있는 트럭은 대기 자리(`wait_load`)에서 기다린다.
@@ -191,8 +193,8 @@
 
 | 토픽 | 형식 | 방향 | 내용 |
 |---|---|---|---|
-| `/mission/command` | `std_msgs/String` (JSON) | 화면 → 임무 관리자 | `{"cmd": "order"}`(주문. 주문 한 건은 정해진 개수의 임무가 된다: `config/dispatch.yaml`의 `order_count` `[가정]` 3. `count`, `item`, `to`를 넣어 개수, 화물 종류, 창고 칸을 정할 수도 있다), `{"cmd": "cancel", "mission": "m-0001"}`(기다리는 임무나 사람을 기다리는 임무를 취소), `{"cmd": "charge", "truck": "pinky1", "go": true}`, `stopped`(사람이 "섰음"), `go`(자리로), `stop`(전체 정지), `{"cmd": "ack", "truck": "pinky1", "skip": false}`(사람 확인) |
-| `/mission/state` | `std_msgs/String` (JSON), 마지막 값 유지(transient local) | 임무 관리자 → 화면 | `{"trucks": {"pinky1": {"state", "place", "step", "phase", "job", "mission", "result", "note", "ready"}}, "missions": [3.1절의 임무], "stations": {"load": {"place", "enabled", "truck", "arm"}}, "stopped": false, "note": ""}`. 바뀔 때와 1초마다. `missions`는 끝나지 않은 임무 모두와 끝난 임무 가운데 최근 것이다(합쳐 50개까지). `stations`의 `truck`은 그 자리를 쓰는 트럭, `arm`은 임무 관리자가 1초마다 읽어 둔 로봇팔 제어기의 `/state`(닿지 않으면 `null`), `enabled`는 그 자리의 팔을 쓰는 구성인지다. `ready`는 트럭을 보낼 수 있는지다(Nav2의 `amcl`과 `bt_navigator`가 켜졌는지). 거짓이면 임무 관리자가 트럭을 보내는 명령을 거절한다 |
+| `/mission/command` | `std_msgs/String` (JSON) | 화면 → 임무 관리자 | `{"cmd": "order"}`(주문. 주문 한 건은 정해진 개수의 임무가 된다: `config/dispatch.yaml`의 `order_count` `[가정]` 3. `count`, `item`, `to`를 넣어 개수, 화물 종류, 창고 칸을 정할 수도 있다), `{"cmd": "cancel", "mission": "m-0001"}`(기다리는 임무나 사람을 기다리는 임무를 취소), `{"cmd": "charge", "truck": "pinky1", "go": true}`, `stopped`(사람이 "섰음"), `go`(자리로), `stop`(전체 정지), `resume`(전체 정지를 풂), `{"cmd": "ack", "truck": "pinky1", "skip": false}`(실패로 사람을 부른 트럭을 사람이 확인) |
+| `/mission/state` | `std_msgs/String` (JSON), 마지막 값 유지(transient local) | 임무 관리자 → 화면 | `{"trucks": {"pinky1": {"state", "place", "step", "phase", "job", "mission", "result", "note", "why", "ready"}}, "missions": [3.1절의 임무], "stations": {"load": {"place", "enabled", "truck", "arm"}}, "stopped": false, "note": ""}`. 바뀔 때와 1초마다. `missions`는 끝나지 않은 임무 모두와 끝난 임무 가운데 최근 것이다(합쳐 50개까지). `stations`의 `truck`은 그 자리를 쓰는 트럭, `arm`은 임무 관리자가 1초마다 읽어 둔 로봇팔 제어기의 `/state`(닿지 않으면 `null`), `enabled`는 그 자리의 팔을 쓰는 구성인지다. `why`는 트럭이 `need_human`인 이유다: `stop`(전체 정지로 멈춤, `resume`으로 풂), `fault`(되지 않아 멈춤, `ack`로 풂). `ready`는 트럭을 보낼 수 있는지다(Nav2의 `amcl`과 `bt_navigator`가 켜졌는지). 거짓이면 임무 관리자가 트럭을 보내는 명령을 거절한다 |
 
 관제 화면은 지금의 조종판(`ros/loading_ui`, PyQt)이다. 조종판을 띄운 PC 한 대에서 한 사람이 쓴다. 여러 PC에서 함께 보는 화면은 필요해지면 정한다.
 
@@ -225,7 +227,7 @@ ArUco `DICT_4X4_50`. 최종 기지에서는 트럭도 팔도 마커를 쓰지 �
 | SAF-1 | 실물 로봇을 움직이는 명령은 사람이 확인한 뒤 실행한다. 자동 진행(INT-1)은 리허설을 거친 구성에서만 켠다 | P0 |
 | SAF-2 | 트럭은 속도 명령이 끊기면 멈춘다. 2차의 `cmd_vel_watchdog`(`pinky_parking`)를 가져와 로봇에서 함께 띄운다 `[확인 필요: 이 저장소에는 아직 없다]` | P0 |
 | SAF-3 | 팔이 작업하는 동안 그 정차 구역의 트럭은 움직이지 않는다 (3.3절) | P0 |
-| SAF-4 | 전체 정지는 모든 트럭(임무 관리자가 이동을 취소하고 멈춘다)과 모든 로봇팔 제어기(`/stop`)에 간다. 정지 뒤에는 사람이 확인해야 다시 시작한다 | P0 |
+| SAF-4 | 전체 정지는 모든 트럭(임무 관리자가 이동을 취소하고 멈춘다)과 모든 로봇팔 제어기(`/stop`)에 간다. 정지 뒤에는 사람이 확인하고 풀어야(`resume`) 다시 시작한다 | P0 |
 | SAF-5 | 로봇팔 제어기와 임무 관리자의 연결이 끊기면 팔은 하던 동작을 멈추고, 트럭은 출발하지 않는다 | P1 |
 | SAF-6 | 화물을 사람이 다시 놓을 때는 그 정차 구역의 로봇팔 제어기를 `stopped`로 둔다 | P2 |
 

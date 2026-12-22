@@ -10,7 +10,8 @@
     ros2 run tinyhaul_mission mission_cmd stopped pinky1         가짜 트럭: 가던 자리에 섰음
     ros2 run tinyhaul_mission mission_cmd go pinky1 garage_a_road
     ros2 run tinyhaul_mission mission_cmd stop                   전체 정지
-    ros2 run tinyhaul_mission mission_cmd ack pinky1             사람이 확인함. 멈춘 임무는 그 단계부터 다시
+    ros2 run tinyhaul_mission mission_cmd resume                 전체 정지를 풂. 정지로 멈춘 트럭만 이어서 감
+    ros2 run tinyhaul_mission mission_cmd ack pinky1             실패로 사람을 부른 트럭을 확인함. 멈춘 임무는 그 단계부터 다시
     ros2 run tinyhaul_mission mission_cmd ack pinky1 --skip      그 단계를 된 것으로 보고 다음 단계부터
     ros2 run tinyhaul_mission mission_cmd state                  상태 한 번 출력
     ros2 run tinyhaul_mission mission_cmd watch                  상태가 바뀔 때마다 한 줄씩 (Ctrl+C 로 끝)
@@ -47,7 +48,8 @@ def parse(argv):
     go.add_argument('place')
     go.add_argument('--wait', action='store_true', help='트럭이 준비될 때까지 기다렸다 보냄')
     sub.add_parser('stop', help='전체 정지')
-    ack = sub.add_parser('ack', help='사람이 확인함')
+    sub.add_parser('resume', help='전체 정지를 풂')
+    ack = sub.add_parser('ack', help='실패로 사람을 부른 트럭을 확인함')
     ack.add_argument('truck')
     ack.add_argument('--skip', action='store_true', help='멈춘 단계를 된 것으로 보고 다음 단계부터')
     sub.add_parser('state', help='상태 한 번 출력')
@@ -90,6 +92,8 @@ def summary(body):
             text += f" 결과 {info['result']}"
         if info.get('note'):
             text += f" ({info['note']})"
+        if info.get('why') == 'fault':
+            text += ' → ack'
         parts.append(text)
     missions = body.get('missions', [])
     open_ones = [m for m in missions if m['state'] not in ('done', 'failed')]
