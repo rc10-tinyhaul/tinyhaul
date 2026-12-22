@@ -19,6 +19,7 @@ ros2 launch loading_bringup loading.launch.py sim:=false    # 실물 + 조종판
 | `nav` | `false` | pinky1·pinky2 Nav2와 지도 (시뮬레이션일 때만, 아래 Nav2 참고) |
 | `lane_log` | `''` | 차선 검출 값과 Gazebo 실제 값을 이 CSV 파일에 기록. 비우면 기록 안 함 |
 | `score_log` | `''` | 채점(트럭·트레일러와 선 사이 여유)을 이 CSV 파일에 기록. 비우면 기록 안 함 |
+| `control` | `false` | 관제 화면(`tinyhaul_control`)을 함께 띄움. 호스트의 브라우저에서 `http://localhost:8080`. `mission:=true`와 함께 씀 |
 | `mission` | `false` | 임무 관리자(`tinyhaul_mission`: 주문, 배차, 한 바퀴, 충전)를 함께 띄움. 시뮬레이션에서는 가짜 로봇팔 제어기 셋(적재소 8091, 하역장 8092, 충전소 8093. 팔 없이 5~10초 뒤 성공)도 띄움. `nav:=true`면 Nav2로 트럭을 보내고, 아니면 사람이 "섰음"을 알림 |
 | `pinky1_at`, `pinky2_at` | `''` | 그 트럭을 차고 대신 `base.yaml`의 이 자리에서 시작(예: `pinky2_at:=charge`). Gazebo의 시작 자리와 Nav2의 처음 위치가 함께 바뀜. 시뮬레이션일 때만 |
 | `station` | `true` | omx-station을 함께 띄움 (실물일 때만) |

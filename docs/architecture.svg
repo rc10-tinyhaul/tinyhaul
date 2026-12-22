@@ -22,7 +22,7 @@
 
   <rect x="250" y="190" width="190" height="60" fill="#ffffff" stroke="#16202b" stroke-width="1.5"/>
   <text x="345" y="216" text-anchor="middle" fill="#16202b" font-weight="600">관제 화면</text>
-  <text x="345" y="237" text-anchor="middle" fill="#566676" font-size="13">조종판 (PyQt)</text>
+  <text x="345" y="237" text-anchor="middle" fill="#566676" font-size="13">브라우저 (tinyhaul_control)</text>
 
   <rect x="470" y="190" width="190" height="60" fill="#ffffff" stroke="#16202b" stroke-width="1.5"/>
   <text x="565" y="216" text-anchor="middle" fill="#16202b" font-weight="600">주문 목록</text>

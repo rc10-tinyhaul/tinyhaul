@@ -70,6 +70,7 @@ cd tinyhaul
 
 - Gazebo에 적재소(OMX 두 대), 트럭 두 대(pinky1은 트레일러를 끕니다)가 뜨고, 조종판(PyQt 창)이 함께 열립니다.
 - 조종판에서 트럭을 방향 버튼으로 움직이고, 팔의 자세와 그리퍼를 조종하고, 카메라를 봅니다. `nav:=true`이면 목적지를 골라 보낼 수 있습니다. 화면의 각 부분은 [ros/loading_ui/README.md](../ros/loading_ui/README.md)에 있습니다.
+- 관제 화면은 `./run.sh sim nav:=true mission:=true control:=true`로 띄우고 호스트의 브라우저에서 `http://localhost:8080`을 엽니다. 포트를 바꾸려면 컨테이너를 띄우기 전에 `CONTROL_PORT=8081`처럼 줍니다. 이 포트는 `compose.yaml`에 있어, 예전에 띄운 컨테이너가 있으면 `docker compose down` 뒤에 다시 띄워야 열립니다.
 - 옵션(`gui`, `rviz`, `lane`, `nav` 등)과 실물 모드(`sim:=false`)는 [ros/loading_bringup/README.md](../ros/loading_bringup/README.md)에 있습니다.
 - **조종판 창을 닫으면 시뮬레이션이 모두 꺼집니다.** 터미널에서 `Ctrl + C`를 누르거나 터미널을 닫아도 같습니다. Gazebo가 종료 신호에 늦게 반응해 다 꺼지기까지 20초쯤 걸립니다 `[실측]`. Gazebo 창만 닫으면 창만 닫히고 시뮬레이션은 계속 돕니다. 컨테이너는 남으며, 끄려면 `./run.sh down`입니다.
 - `./run.sh sim`은 끝날 때 남은 Gazebo를 정리합니다. 셸에서 launch를 직접 실행했는데 Gazebo가 남으면 8장을 봅니다.

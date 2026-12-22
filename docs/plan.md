@@ -66,7 +66,7 @@
 | 적재소 제어기 | 분류 정책과 상차 정책 실행 | 자리별 PC `[가정]`의 `arm` 컨테이너 | 로봇팔 제어기(`arm/omx_loading/station.py`)를 `--place load`로(`/sort`, `/load`). 정책 실행기(`--executor policy`)는 충전에서 먼저 만들었고, 분류·상차 정책을 `arm/config/policies.yaml`에 더하면 씀 |
 | 하역장 제어기 | 지정한 창고 칸의 정책으로 내리기 | 같음 | 같은 제어기를 `--place unload`로(`/unload`) |
 | 충전소 제어기 | 충전기 꽂기와 뽑기 | 같음 | 같은 제어기를 `--place charge --executor policy`로(`/charge`, 단계 `phase`, 체결 신호 `/signal`). 꽂기·뽑기 정책 둘 사이의 체결 확인과 충전 시간을 제어기가 셈. 실물로는 아직 돌려 보지 않음 `[확인 필요]` |
-| 관제 화면 | 주문 입력, 지도, 트럭, 주문 진행, 통계 | 관제 PC의 `ros` 컨테이너 | 조종판(`ros/loading_ui`, PyQt). 주문 입력은 시나리오 칸 자리에 만듦 |
+| 관제 화면 | 주문 입력, 지도, 트럭, 주문 진행, 통계 | 관제 PC의 `ros` 컨테이너 | `ros/tinyhaul_control`(브라우저 화면). 조종판(`ros/loading_ui`)은 각자 쓰는 디버깅 도구 |
 | 가상 로봇팔 | 팔 없이 임무 흐름을 시험 | 관제 PC | 후보 둘 `[확인 필요]`: 응답만 하는 가짜 실행기(지금의 `omx-station`), 가상 환경에서 정해진 동작으로 화물을 집어 싣는 `ros/loading_sim/omx_demo/pickplace.py`(아직 돌려 보지 않음) |
 
 - 임무 단계와 상호 잠금은 [기능명세](functional-spec.md) 3.10절에, 주고받는 형식과 순서(임무, 로봇팔 API, 상호 잠금 순서, 좌표, 네트워크)는 [기술 요구사항](trd.md) 3장에 있습니다.

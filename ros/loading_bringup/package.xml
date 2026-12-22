@@ -13,6 +13,7 @@
   <exec_depend>loading_ui</exec_depend>
   <exec_depend>loading_lane</exec_depend>
   <exec_depend>tinyhaul_mission</exec_depend>
+  <exec_depend>tinyhaul_control</exec_depend>
   <exec_depend>pinky_navigation</exec_depend>
   <exec_depend>nav2_bringup</exec_depend>
 

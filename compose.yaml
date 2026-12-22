@@ -25,6 +25,9 @@ services:
       - /tmp/.X11-unix:/tmp/.X11-unix:rw      # Gazebo·RViz·조종판 창
       - .:/ws/src/tinyhaul                    # 저장소 연결: 고친 코드가 바로 반영되고 호스트에 남음
       - /etc/localtime:/etc/localtime:ro      # 기록과 파일 이름의 시각을 호스트의 시간대로
+    ports:
+      # 관제 화면 (ros/tinyhaul_control). 이 PC 에서만 열린다. 다른 포트는 CONTROL_PORT 로
+      - "127.0.0.1:${CONTROL_PORT:-8080}:8080"
 
   # 로봇팔 환경 (LeRobot). 팔과 카메라가 USB 라 장치를 넘긴다. ROS 는 들어 있지 않다.
   arm:
