@@ -170,7 +170,7 @@ def test_record_file_has_one_json_line_per_step(tmp_path):
     run(FakeArm('ok'), record=Record(str(path)))
     lines = [json.loads(line) for line in path.read_text().splitlines()]
     assert [line['step'] for line in lines] == ['go', 'stopped', 'request', 'wait', 'clear', 'charge']
-    assert set(lines[0]) == {'time', 'truck', 'place', 'step', 'result', 'seconds', 'job', 'note'}
+    assert set(lines[0]) == {'time', 'truck', 'place', 'step', 'result', 'seconds', 'job', 'note', 'mission'}
     assert lines[-1]['job'] == 'j-1' and lines[-1]['truck'] == 'pinky1'
 
 

@@ -23,6 +23,13 @@ class Truck:
         """자리(base.yaml 의 places)로 보내고 도착하거나 실패할 때까지 기다린다. (성공, 이유) 를 돌려준다."""
         raise NotImplementedError
 
+    def dock(self, name, place, cancel=None):
+        """자리에 후진으로 붙인다(하역장 도크, 차고). go 와 같은 값을 돌려준다.
+
+        후진 접안이 만들어지기 전에는 go 로 대신한다. 접안을 만드는 쪽이 이 메서드를 채운다.
+        """
+        return self.go(name, place, cancel)
+
     def stopped(self, name, place):
         """트럭이 그 자리의 정차 구역 안에 멈춰 있는가."""
         raise NotImplementedError
@@ -93,6 +100,22 @@ class FakeTruck(Truck):
             self.events.append((None, 'halt', None))
 
 
+# ---- 자리 점유
+def occupant(trucks, place, name):
+    """name 이 아닌 트럭 중 place 를 쓰고 있는 트럭의 이름. 없으면 None.
+
+    trucks 는 트럭 이름 -> 상태(info). info 의 place 는 그 트럭이 서 있거나 가고 있는 자리다.
+    다른 곳으로 이동을 시작하면(place 가 바뀜) 자리가 풀린다. 사람을 기다리는 트럭(need_human)과
+    일을 마치고 그대로 서 있는 트럭도 자리를 차지한다. 자리에는 한 번에 한 대만 보낸다(기능명세 DSP-3).
+    """
+    if place is None:
+        return None
+    for other, info in trucks.items():
+        if other != name and info.get('place') == place:
+            return other
+    return None
+
+
 # ---- 기지 배치 (ros/loading_sim/config/base.yaml)
 def load_base(path):
     with open(path) as f:
@@ -109,6 +132,16 @@ def zone_box(base, station):
     """stations.<station>.zone {x: [a, b], y: [c, d]} mm -> (x 최소, x 최대, y 최소, y 최대) m."""
     zone = base['stations'][station]['zone']
     return (zone['x'][0] / 1000.0, zone['x'][1] / 1000.0, zone['y'][0] / 1000.0, zone['y'][1] / 1000.0)
+
+
+def near(pose, target, distance, yaw_tolerance=None):
+    """pose (x, y, 방향) 가 target 에서 distance(m) 안이고, 방향이 yaw_tolerance(rad) 안인가."""
+    if math.hypot(pose[0] - target[0], pose[1] - target[1]) > distance:
+        return False
+    if yaw_tolerance is None:
+        return True
+    diff = math.atan2(math.sin(pose[2] - target[2]), math.cos(pose[2] - target[2]))
+    return abs(diff) <= yaw_tolerance
 
 
 def in_zone(pose, box, yaw=None, yaw_tolerance=None):
