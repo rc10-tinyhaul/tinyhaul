@@ -44,16 +44,20 @@ NAV_NODES = ('amcl', 'bt_navigator')        # 둘 다 active 여야 목표를 �
 class RosTruck(Truck):
     """node 는 다른 스레드에서 돌고 있어야 한다(node.py 가 executor 로 돌린다)."""
 
-    def __init__(self, node, names, base, stations, stop_speed=0.01, settle=1.0, frame='world'):
+    def __init__(self, node, names, base, stations, stop_speed=0.01, settle=1.0, frame='world',
+                 warm=10.0):
         self.node, self.base, self.stations = node, base, stations
         self.stop_speed, self.settle, self.frame = stop_speed, settle, frame
+        # Nav2 가 켜진(active) 뒤 이만큼 지나야 준비된 것으로 본다 [이 PC 의 시뮬레이션에서 확인]:
+        # 켜진 바로 그때 보낸 목표는 경로 계획기가 아직 응답하지 못해 몇 초 만에 실패했다
+        self.warm = warm
         self.tf = Buffer()
         self._tf_listener = TransformListener(self.tf, node)
         self.trucks = {}
         for name in names:
             entry = {'nav': ActionClient(node, NavigateToPose, f'/{name}/navigate_to_pose'),
                      'goal': None, 'moved': time.monotonic(), 'odom': 0.0, 'stamp': None,
-                     'active': {n: False for n in NAV_NODES},
+                     'active': {n: False for n in NAV_NODES}, 'since': None,
                      'state': {n: node.create_client(GetState, f'/{name}/{n}/get_state')
                                for n in NAV_NODES}}
             node.create_subscription(Odometry, f'/{name}/odom',
@@ -68,6 +72,10 @@ class RosTruck(Truck):
 
     def _ask_nav(self):
         for entry in self.trucks.values():
+            if not all(entry['active'].values()):
+                entry['since'] = None
+            elif entry['since'] is None:
+                entry['since'] = time.monotonic()
             for name, client in entry['state'].items():
                 if not client.service_is_ready():      # Nav2 가 없거나 꺼짐
                     entry['active'][name] = False
@@ -107,7 +115,10 @@ class RosTruck(Truck):
 
     # ---- Truck
     def ready(self, name):
-        return all(self.trucks[name]['active'].values())
+        entry = self.trucks[name]
+        since = entry['since']
+        return (all(entry['active'].values()) and since is not None
+                and time.monotonic() - since >= self.warm)
 
     def go(self, name, place, cancel=None):
         entry = self.trucks[name]
@@ -140,8 +151,11 @@ class RosTruck(Truck):
         status = box.get('status')
         if status == SUCCEEDED:
             return True, ''
-        return False, {None: 'Nav2 가 목표를 거절했습니다', CANCELED: '취소됨'}.get(
+        note = {None: 'Nav2 가 목표를 거절했습니다', CANCELED: '취소됨'}.get(
             status, f'Nav2 실패 (상태 {status})')
+        pose = self.pose(name)                 # 어디서 멈췄는지 남긴다 (기지 좌표 mm)
+        where = f', 위치 ({pose[0] * 1000:.0f}, {pose[1] * 1000:.0f})' if pose else ''
+        return False, f'{place} 로 가지 못했습니다: {note}{where}'
 
     def stopped(self, name, place):
         entry = self.trucks[name]
@@ -157,7 +171,6 @@ class RosTruck(Truck):
         if 'zone' not in station:              # 정차 구역이 상자로 없는 자리 (하역장 도크)
             return near(pose, target, float(station['near']) / 1000.0, tolerance)
         return in_zone(pose, zone_box(self.base, station['zone']), target[2], tolerance)
-
 
     def release(self, name):
         self.node.get_logger().info(f'{name}: 출발 허용')
