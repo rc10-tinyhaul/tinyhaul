@@ -17,7 +17,7 @@ setup(
     zip_safe=True,
     maintainer='rc10-tinyhaul',
     maintainer_email='noreply@example.com',
-    description='Mission manager: runs the truck-arm station sequence (charging for now).',
+    description='Mission manager: orders, dispatch, one lap of truck-arm station sequences, charging.',
     license='Apache-2.0',
     tests_require=['pytest'],
     entry_points={

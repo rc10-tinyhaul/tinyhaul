@@ -2,7 +2,28 @@
 # 좌표는 여기에 적지 않고 loading_sim 의 config/base.yaml 에서 읽는다.
 # 로봇팔 제어기 주소는 실행할 때 <자리>_url 매개변수로 넘긴다. 비우면 http://localhost:<port>.
 #
-# 다른 자리(적재소 load, 하역장 unload)를 붙일 때 같은 꼴로 더한다.
+# enabled: false 인 자리는 팔을 쓰지 않는다. 트럭은 그 자리까지 가지만 팔에 요청하지 않는다.
+# 정차 구역이 base.yaml 에 zone 으로 없는 자리(하역장 도크)는 near 로 섰는지를 본다.
+
+load:                   # 적재소 (OMX 1)
+  kind: load            # 로봇팔 요청: POST /load
+  port: 8091            # [제안]
+  place: load
+  zone: load            # base.yaml stations.load.zone
+  yaw_tolerance: 20     # [가정] 도
+  timeout: 60           # [가정] 초 (기술 요구사항 3.2절)
+  stop_wait: 60         # [가정] 초. 넘으면 사람을 부른다
+
+unload:                 # 하역장 (OMX 2). 도크에 후진으로 붙인다
+  enabled: false        # 하차를 쓰지 않는 구성: 도크에 붙으면 임무가 끝난다 (기능명세 UNL-5)
+  kind: unload          # 로봇팔 요청: POST /unload
+  port: 8092            # [제안]
+  place: dock
+  route: [dock_pass]    # 도크에 붙이기 전에 거치는 자리 (도크를 지나친 자리)
+  near: 60              # [가정] mm. 바퀴 축이 도크 자리에서 이 거리 안이면 선 것으로 본다
+  yaw_tolerance: 20     # [가정] 도
+  timeout: 60           # [가정] 초
+  stop_wait: 60         # [가정] 초
 
 charge:                 # 충전소 (OMX 3)
   kind: charge          # 로봇팔 요청: POST /charge (기술 요구사항 3.2절)

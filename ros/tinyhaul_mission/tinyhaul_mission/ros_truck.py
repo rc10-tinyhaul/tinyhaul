@@ -23,7 +23,7 @@ from rclpy.action import ActionClient
 from rclpy.time import Time
 from tf2_ros import Buffer, TransformException, TransformListener
 
-from .truck import Truck, in_zone, place_pose, zone_box
+from .truck import Truck, in_zone, near, place_pose, zone_box
 
 try:
     from pinky_interfaces.srv import Emotion, SetLed
@@ -152,9 +152,12 @@ class RosTruck(Truck):
         if pose is None:
             return False
         station = next(s for s in self.stations.values() if s['place'] == place)
-        _, _, yaw = place_pose(self.base, place)
-        return in_zone(pose, zone_box(self.base, station['zone']), yaw,
-                       math.radians(float(station['yaw_tolerance'])))
+        target = place_pose(self.base, place)
+        tolerance = math.radians(float(station['yaw_tolerance']))
+        if 'zone' not in station:              # 정차 구역이 상자로 없는 자리 (하역장 도크)
+            return near(pose, target, float(station['near']) / 1000.0, tolerance)
+        return in_zone(pose, zone_box(self.base, station['zone']), target[2], tolerance)
+
 
     def release(self, name):
         self.node.get_logger().info(f'{name}: 출발 허용')

@@ -59,3 +59,28 @@ class FakeArm:
     def stop(self):
         self.stops += 1
         return {'state': 'stopped'}
+
+
+class Yard:
+    """노드 없이 트럭 상태와 자리 점유를 들고 있는 것. node.py 가 하는 일의 시험용 흉내다."""
+
+    def __init__(self, names=('pinky1', 'pinky2')):
+        self.trucks = {name: {'state': 'idle', 'place': None, 'mission': None} for name in names}
+        self.changes = []
+
+    def change(self, name, info):
+        self.trucks[name] = info
+        self.changes.append((name, dict(info)))
+
+    def occupant(self, place, name):
+        from tinyhaul_mission.truck import occupant
+        return occupant(self.trucks, place, name)
+
+    def claim(self, name, place):
+        other = self.occupant(place, name)
+        if other is None:
+            self.trucks[name] = {**self.trucks[name], 'place': place}
+        return other
+
+    def states(self, name):
+        return [info['state'] for who, info in self.changes if who == name]
