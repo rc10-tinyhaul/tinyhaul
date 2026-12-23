@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tinyhaul 관제</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="bar">
+  <h1>tinyhaul<span>관제</span></h1>
+  <div class="link lost" id="link"><i></i><span>연결하는 중</span></div>
+  <div class="note" id="note"></div>
+  <button class="stop" id="stop" disabled>전체 정지</button>
+</div>
+
+<main>
+  <div class="left">
+    <section class="map" aria-label="기지 지도" id="wrap"><canvas id="yard"></canvas></section>
+    <section class="cards" id="cards" aria-label="자리와 트럭"></section>
+  </div>
+  <div class="right">
+    <section class="order">
+      <button class="send" id="order" disabled>주문 넣기</button>
+      <p class="hint" id="hint"></p>
+    </section>
+    <section class="calls" id="calls" aria-live="assertive"></section>
+    <section class="missions">
+      <h2>임무</h2>
+      <div class="list" id="missions"></div>
+    </section>
+  </div>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

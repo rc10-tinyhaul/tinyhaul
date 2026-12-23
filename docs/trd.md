@@ -189,14 +189,23 @@
 | 트럭 | 트럭마다의 Nav2 액션(`navigate_to_pose`)으로 정차 구역과 차고에 보낸다. 후진 접안(도크, 차고)은 새로 만든다: 만들기 전에는 같은 액션으로 대신한다(`Truck.dock`). 정지 확인(3.3절)에는 트럭의 속도(`odom`)와 기지 좌표의 위치(TF `world → pinkyN/base_footprint`)를 쓴다: 1초 동안 멈춰 있고, 정차 구역 안이고, 방향이 자리 방향에서 20° 안 `[가정]`. 도크는 정차 구역 대신 자리에서 60 mm 안 `[가정]` |
 | 트럭 표시 | `pinky_pro`의 `set_emotion`(화면 표정), `set_led`(LED) 서비스. 충전 중(팔의 `phase`가 `holding`)은 `happy`와 주황, 충전 완료(`holding` 뒤 `removing`)는 `fun`과 초록, 사람 필요는 `sad`와 빨강, 끄면 `basic`과 LED 끔 `[제안]`. 체결에 실패해 `holding` 없이 뽑으면 켜지 않는다 |
 | 로봇팔 제어기 | 3.2절의 HTTP API (`tinyhaul_mission/arm_client.py`). 작업마다 시간 제한을 넘으면 `/stop`을 보낸다 |
-| 관제 화면 | 아래 두 토픽. 조종판의 충전 패널이 생기기 전까지 터미널 도구 `mission_cmd`가 같은 토픽을 쓴다 |
+| 관제 화면 | 아래 두 토픽. 터미널 도구 `mission_cmd`도 같은 토픽을 쓴다 |
 
 | 토픽 | 형식 | 방향 | 내용 |
 |---|---|---|---|
 | `/mission/command` | `std_msgs/String` (JSON) | 화면 → 임무 관리자 | `{"cmd": "order"}`(주문. 주문 한 건은 정해진 개수의 임무가 된다: `config/dispatch.yaml`의 `order_count` `[가정]` 3. `count`, `item`, `to`를 넣어 개수, 화물 종류, 창고 칸을 정할 수도 있다), `{"cmd": "cancel", "mission": "m-0001"}`(기다리는 임무나 사람을 기다리는 임무를 취소), `{"cmd": "charge", "truck": "pinky1", "go": true}`, `stopped`(사람이 "섰음"), `go`(자리로), `stop`(전체 정지), `resume`(전체 정지를 풂), `{"cmd": "ack", "truck": "pinky1", "skip": false}`(실패로 사람을 부른 트럭을 사람이 확인) |
 | `/mission/state` | `std_msgs/String` (JSON), 마지막 값 유지(transient local) | 임무 관리자 → 화면 | `{"trucks": {"pinky1": {"state", "place", "step", "phase", "job", "mission", "result", "note", "why", "ready"}}, "missions": [3.1절의 임무], "stations": {"load": {"place", "enabled", "truck", "arm"}}, "stopped": false, "note": ""}`. 바뀔 때와 1초마다. `missions`는 끝나지 않은 임무 모두와 끝난 임무 가운데 최근 것이다(합쳐 50개까지). `stations`의 `truck`은 그 자리를 쓰는 트럭, `arm`은 임무 관리자가 1초마다 읽어 둔 로봇팔 제어기의 `/state`(닿지 않으면 `null`), `enabled`는 그 자리의 팔을 쓰는 구성인지다. `why`는 트럭이 `need_human`인 이유다: `stop`(전체 정지로 멈춤, `resume`으로 풂), `fault`(되지 않아 멈춤, `ack`로 풂). `ready`는 트럭을 보낼 수 있는지다(Nav2의 `amcl`과 `bt_navigator`가 켜졌는지). 거짓이면 임무 관리자가 트럭을 보내는 명령을 거절한다 |
 
-관제 화면은 지금의 조종판(`ros/loading_ui`, PyQt)이다. 조종판을 띄운 PC 한 대에서 한 사람이 쓴다. 여러 PC에서 함께 보는 화면은 필요해지면 정한다.
+관제 화면은 브라우저로 여는 화면이고 ROS 2 패키지 `ros/tinyhaul_control`이다. 조종판(`ros/loading_ui`, PyQt)은 각자 로봇을 손으로 움직여 보는 도구이고 관제 화면이 아니다. 관제 화면의 게이트웨이 노드가 위 두 토픽과 트럭의 위치를 브라우저에 잇는다. 포트는 8080 `[제안]`이고 로그인은 없다. 시뮬레이션 구성에서는 같은 PC에서만 열리고, 실물 트럭용 구성(호스트 네트워크)에서는 같은 망의 다른 PC에서도 열린다 `[확인 필요: 발표장 망에서 막을지]`.
+
+| 주소 | 내용 |
+|---|---|
+| `GET /` | 화면(빌드 없는 정적 파일) |
+| `GET /api/base` | 기지 배치(`base.yaml`). 지도를 이것으로 그린다 |
+| `GET /api/events` | Server-Sent Events. `state`(`/mission/state` 그대로), `poses`(트럭마다 기지 좌표의 `x`, `y` [m], `yaw` [rad], Nav2가 세운 경로 `plan`), `link`(임무 관리자의 상태가 3초 안에 왔는지) |
+| `POST /api/command` | `/mission/command`와 같은 꼴. `order`, `cancel`, `stop`, `resume`, `ack`만 받고 나머지는 거절한다 |
+
+화면에서 진짜 값은 트럭의 위치와 경로다. 트레일러의 꺾임은 트럭이 지나온 길로 셈하고, 팔의 움직임과 화물은 상태(팔이 `busy`인지, 임무의 단계)에 맞춰 그린다. 로봇팔 제어기가 관절 값과 화물 위치를 알려 주지 않기 때문이다. 그래서 실패는 그림이 아니라 정차 구역의 색과 사람 호출로 알린다. Nav2의 경로와 지도 좌표가 기지 좌표와 같다고 본다 `[확인 필요]`.
 
 ### 3.5 마커 번호표
 

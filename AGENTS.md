@@ -6,8 +6,9 @@ AI 코딩 도구(Claude Code, Codex, Cursor 등)를 위한 작업 지침입니�
 
 - 주행로봇 Pinky Pro 두 대(트럭)와 로봇팔 OMX 세 대(적재소, 하역장, 충전소)를 하나의 흐름으로 묶는 작은 물류 기지입니다.
 - 팔의 일은 모두 모방학습(LeRobot)입니다. 화물 인식, 좌표 기반 집기, 마커 보정은 쓰지 않습니다.
-- ROS 2 패키지는 `ros/`에 있습니다: 가상 환경(`loading_sim`), 전체 런처와 지도(`loading_bringup`), 조종판(`loading_ui`), 차선 카메라(`loading_lane`), 임무 관리자(`tinyhaul_mission`). 실물 로봇팔 코드는 `arm/`에 있고 ROS를 쓰지 않습니다.
+- ROS 2 패키지는 `ros/`에 있습니다: 가상 환경(`loading_sim`), 전체 런처와 지도(`loading_bringup`), 조종판(`loading_ui`), 차선 카메라(`loading_lane`), 임무 관리자(`tinyhaul_mission`), 관제 화면(`tinyhaul_control`). 실물 로봇팔 코드는 `arm/`에 있고 ROS를 쓰지 않습니다.
 - 임무 관리자(`tinyhaul_mission`)는 조종판(`loading_ui`) 안에 넣지 않습니다([기술 요구사항](docs/trd.md) 3.4절). 상차·하차 같은 자리 작업은 순서를 새로 짜지 않고 그 패키지의 `StationStep`에 붙입니다(패키지 README의 "자기 단계를 붙이는 방법").
+- 관제 화면(`tinyhaul_control`)은 운영자가 주문을 넣고 지켜보는 브라우저 화면이고, 조종판(`loading_ui`)은 각자 로봇을 손으로 움직여 보는 디버깅 도구입니다. 주문·임무·전체 정지 같은 운영 기능은 조종판이 아니라 관제 화면에 넣습니다. 화면 파일(`web/`)은 빌드 없이 그대로 쓰고 외부 주소(CDN, 글꼴)를 부르지 않습니다.
 
 ## 실행과 확인
 

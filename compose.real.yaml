@@ -6,6 +6,7 @@
 services:
   ros:
     network_mode: host
+    ports: !reset []   # 호스트 네트워크에서는 포트를 따로 열지 않는다 (관제 화면은 그대로 8080)
     ipc: host          # ROS 2(Fast DDS)의 공유 메모리 통신을 호스트의 ROS 프로세스와도 맞춘다
     environment:
       # 공유기가 멀티캐스트를 막아 로봇이 안 보일 때: 호스트에서 로봇 IP 를 적어 넘긴다

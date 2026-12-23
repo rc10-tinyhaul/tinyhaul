@@ -10,6 +10,7 @@
     ros2 launch loading_bringup loading.launch.py nav:=true     # sim + Nav2 for both Pinkies
     ros2 launch loading_bringup loading.launch.py score_log:=/tmp/score.csv  # lane grade CSV
     ros2 launch loading_bringup loading.launch.py nav:=true mission:=true   # + mission manager (orders, one lap, charging)
+    ros2 launch loading_bringup loading.launch.py nav:=true mission:=true control:=true   # + control room page, http://localhost:8080
 
 sim:=true   starts loading_sim (Gazebo, OMX, pinky1 truck + trailer, pinky2).
             lane:=true adds loading_lane's lane detector on pinky1's front camera;
@@ -145,6 +146,15 @@ def generate_launch_description():
         output='screen',
         condition=IfCondition(LaunchConfiguration('mission')),
     )
+    # Control room (tinyhaul_control): browser page on port 8080. In the sim only pinky1 pulls a trailer.
+    control = Node(
+        package='tinyhaul_control', executable='control', name='tinyhaul_control',
+        parameters=[{'trailers': PythonExpression(
+            ["['pinky1'] if '", sim, "' == 'true' else ['pinky1', 'pinky2']"])}],
+        output='screen',
+        condition=IfCondition(LaunchConfiguration('control')),
+    )
+
     # Sim: stand-in arm controllers (fake executor, no arm) on the mission manager's default
     # addresses http://localhost:8091-8093. Real: each station PC runs omx-station --place <place>.
     fake_stations = [
@@ -193,6 +203,9 @@ def generate_launch_description():
         DeclareLaunchArgument('mission', default_value='false',
                               description='mission manager (tinyhaul_mission); in the sim also a '
                                           'stand-in arm controllers on ports 8091-8093'),
+        DeclareLaunchArgument('control', default_value='false',
+                              description='control room page (tinyhaul_control) on http://localhost:8080; '
+                                          'needs mission:=true to show anything'),
         simulation,
         navigation,
         ui_sim,
@@ -202,6 +215,7 @@ def generate_launch_description():
         ui_real,
         station,
         mission,
+        control,
         *fake_stations,
         real_note,
     ])
