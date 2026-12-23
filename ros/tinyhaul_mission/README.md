@@ -112,7 +112,7 @@ ros2 run tinyhaul_mission mission_cmd charge pinky2 --here      # 다른 터미�
 
 | 명령 (`mission_cmd …`) | 하는 일 |
 |---|---|
-| `order` | 주문. 정해진 개수(`config/dispatch.yaml`의 `order_count`)의 임무가 됨. `--count N`으로 개수를, `--item`, `--to`로 화물 종류와 창고 칸을 정할 수 있음. 정하지 않은 종류와 칸은 적재소 제어기가 실은 뒤 `/state`의 `item`, `to`로 알려 주면 채움 |
+| `order` | 주문. 정해진 개수(`config/dispatch.yaml`의 `order_count`)의 임무가 됨. `--count N`으로 개수를, `--item`, `--to`로 화물 종류와 창고 칸을 정할 수 있음. 정하지 않은 종류와 칸은 적재소 제어기가 실은 뒤 `/state`의 `item`, `to`로 알려 주면 채움. 하차를 쓰는 구성에서 칸이 끝내 비면 기본 칸(`config/dispatch.yaml`의 `default_bins`)을 차례로 돌아가며 채움 |
 | `cancel <임무>` | 기다리는 임무나 사람을 기다리는 임무를 취소(`failed`). 진행 중인 임무는 취소하지 못함 |
 | `charge <트럭>` | 충전 자리로 보내고 충전. `--here`면 이미 충전 자리에 있는 것으로 함. `--wait`면 트럭이 준비될 때까지 기다렸다 보냄(`go`도 같음) |
 | `stopped <트럭>` | 가짜 트럭이 가던 자리에 섰다고 알림 |
@@ -181,7 +181,7 @@ stateDiagram-v2
 | `record.py` | 단계마다 시각과 결과를 JSON 한 줄씩 (INT-4) | 없이 돎 |
 | `node.py`, `command.py` | 노드와 터미널 도구 | 필요 |
 | `config/stations.yaml` | 자리별 값: 요청 종류, 포트, 시간 제한, 정차 방향 허용, 팔을 쓰는지(`enabled`), 거쳐 가는 자리(`route`). 좌표는 `loading_sim/config/base.yaml`에서 읽음 | |
-| `config/dispatch.yaml` | 주문과 배차의 값: 주문 한 건의 화물 수, 화물 종류와 종류별 칸, 창고 칸, 충전 여부, 대기 자리, 트럭마다의 차고 칸 | |
+| `config/dispatch.yaml` | 주문과 배차의 값: 주문 한 건의 화물 수, 화물 종류와 종류별 칸, 창고 칸과 기본 칸, 충전 여부, 대기 자리, 트럭마다의 차고 칸 | |
 
 시험(`test/`)은 가짜 트럭과 가짜 팔로 성공, 실패, 사람 호출과 이어가기, 시간 초과, 순서 위반, 자리가 찼을 때의 대기를 확인합니다. `scripts/check.sh`가 함께 돌립니다.
 

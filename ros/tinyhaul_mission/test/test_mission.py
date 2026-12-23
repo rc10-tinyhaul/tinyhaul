@@ -87,3 +87,32 @@ def test_snapshot_keeps_every_open_mission_and_the_latest_closed_ones():
     listed = b.snapshot(last=3)
     assert [m['id'] for m in listed] == ['m-0003', 'm-0004', 'm-0005']
     assert listed[-1]['state'] == 'queued' and listed[0]['finished'] == 100.0
+
+
+def test_settle_gives_default_bins_in_turn_only_to_missions_without_a_bin():
+    changes = []
+    board = Board(ITEMS, BINS, on_change=lambda: changes.append(1), default_bins=('A', 'B'))
+    first, second, third = board.order(3)
+    chosen = board.order(1, to='B')[0]
+    changes.clear()
+    assert [board.settle(m) for m in (first, second, third)] == ['A', 'B', 'A']
+    assert [m.to for m in (first, second, third)] == ['A', 'B', 'A'] and len(changes) == 3
+    assert board.settle(first) is None and first.to == 'A'            # 이미 정해진 칸은 그대로
+    assert board.settle(chosen) is None and chosen.to == 'B'          # 주문이 정한 칸도 그대로
+    assert len(changes) == 3
+
+
+def test_settle_without_default_bins_leaves_the_bin_empty():
+    board = Board(ITEMS, BINS)
+    mission = board.order(1)[0]
+    assert board.settle(mission) is None and mission.to is None
+
+
+def test_default_bins_must_be_known_bins():
+    with pytest.raises(ValueError, match='C'):
+        Board(ITEMS, BINS, default_bins=('A', 'C'))
+
+
+def test_default_bins_given_as_one_name_is_one_bin():
+    board = Board(ITEMS, BINS, default_bins='B')
+    assert board.default_bins == ('B',)

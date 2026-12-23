@@ -92,6 +92,8 @@ class HaulTask:
             note = self.board.fill(mission, last.get('item'), last.get('to'))
             if note:
                 change(note=note)
+            if self.unloads:                        # 적재소가 칸을 알려 주지 않았으면 기본 칸 (dispatch.yaml 의 default_bins)
+                self.board.settle(mission)
         return outcome, place
 
     def _hauling(self, mission, name, cancel, change):
@@ -102,6 +104,7 @@ class HaulTask:
         return self._drive(name, self.stations['unload'], cancel, change, self.truck.dock)
 
     def _unloading(self, mission, name, cancel, change):
+        self.board.settle(mission)                  # 싣기를 사람이 넘긴 임무는 여기까지 칸이 비어 있다
         body = {'mission': mission.id, 'to': mission.to}
         return self._station('unload', mission, name, body, cancel, change)
 
