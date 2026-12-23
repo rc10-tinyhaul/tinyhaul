@@ -30,6 +30,10 @@ class FakeCommands:
                         'time.sleep(float(sys.argv[4]))\n'
                         'sys.exit(int(sys.argv[5]))', policy, f'{seconds:g}', wait, self.codes.get(policy, 0))
 
+    def replay(self, dataset, episode):
+        return self._py('import sys\nopen(sys.argv[1], "a").write(f"replay {sys.argv[2]} {sys.argv[3]}\\n")\n'
+                        'sys.exit(int(sys.argv[4]))', dataset, episode, self.codes.get(dataset, 0))
+
     def gripper(self):
         return self._py('import sys\n'
                         'open(sys.argv[1], "a").write("gripper\\n")\n'
@@ -402,3 +406,47 @@ def test_load_policies_reads_bins(tmp_path):
         bad.write_text(text)
         with pytest.raises(ConfigError):
             load_policies(str(bad))
+
+
+# ---- 정해진 동작 재생: 정책 자리에 {replay, episode}
+def test_replay_spec_replays_a_recorded_episode_instead_of_a_policy(tmp_path):
+    log, config = tmp_path / 'log', tmp_path / 'p.yaml'
+    config.write_text('unload:\n  to:\n    A: {replay: unload_a_x, episode: 3}\n    B: {policy: act_unload_b_x, seconds: 25}\n')
+    executor = PolicyExecutor(load_policies(str(config)), FakeCommands(log, seconds=0.05), poll=0.01, log=lambda t: None)
+    station = Station(executor, ('unload',))
+    station.start('unload', {'to': 'A'})
+    assert station.wait()
+    station.start('unload', {'to': 'B'})
+    assert station.wait()
+    assert lines(log) == ['replay unload_a_x 3', 'park', 'rollout act_unload_b_x 25', 'park']
+    assert station.snapshot()['result'] == 'ok'
+
+
+def test_replay_that_fails_is_an_error(tmp_path):
+    log = tmp_path / 'log'
+    policies = {'unload': {'replay': 'unload_a_x', 'episode': 0, 'gripper_open_above': None, 'gripper_open_below': None}}
+    executor = PolicyExecutor(policies, FakeCommands(log, codes={'unload_a_x': 1}), poll=0.01, log=lambda t: None)
+    station = Station(executor, ('unload',))
+    station.start('unload', {})
+    assert station.wait()
+    assert station.snapshot()['state'] == 'error' and station.snapshot()['clear'] is False
+    assert lines(log) == ['replay unload_a_x 0']
+
+
+@pytest.mark.parametrize('text', ['unload: {replay: d, policy: p, seconds: 1}\n', 'unload: {replay: d, episode: -1}\n',
+                                  'unload: {replay: d, episode: first}\n'])
+def test_replay_spec_is_checked(tmp_path, text):
+    bad = tmp_path / 'p.yaml'
+    bad.write_text(text)
+    with pytest.raises(ConfigError):
+        load_policies(str(bad))
+
+
+def test_dry_run_replay_waits_without_moving(tmp_path):
+    from omx_loading.policy_executor import DryRunCommands
+    policies = {'unload': {'replay': 'unload_a_x', 'episode': 0, 'gripper_open_above': None, 'gripper_open_below': None}}
+    executor = PolicyExecutor(policies, DryRunCommands(replay_seconds=0.05), poll=0.01, log=lambda t: None)
+    station = Station(executor, ('unload',))
+    station.start('unload', {})
+    assert station.wait()
+    assert station.snapshot()['result'] == 'ok'
