@@ -125,7 +125,8 @@ class MissionNode(Node):
         self.cancel = threading.Event()            # 전체 정지
         self.note = ''
         self.arm_states = {}                       # 자리 -> 마지막으로 읽은 /state. 닿지 않으면 None
-        self.board = Board(self.plan['items'], self.plan['bins'], on_change=self._publish)
+        self.board = Board(self.plan['items'], self.plan['bins'], on_change=self._publish,
+                           default_bins=self.plan.get('default_bins'))
         self.charge = ChargeTask(self.truck, self.arms['charge'], self.record, self.stations['charge'],
                                  on_change=self._change, poll=self.poll) if 'charge' in self.arms else None
         self.haul = HaulTask(self.truck, self.arms, self.record, self.stations, self.board,

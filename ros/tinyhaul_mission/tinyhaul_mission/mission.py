@@ -60,8 +60,15 @@ class Board:
     on_change  임무가 바뀔 때마다 부름 (인자 없음)
     """
 
-    def __init__(self, items, bins, on_change=None, now=time.time):
+    def __init__(self, items, bins, on_change=None, now=time.time, default_bins=()):
         self.items, self.bins = dict(items), tuple(bins)
+        if isinstance(default_bins, str):                  # 설정에 목록 대신 이름 하나를 적은 경우
+            default_bins = (default_bins,)
+        self.default_bins = tuple(default_bins or ())      # 창고 칸을 모르는 임무를 보낼 칸. 차례로 돌아가며 쓴다
+        unknown = [b for b in self.default_bins if b not in self.bins]
+        if unknown:
+            raise ValueError(f'default_bins 에 모르는 창고 칸이 있습니다: {", ".join(map(str, unknown))} ({", ".join(self.bins)})')
+        self._defaults = 0
         self.on_change = on_change or (lambda: None)
         self.now = now
         self.missions = []
@@ -151,6 +158,20 @@ class Board:
         if values:
             self.update(mission, **values)
         return f"적재소가 알려 준 값을 모릅니다: {', '.join(ignored)}" if ignored else ''
+
+    def settle(self, mission):
+        """창고 칸이 아직 없는 임무에 기본 칸(default_bins)을 차례로 돌아가며 채운다. 채운 칸을 돌려준다.
+
+        주문이나 적재소가 칸을 정했으면 건드리지 않는다. 기본 칸이 없으면 비워 둔다. 둘 다 None 을 돌려준다.
+        """
+        with self._lock:
+            if mission.to is not None or not self.default_bins:
+                return None
+            mission.to = self.default_bins[self._defaults % len(self.default_bins)]
+            self._defaults += 1
+            to = mission.to
+        self.on_change()
+        return to
 
     def resume(self, mission, skip=False):
         """사람이 확인함. 멈춘 단계부터 다시 한다. skip 이면 그 단계를 된 것으로 보고 다음 단계부터.

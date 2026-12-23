@@ -115,7 +115,7 @@
 | `seq`, `count` | 그 주문의 화물 `count`개 가운데 몇 번째인지(1부터). 화면은 종류와 칸이 정해지기 전에도 "화물 2/3"처럼 보인다 |
 | `item` | 화물 종류. `hazard`, `cold`, `general`. 스텝 3까지는 한 종류만 쓴다. 주문에 없으면 `null`로 시작해, 적재소 제어기가 실은 화물에 대해 알려 준 값으로 채운다 |
 | `slot` | 그 종류의 종류별 칸 번호. 임무 관리자가 종류에서 정한다(`ros/tinyhaul_mission/config/dispatch.yaml`의 `items`) |
-| `to` | 창고 칸. `A`, `B`. `item`과 같이 주문에 없으면 `null`로 시작한다 |
+| `to` | 창고 칸. `A`, `B`. `item`과 같이 주문에 없으면 `null`로 시작한다. 하차를 쓰는 구성에서 적재소 제어기도 알려 주지 않으면 싣기가 끝날 때(싣기를 사람이 넘겼으면 하차를 요청하기 직전에) 임무 관리자가 기본 칸을 차례로 돌아가며 채운다(`config/dispatch.yaml`의 `default_bins`) `[제안]` |
 | `truck` | 배정된 트럭 이름. 배정 전에는 `null` |
 | `state` | `queued`, `to_load`, `loading`, `hauling`, `docking`, `unloading`, `done`, `failed`, `need_human`. 하차를 쓰지 않으면 `docking` 뒤에 바로 `done`이다. `failed`는 사람이 취소한 임무다 |
 | `stage` | `need_human`일 때 멈춘 단계(`to_load` ~ `unloading`). 사람이 확인하면 이 단계부터 다시 한다 |

@@ -22,12 +22,12 @@ def stations(unload=False):
 
 
 class Setup:
-    def __init__(self, load='ok', unload=None, truck=None, names=('pinky1', 'pinky2')):
+    def __init__(self, load='ok', unload=None, truck=None, names=('pinky1', 'pinky2'), default_bins=()):
         self.clock = Clock()
         self.truck = truck or FakeTruck(auto=True)
         self.record = Record()
         self.yard = Yard(names)
-        self.board = Board({'hazard': 0, 'cold': 1}, ('A', 'B'))
+        self.board = Board({'hazard': 0, 'cold': 1}, ('A', 'B'), default_bins=default_bins)
         self.arms = {'load': FakeArm(load, phases=())}
         if unload:
             self.arms['unload'] = FakeArm(unload, phases=())
@@ -159,3 +159,24 @@ def test_what_was_loaded_comes_from_the_loading_station():
     assert s.again().result == 'ok'
     assert s.arms['load'].requests == [('load', {'mission': 'm-0001', 'item': None, 'slot': None})]
     assert (s.mission.item, s.mission.slot, s.mission.to) == ('hazard', 0, 'A')
+
+
+def test_a_mission_without_a_bin_is_unloaded_to_the_default_bins_in_turn():
+    s = Setup(unload='ok', default_bins=('A', 'B'))
+    assert s.run(item=None, to=None).result == 'ok'
+    assert s.run(item=None, to=None).result == 'ok'
+    assert s.run(item=None, to='A').result == 'ok'                    # 주문이 정한 칸은 그대로
+    assert [body['to'] for kind, body in s.arms['unload'].requests] == ['A', 'B', 'A']
+    assert [m.to for m in s.board.missions] == ['A', 'B', 'A']
+
+
+def test_without_default_bins_the_unload_request_goes_without_a_bin():
+    s = Setup(unload='ok')
+    assert s.run(item=None, to=None).result == 'ok'
+    assert s.arms['unload'].requests == [('unload', {'mission': 'm-0001', 'to': None})]
+
+
+def test_default_bins_are_not_used_when_unloading_is_off():
+    s = Setup(default_bins=('A', 'B'))
+    assert s.run(item=None, to=None).result == 'ok'
+    assert s.mission.to is None
