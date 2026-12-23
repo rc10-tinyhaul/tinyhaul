@@ -318,3 +318,87 @@ def test_dry_run_station_main_serves_signal(tmp_path):
     finally:
         httpd.shutdown()
         httpd.server_close()
+
+
+# ---- 하차: 요청의 "to" 로 창고 칸의 정책을 고른다
+def unload_spec(**over):
+    base = {'to': {'A': {'policy': 'act_unload_a_x', 'seconds': 30.0}, 'B': {'policy': 'act_unload_b_x', 'seconds': 25.0}},
+            'gripper_open_above': 500, 'gripper_open_below': None}
+    base.update(over)
+    return {'unload': base}
+
+
+@pytest.mark.parametrize('to, expected', [('A', 'rollout act_unload_a_x 30'), ('B', 'rollout act_unload_b_x 25')])
+def test_unload_runs_the_policy_of_the_requested_bin(tmp_path, to, expected):
+    log = tmp_path / 'log'
+    executor = PolicyExecutor(unload_spec(), FakeCommands(log, seconds=0.05), poll=0.01, log=lambda t: None)
+    station = Station(executor, ('unload',))
+    station.start('unload', {'mission': 'm-0001', 'to': to})
+    assert station.wait()
+    assert lines(log) == [expected, 'gripper', 'park']
+    assert station.snapshot() == {'state': 'idle', 'job': 'j-1', 'result': 'ok', 'clear': True, 'phase': None}
+
+
+@pytest.mark.parametrize('request_body', [{'mission': 'm-0001'}, {'to': None}, {'to': 'C'}, []])
+def test_unload_without_a_known_bin_is_refused_before_the_arm_moves(tmp_path, request_body):
+    log = tmp_path / 'log'
+    executor = PolicyExecutor(unload_spec(), FakeCommands(log, seconds=0.05), poll=0.01, log=lambda t: None)
+    station = Station(executor, ('unload',))
+    with pytest.raises(ValueError, match='A, B'):
+        station.start('unload', request_body)
+    assert lines(log) == []
+    assert station.snapshot() == {'state': 'idle', 'job': None, 'result': None, 'clear': True, 'phase': None}
+
+
+def test_unload_with_one_policy_ignores_the_bin(tmp_path):
+    log = tmp_path / 'log'
+    policies = {'unload': {'policy': 'act_unload_x', 'seconds': 30.0, 'gripper_open_above': None, 'gripper_open_below': None}}
+    executor = PolicyExecutor(policies, FakeCommands(log, seconds=0.05), poll=0.01, log=lambda t: None)
+    station = Station(executor, ('unload',))
+    station.start('unload', {'mission': 'm-0001', 'to': None})
+    assert station.wait()
+    assert lines(log) == ['rollout act_unload_x 30', 'park']
+
+
+def test_unload_held_gripper_calls_a_human(tmp_path):
+    log = tmp_path / 'log'
+    executor = PolicyExecutor(unload_spec(), FakeCommands(log, gripper=100, seconds=0.05), poll=0.01, log=lambda t: None)
+    station = Station(executor, ('unload',))
+    station.start('unload', {'to': 'A'})
+    assert station.wait()
+    assert lines(log) == ['rollout act_unload_a_x 30', 'gripper']          # 내리지 않는다
+    assert station.snapshot()['result'] == 'need_human' and station.snapshot()['clear'] is False
+
+
+def test_unload_refusal_is_http_400(tmp_path):
+    import urllib.error
+    import urllib.request
+
+    from omx_loading.station import serve
+    executor = PolicyExecutor(unload_spec(), FakeCommands(tmp_path / 'log', seconds=0.05), poll=0.01, log=lambda t: None)
+    station = Station(executor, ('unload',))
+    httpd = serve(station, '127.0.0.1', 0)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    url = f'http://127.0.0.1:{httpd.server_address[1]}/unload'
+    try:
+        request = urllib.request.Request(url, data=json.dumps({'mission': 'm-0001', 'to': 'C'}).encode(), method='POST')
+        with pytest.raises(urllib.error.HTTPError) as refused:
+            urllib.request.urlopen(request, timeout=5)
+        assert refused.value.code == 400 and 'C' in json.loads(refused.value.read())['error']
+        request = urllib.request.Request(url, data=json.dumps({'mission': 'm-0001', 'to': 'B'}).encode(), method='POST')
+        with urllib.request.urlopen(request, timeout=5) as response:
+            assert json.loads(response.read()) == {'job': 'j-1'}
+        assert station.wait()
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+
+
+def test_load_policies_reads_bins(tmp_path):
+    unload = load_policies()['unload']                          # 저장소의 config/policies.yaml
+    assert sorted(unload['to']) == ['A', 'B'] and unload['to']['A']['seconds'] > 0
+    bad = tmp_path / 'p.yaml'
+    for text in ('unload: {to: {}}\n', 'unload: {to: [A, B]}\n', 'unload: {to: {A: {policy: a}}}\n'):
+        bad.write_text(text)
+        with pytest.raises(ConfigError):
+            load_policies(str(bad))

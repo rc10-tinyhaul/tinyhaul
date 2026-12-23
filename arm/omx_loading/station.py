@@ -89,7 +89,13 @@ class Station:
                     'phase': self.phase}
 
     def start(self, kind, request):
-        """작업을 시작한다. 이미 하는 중이면 None 을 돌려준다."""
+        """작업을 시작한다. 이미 하는 중이면 None 을 돌려준다.
+
+        실행기가 요청을 받을 수 없다고 하면(check 가 있는 실행기) ValueError. 팔은 움직이지 않고 상태도 그대로다.
+        """
+        check = getattr(self.executor, 'check', None)
+        if check is not None:
+            check(kind, request)
         with self._lock:
             if self.state == 'busy':
                 return None
@@ -193,7 +199,11 @@ def make_handler(station):
                 if request is None:
                     self._send(400, {'error': 'bad json'})
                     return
-                job = station.start(kind, request)
+                try:
+                    job = station.start(kind, request)
+                except ValueError as error:
+                    self._send(400, {'error': str(error)})
+                    return
                 if job is None:
                     self._send(409, {'error': 'busy', **station.snapshot()})
                 else:

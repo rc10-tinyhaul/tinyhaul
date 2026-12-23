@@ -43,7 +43,7 @@ ros2 run tinyhaul_mission mission_cmd order --count 2
 
 - 적재소 제어기를 `--fake-result failed`로 띄우면 임무가 `need_human`(멈춘 단계 `loading`)에서 멈춥니다. `mission_cmd ack pinky1`이면 싣기부터 다시 하고, `mission_cmd ack pinky1 --skip`이면 싣기를 된 것으로 보고 도크로 갑니다.
 - `truck:=fake`(기본)로 띄우면 트럭이 적재소에 섰다고 사람이 `mission_cmd stopped pinky1`로 알려야 싣기를 시작합니다.
-- 하차까지 돌리려면 `config/stations.yaml`의 `unload.enabled`를 `true`로 바꿉니다.
+- 하차까지 돌리려면 `config/stations.yaml`의 `unload.enabled`를 `true`로 바꿉니다. 하역장 제어기를 정책 실행기로 띄웠으면(`omx-station --place unload --executor policy`) 주문에 창고 칸을 줍니다(`order --to A`). 적재소 제어기가 칸을 알려 주지 않는 동안에는 칸이 비어 있어 하차 요청이 거절되고(HTTP 400) 임무가 `need_human`(멈춘 단계 `unloading`)에서 멈춥니다.
 
 ### 로봇 없이 충전 한 번 (가짜 트럭, 가짜 제어기)
 
