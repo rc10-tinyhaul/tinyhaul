@@ -9,7 +9,7 @@
 ![시나리오: 트럭 두 대가 화물을 싣고, 내리고, 충전하고 차고로 돌아오는 한 바퀴](docs/scenario.svg)
 
 1. 적재소에 섞여 들어온 화물을 로봇팔이 종류별 칸에 나눕니다.
-2. 운영자가 화면에서 화물과 창고 칸을 골라 주문합니다.
+2. 운영자가 화면에서 주문 버튼을 누릅니다. 주문 한 건이 화물마다의 임무로 나뉩니다.
 3. 트럭이 차고에서 나와 적재소에 서고, 로봇팔이 주문한 화물을 적재함에 싣습니다.
 4. 트럭이 도로망을 따라 하역장으로 갑니다. 길이 막히면 돌아가고, 건널목에 사람이 있으면 멈춥니다.
 5. 하역장 도크에 후진으로 붙이고, 로봇팔이 화물을 창고 칸에 내립니다.
@@ -87,7 +87,7 @@ tinyhaul/
 | [ros/loading_bringup](ros/loading_bringup) | 전체 런처와 아레나 지도(`maps/`) |
 | [ros/loading_ui](ros/loading_ui) | 조종판(PyQt): 2D 지도, Pinky 주행, OMX 팔(omx1, omx2) 조종, 카메라 |
 | [ros/loading_lane](ros/loading_lane) | Pinky 차선 카메라: 차선 찾기, 따라가기, 점수 |
-| [ros/tinyhaul_mission](ros/tinyhaul_mission) | 임무 관리자(창 없음): 트럭과 로봇팔 제어기 사이의 순서. 지금은 충전만 |
+| [ros/tinyhaul_mission](ros/tinyhaul_mission) | 임무 관리자(창 없음): 주문, 배차, 한 바퀴 진행, 충전. 트럭과 로봇팔 제어기 사이의 순서를 지킴 |
 | [arm](arm) | 실물 OMX: 시연 기록, 학습, 추론 스크립트와 로봇팔 제어기(`omx-station`). 2026-12-15 에 따로 있던 `rc10-tinyhaul/omx_loading` 을 커밋 기록째 옮겨 옴 |
 
 데이터셋과 가중치는 저장소에 넣지 않습니다.

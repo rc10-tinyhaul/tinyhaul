@@ -9,7 +9,7 @@
     ros2 launch loading_bringup loading.launch.py lane_log:=/tmp/lane.csv   # also write lane CSV
     ros2 launch loading_bringup loading.launch.py nav:=true     # sim + Nav2 for both Pinkies
     ros2 launch loading_bringup loading.launch.py score_log:=/tmp/score.csv  # lane grade CSV
-    ros2 launch loading_bringup loading.launch.py nav:=true mission:=true   # + mission manager (charging)
+    ros2 launch loading_bringup loading.launch.py nav:=true mission:=true   # + mission manager (orders, one lap, charging)
 
 sim:=true   starts loading_sim (Gazebo, OMX, pinky1 truck + trailer, pinky2).
             lane:=true adds loading_lane's lane detector on pinky1's front camera;
@@ -135,8 +135,8 @@ def generate_launch_description():
         condition=real_and(LaunchConfiguration('station'), sim),
     )
 
-    # Mission manager (tinyhaul_mission; charging only for now). In the sim it drives the trucks
-    # through Nav2 when nav:=true, otherwise a person reports "stopped" (mission_cmd stopped).
+    # Mission manager (tinyhaul_mission): orders, dispatch, one lap, charging. In the sim it drives
+    # the trucks through Nav2 when nav:=true, otherwise a person reports "stopped" (mission_cmd stopped).
     mission = Node(
         package='tinyhaul_mission', executable='mission', name='tinyhaul_mission',
         parameters=[{'truck': PythonExpression(
@@ -145,15 +145,18 @@ def generate_launch_description():
         output='screen',
         condition=IfCondition(LaunchConfiguration('mission')),
     )
-    # Sim: a stand-in charging controller (fake executor, no arm) on the mission manager's default
-    # address http://localhost:8093. Real: the charging PC runs omx-station --place charge.
-    charge_station = ExecuteProcess(
-        cmd=['python3', '-m', 'omx_loading.station', '--place', 'charge', '--fake-seconds', '10'],
-        cwd=LaunchConfiguration('omx_loading_dir'),
-        name='omx_station_charge',
-        output='screen',
-        condition=both(sim, LaunchConfiguration('mission')),
-    )
+    # Sim: stand-in arm controllers (fake executor, no arm) on the mission manager's default
+    # addresses http://localhost:8091-8093. Real: each station PC runs omx-station --place <place>.
+    fake_stations = [
+        ExecuteProcess(
+            cmd=['python3', '-m', 'omx_loading.station', '--place', place, '--fake-seconds', seconds],
+            cwd=LaunchConfiguration('omx_loading_dir'),
+            name=f'omx_station_{place}',
+            output='screen',
+            condition=both(sim, LaunchConfiguration('mission')),
+        )
+        for place, seconds in (('load', '5'), ('unload', '5'), ('charge', '10'))
+    ]
 
     real_note = LogInfo(
         msg=['[실물 모드] 각 Pinky에서 bringup(ros2 launch pinky_bringup bringup_robot.launch.xml)을 켜고 '
@@ -189,7 +192,7 @@ def generate_launch_description():
           for n in ('pinky1', 'pinky2')],
         DeclareLaunchArgument('mission', default_value='false',
                               description='mission manager (tinyhaul_mission); in the sim also a '
-                                          'stand-in charging controller on port 8093'),
+                                          'stand-in arm controllers on ports 8091-8093'),
         simulation,
         navigation,
         ui_sim,
@@ -199,6 +202,6 @@ def generate_launch_description():
         ui_real,
         station,
         mission,
-        charge_station,
+        *fake_stations,
         real_note,
     ])

@@ -19,7 +19,7 @@ ros2 launch loading_bringup loading.launch.py sim:=false    # 실물 + 조종판
 | `nav` | `false` | pinky1·pinky2 Nav2와 지도 (시뮬레이션일 때만, 아래 Nav2 참고) |
 | `lane_log` | `''` | 차선 검출 값과 Gazebo 실제 값을 이 CSV 파일에 기록. 비우면 기록 안 함 |
 | `score_log` | `''` | 채점(트럭·트레일러와 선 사이 여유)을 이 CSV 파일에 기록. 비우면 기록 안 함 |
-| `mission` | `false` | 임무 관리자(`tinyhaul_mission`, 지금은 충전만)를 함께 띄움. 시뮬레이션에서는 가짜 충전소 제어기(포트 8093, 팔 없이 10초 뒤 성공)도 띄움. `nav:=true`면 Nav2로 트럭을 보내고, 아니면 사람이 "섰음"을 알림 |
+| `mission` | `false` | 임무 관리자(`tinyhaul_mission`: 주문, 배차, 한 바퀴, 충전)를 함께 띄움. 시뮬레이션에서는 가짜 로봇팔 제어기 셋(적재소 8091, 하역장 8092, 충전소 8093. 팔 없이 5~10초 뒤 성공)도 띄움. `nav:=true`면 Nav2로 트럭을 보내고, 아니면 사람이 "섰음"을 알림 |
 | `pinky1_at`, `pinky2_at` | `''` | 그 트럭을 차고 대신 `base.yaml`의 이 자리에서 시작(예: `pinky2_at:=charge`). Gazebo의 시작 자리와 Nav2의 처음 위치가 함께 바뀜. 시뮬레이션일 때만 |
 | `station` | `true` | omx-station을 함께 띄움 (실물일 때만) |
 | `station_port` | `8091` | omx-station 포트 |
@@ -33,7 +33,7 @@ ros2 launch loading_bringup loading.launch.py sim:=false    # 실물 + 조종판
 | Gazebo, OMX, pinky1(트럭+트레일러), pinky2 | 뜸 | 안 뜸 |
 | pinky1 차선 검출·차선 주행·채점 (`loading_lane`) | `lane:=true`일 때만 | 안 뜸 |
 | omx-station (omx_loading 적재소 제어기) | 안 뜸 | 뜸 (`station:=false`로 끔) |
-| 임무 관리자 (`tinyhaul_mission`) | `mission:=true`일 때만. 가짜 충전소 제어기와 함께 | `mission:=true`일 때만. 충전소 제어기는 충전소 PC에서 따로 띄움 |
+| 임무 관리자 (`tinyhaul_mission`) | `mission:=true`일 때만. 가짜 로봇팔 제어기 셋과 함께 | `mission:=true`일 때만. 로봇팔 제어기는 자리마다의 PC에서 따로 띄움 |
 | 조종판 | 시뮬레이션 모드: 관절 슬라이더 | 실물 모드: Pinky 주행, OMX는 싣기·멈춤·상태만, 트레일러 버튼 없음 |
 | 실물 팔이 움직이는가 | 아니요 | 조종판에서 싣기를 확인했을 때만. 지금은 omx-station이 가짜 실행기라 움직이지 않음 |
 

@@ -60,21 +60,42 @@ def test_second_truck_is_refused_while_the_spot_is_taken(node):
     assert 'pinky2' not in node.busy
 
 
-def test_ack_does_not_wait_for_a_stopping_job(node):
+def test_resume_does_not_wait_for_a_stopping_job(node):
     hold = threading.Event()
     node.busy['pinky1'] = threading.Thread(target=hold.wait, daemon=True)
     node.busy['pinky1'].start()
-    node.trucks['pinky1'] = {**node.trucks['pinky1'], 'state': 'need_human'}
     node.cancel.set()
+    node._change('pinky1', {**node.trucks['pinky1'], 'state': 'need_human'})
     start = time.monotonic()
-    node._ack('pinky1', {})
+    node._resume(None, {})
     assert time.monotonic() - start < 0.5
     assert '멈추는 중' in node.note
     assert node.trucks['pinky1']['state'] == 'need_human' and node.cancel.is_set()
     hold.set()
     node.busy['pinky1'].join(timeout=1.0)
-    node._ack('pinky1', {})
+    node._resume(None, {})
     assert node.trucks['pinky1']['state'] == 'idle' and not node.cancel.is_set()
+
+
+def test_resume_leaves_a_truck_that_failed_before_the_stop(node):
+    node._change('pinky1', {**node.trucks['pinky1'], 'state': 'need_human', 'note': '팔이 실패를 알렸습니다'})
+    node.cancel.set()
+    node._change('pinky2', {**node.trucks['pinky2'], 'state': 'need_human', 'note': '전체 정지'})
+    assert node.trucks['pinky1']['why'] == 'fault' and node.trucks['pinky2']['why'] == 'stop'
+    node._ack('pinky1', {})                         # 정지 중에는 ack 를 받지 않는다
+    assert 'resume' in node.note and node.trucks['pinky1']['state'] == 'need_human'
+    node._resume(None, {})
+    assert not node.cancel.is_set()
+    assert node.trucks['pinky2']['state'] == 'idle' and node.trucks['pinky2']['why'] is None
+    assert node.trucks['pinky1']['state'] == 'need_human' and 'pinky1' in node.note
+    node._ack('pinky1', {})
+    assert node.trucks['pinky1']['state'] == 'idle'
+
+
+def test_ack_is_refused_for_a_truck_that_is_not_waiting_for_a_person(node):
+    node.trucks['pinky1'] = {**node.trucks['pinky1'], 'state': 'parked', 'place': 'garage_a'}
+    node._ack('pinky1', {})
+    assert node.trucks['pinky1']['state'] == 'parked' and 'ack 할 것이 없습니다' in node.note
 
 
 def test_released_truck_keeps_the_spot_until_it_moves(node):
@@ -127,3 +148,65 @@ def test_sim_restart_clears_the_remembered_poses(node):
         truck._on_odom(entry, msg)
     assert cleared == [True]
     assert truck.ready('pinky1') is False           # Nav2 가 없으면 준비되지 않은 것
+
+
+def command(node, **body):
+    import json
+    from std_msgs.msg import String
+    node._on_command(String(data=json.dumps(body)))
+
+
+def test_order_command_adds_missions_and_a_bad_one_is_refused(node):
+    command(node, cmd='order', item='hazard', to='A', count=2)
+    assert [m.id for m in node.board.missions] == ['m-0001', 'm-0002'] and 'm-0001, m-0002' in node.note
+    command(node, cmd='order', item='gold', to='A')
+    assert '모르는 화물 종류' in node.note and len(node.board.missions) == 2
+    command(node, cmd='order')                      # 버튼 하나: 정해진 개수, 종류와 칸은 적재소가 정한다
+    assert len(node.board.missions) == 2 + node.plan['order_count']
+    assert node.board.missions[-1].item is None and node.board.missions[-1].to is None
+    command(node, cmd='cancel', mission='m-0002')
+    assert node.board.missions[1].state == 'failed'
+
+
+def test_dispatch_gives_the_mission_to_one_truck_and_keeps_the_other_home(node):
+    command(node, cmd='order', item='hazard', to='A', count=2)
+    node._dispatch()
+    assert node.trucks['pinky1']['mission'] == 'm-0001' and node.trucks['pinky1']['place'] == 'load'
+    assert 'pinky2' not in node.busy and node.board.missions[1].state == 'queued'
+    node._dispatch()                                # 일하는 트럭에게는 다시 주지 않는다
+    assert node.board.missions[1].truck is None
+
+
+def test_dispatch_leaves_trucks_alone_during_an_emergency_stop(node):
+    command(node, cmd='order', item='hazard', to='A')
+    node.cancel.set()
+    node._dispatch()
+    assert node.busy == {} and node.board.missions[0].state == 'queued'
+    command(node, cmd='order', item='cold', to='B')    # 정지 중에도 주문은 받아 쌓아 둔다
+    assert len(node.board.missions) == 6 and '정지를 푼 뒤' in node.note
+    command(node, cmd='resume')
+    node._dispatch()
+    assert 'pinky1' in node.busy
+
+
+def test_ack_keeps_the_place_and_resumes_the_stuck_mission(node):
+    command(node, cmd='order', item='hazard', to='A')
+    mission = node.board.take('pinky1')
+    node.board.update(mission, state='need_human', stage='loading', note='팔이 실패를 알렸습니다')
+    node.trucks['pinky1'] = {**node.trucks['pinky1'], 'state': 'need_human', 'place': 'load'}
+    command(node, cmd='ack', truck='pinky1')
+    assert node.trucks['pinky1']['state'] == 'idle' and node.trucks['pinky1']['place'] == 'load'
+    assert mission.state == 'loading' and 'loading 단계부터' in node.note
+
+
+def test_state_carries_missions_and_stations(node):
+    import json
+    seen = []
+    node.state_pub.publish = lambda msg: seen.append(json.loads(msg.data))
+    command(node, cmd='order', item='cold', to='B')
+    node.trucks['pinky2'] = {**node.trucks['pinky2'], 'place': 'charge'}
+    node._publish()
+    body = seen[-1]
+    assert body['missions'][0]['id'] == 'm-0001' and body['missions'][0]['state'] == 'queued'
+    assert body['stations']['charge']['truck'] == 'pinky2' and body['stations']['load']['truck'] is None
+    assert body['stations']['unload'] == {'place': 'dock', 'enabled': False, 'truck': None, 'arm': None}

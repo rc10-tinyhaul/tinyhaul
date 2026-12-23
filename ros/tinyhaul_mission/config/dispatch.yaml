@@ -1,0 +1,19 @@
+# 주문과 배차의 값. 임무 목록(mission.py)과 배차(dispatch.py)가 읽는다.
+# 자리 이름은 loading_sim 의 config/base.yaml 의 places 에 있는 것만 적는다.
+
+order_count: 3          # [가정] 주문 한 건의 화물 수(= 임무 수). 기지에 놓는 화물 수에 맞춘다
+
+items:                  # 화물 종류 -> 적재소의 종류별 칸 번호 (기술 요구사항 3.1절) [제안]
+  hazard: 0
+  cold: 1
+  general: 2
+
+bins: [A, B]            # 하역장의 창고 칸
+
+charge_after: true      # 기다리는 임무가 없을 때 차고로 돌아가기 전에 충전한다. false 면 바로 차고로
+
+wait: wait_load         # 적재소가 차 있을 때 밖에 나와 있는 트럭이 비켜서 기다리는 자리
+
+garage:                 # 트럭마다의 차고 칸. route 를 차례로 거친 뒤 place 에 붙인다 (Truck.dock)
+  pinky1: {place: garage_a, route: [garage_a_back]}
+  pinky2: {place: garage_b, route: [garage_b_back]}

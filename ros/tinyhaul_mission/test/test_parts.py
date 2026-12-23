@@ -11,7 +11,7 @@ import pytest
 import yaml
 
 from tinyhaul_mission.arm_client import ArmClient, ArmError
-from tinyhaul_mission.truck import in_zone, load_base, place_pose, zone_box
+from tinyhaul_mission.truck import in_zone, load_base, near, place_pose, zone_box
 
 HERE = os.path.dirname(__file__)
 BASE = os.path.join(HERE, '..', '..', 'loading_sim', 'config', 'base.yaml')
@@ -64,14 +64,36 @@ def test_client_refused_means_not_reached():
     assert error.value.reached is False
 
 
-def test_charge_place_is_inside_its_zone():
+@pytest.mark.parametrize('name, kind, port', [('load', 'load', 8091), ('charge', 'charge', 8093)])
+def test_station_place_is_inside_its_zone(name, kind, port):
     base = load_base(BASE)
     with open(STATIONS) as f:
-        station = yaml.safe_load(f)['charge']
+        station = yaml.safe_load(f)[name]
     pose = place_pose(base, station['place'])
     box = zone_box(base, station['zone'])
     assert in_zone(pose, box, pose[2], math.radians(station['yaw_tolerance']))
-    assert station['kind'] == 'charge' and station['port'] == 8093
+    assert station['kind'] == kind and station['port'] == port
+
+
+def test_places_in_the_settings_exist_in_the_base():
+    base = load_base(BASE)
+    with open(STATIONS) as f:
+        stations = yaml.safe_load(f)
+    with open(os.path.join(os.path.dirname(STATIONS), 'dispatch.yaml')) as f:
+        plan = yaml.safe_load(f)
+    named = [plan['wait']]
+    for station in stations.values():
+        named += [station['place']] + station.get('route', [])
+    for garage in plan['garage'].values():
+        named += [garage['place']] + garage['route']
+    assert [place for place in named if place not in base['places']] == []
+    assert stations['unload']['enabled'] is False       # 하차를 쓰지 않는 구성이 기본 (UNL-5)
+
+
+def test_near_checks_distance_and_heading():
+    assert near((1.00, 2.05, 0.0), (1.0, 2.0, 0.0), 0.06, math.radians(20))
+    assert not near((1.00, 2.07, 0.0), (1.0, 2.0, 0.0), 0.06)
+    assert not near((1.00, 2.00, math.pi / 2), (1.0, 2.0, 0.0), 0.06, math.radians(20))
 
 
 def test_in_zone_checks_box_and_heading():

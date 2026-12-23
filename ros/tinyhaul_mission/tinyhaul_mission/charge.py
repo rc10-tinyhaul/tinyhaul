@@ -20,25 +20,11 @@ import threading
 import time
 
 from .station_step import FAILED, NEED_HUMAN, OK, Outcome, StationStep
+from .truck import occupant  # noqa: F401  (예전 자리. 자리 점유는 truck.py 에 있다)
 
 STATES = ('idle', 'to_charge', 'at_charge', 'charging', 'released', 'need_human')
 HOLD_PHASE = 'holding'          # 로봇팔 제어기의 /state phase 중 충전 중을 표시하는 단계
 DONE_PHASE = 'removing'         # 충전한 뒤(holding 을 지난 뒤) 이 단계면 충전 완료를 표시한다
-# 충전 자리를 차지한 것으로 보는 상태. need_human 과 released 인 트럭도 자리에 서 있다.
-# 다른 곳으로 이동을 시작하면(상태의 place 가 바뀜) 자리가 풀린다
-OCCUPYING = ('to_charge', 'at_charge', 'charging', 'need_human', 'released')
-
-
-def occupant(trucks, place, name):
-    """name 이 아닌 트럭 중 place 를 쓰고 있는 트럭의 이름. 없으면 None.
-
-    trucks 는 트럭 이름 -> 상태(info, ChargeTask 의 on_change 로 받은 값).
-    충전 자리에는 한 번에 한 대만 보낸다(기능명세 DSP-3).
-    """
-    for other, info in trucks.items():
-        if other != name and info.get('place') == place and info.get('state') in OCCUPYING:
-            return other
-    return None
 
 
 class ChargeTask:
