@@ -210,3 +210,60 @@ def test_state_carries_missions_and_stations(node):
     assert body['missions'][0]['id'] == 'm-0001' and body['missions'][0]['state'] == 'queued'
     assert body['stations']['charge']['truck'] == 'pinky2' and body['stations']['load']['truck'] is None
     assert body['stations']['unload'] == {'place': 'dock', 'enabled': False, 'truck': None, 'arm': None}
+
+
+class StubArm:
+    """정해진 /state 를 돌려주는 제어기. state 가 None 이면 닿지 않는다."""
+
+    def __init__(self, state):
+        self.value, self.url = state, 'stub'
+
+    def state(self):
+        if self.value is None:
+            from tinyhaul_mission.arm_client import ArmError
+            raise ArmError('연결 안 됨', reached=False)
+        return self.value
+
+    def stop(self):
+        return {'state': 'stopped'}
+
+
+def stopped_at_charge(node, arm_state):
+    """충전 자리에서 전체 정지로 멈춘 pinky1 과, arm_state 를 알리는 충전소 제어기."""
+    node.arms['charge'] = StubArm(arm_state)
+    node.cancel.set()
+    node._change('pinky1', {**node.trucks['pinky1'], 'state': 'need_human', 'place': 'charge',
+                            'note': '전체 정지'})
+    assert node.trucks['pinky1']['why'] == 'stop'
+
+
+def test_resume_keeps_a_truck_whose_arm_has_not_backed_off(node):
+    stopped_at_charge(node, {'state': 'stopped', 'result': 'need_human', 'clear': False, 'phase': 'holding'})
+    node._resume(None, {})
+    truck = node.trucks['pinky1']
+    assert not node.cancel.is_set()                 # 정지는 풀리고, 이 트럭만 남는다
+    assert truck['state'] == 'need_human' and truck['why'] == 'fault' and truck['place'] == 'charge'
+    assert '물러났는지' in truck['note'] and 'pinky1' in node.note
+    node._dispatch()
+    assert 'pinky1' not in node.busy
+    node._ack('pinky1', {})                         # 사람이 팔을 정리하고 확인하면 풀린다
+    assert node.trucks['pinky1']['state'] == 'idle'
+
+
+def test_resume_keeps_a_truck_whose_arm_does_not_answer(node):
+    stopped_at_charge(node, None)
+    node._resume(None, {})
+    assert node.trucks['pinky1']['state'] == 'need_human' and '응답 없음' in node.trucks['pinky1']['note']
+
+
+def test_resume_frees_a_truck_whose_arm_is_clear(node):
+    stopped_at_charge(node, {'state': 'idle', 'result': None, 'clear': True, 'phase': None})
+    node._resume(None, {})
+    assert node.trucks['pinky1']['state'] == 'idle' and node.trucks['pinky1']['place'] == 'charge'
+
+
+def test_ack_is_refused_while_the_arm_is_still_moving(node):
+    node.arms['charge'] = StubArm({'state': 'busy', 'result': None, 'clear': False, 'phase': 'removing'})
+    node._change('pinky1', {**node.trucks['pinky1'], 'state': 'need_human', 'place': 'charge'})
+    node._ack('pinky1', {})
+    assert node.trucks['pinky1']['state'] == 'need_human' and '움직이는 중' in node.note

@@ -65,13 +65,24 @@ class Dispatcher:
             return self._home(name, cancel)
         return None
 
-    def confirm(self, name, skip=False):
+    def confirm(self, name, skip=False, place=None):
         """사람이 확인함(ack). 그 트럭의 임무가 사람을 기다리고 있었으면 멈춘 단계로 되돌린다.
 
         skip 이면 그 단계를 된 것으로 본다(사람이 손으로 마쳤을 때). 한 일을 글로 돌려준다.
+        place 는 트럭이 선 자리다. 임무 없이 충전 자리에서 멈춘 트럭은 다음 배차에서 충전을 다시 하고,
+        skip 이면 충전을 한 것으로 쳐서 차고로 돌아간다(충전기를 손으로 정리했을 때). 손으로 보낸
+        충전 명령으로 멈춘 트럭도 차고 밖에 나와 있으므로 같게 다룬다.
         """
         mission = self.board.of(name)
-        if mission is None or mission.state != 'need_human':
+        if mission is None:
+            if self._charges() and place == self.stations['charge']['place'] and name not in self.charged:
+                self.away.add(name)
+                if skip:
+                    self.charged.add(name)
+                    return '충전을 건너뛰고 차고로 돌아갑니다'
+                return '기다리는 임무가 없으면 충전을 다시 합니다'
+            return ''
+        if mission.state != 'need_human':
             return ''
         stage = mission.stage
         state = self.board.resume(mission, skip)

@@ -148,3 +148,41 @@ def test_confirm_with_skip_on_the_last_stage_finishes_the_mission():
     s.board.update(mission, state='need_human', stage='docking', note='Nav2 실패')
     assert '끝' in s.dispatcher.confirm('pinky1', skip=True)
     assert mission.state == 'done' and s.record.lines[-1]['step'] == 'mission'
+
+
+def stuck_at_charge(**kwargs):
+    """임무를 마치고 충전하다 팔이 사람을 부른 트럭. 사람이 ack 해 트럭 상태가 idle 로 돌아간 데까지."""
+    s = Setup(charge='need_human', **kwargs)
+    s.board.order(1, 'hazard', 'A')
+    s.tick(), s.tick()
+    assert s.yard.trucks['pinky1']['state'] == 'need_human'
+    s.yard.trucks['pinky1'] = {**s.yard.trucks['pinky1'], 'state': 'idle'}
+    return s
+
+
+def test_confirm_at_the_charger_charges_again():
+    s = stuck_at_charge()
+    assert '충전을 다시' in s.dispatcher.confirm('pinky1', place='charge')
+    s.arms['charge'].result = 'ok'
+    assert s.tick()['state'] == 'to_charge' and len(s.arms['charge'].requests) == 2
+    assert s.tick()['state'] == 'returning'
+
+
+def test_confirm_with_skip_at_the_charger_goes_home_without_charging():
+    s = stuck_at_charge()
+    assert '건너뛰고' in s.dispatcher.confirm('pinky1', skip=True, place='charge')
+    assert s.tick()['state'] == 'returning' and len(s.arms['charge'].requests) == 1
+
+
+def test_confirm_with_skip_elsewhere_does_not_skip_the_charge():
+    s = stuck_at_charge()
+    assert s.dispatcher.confirm('pinky1', skip=True, place='garage_a') == ''
+    s.arms['charge'].result = 'ok'
+    assert s.tick()['state'] == 'to_charge'
+
+
+def test_truck_stuck_by_a_hand_sent_charge_is_treated_the_same():
+    s = Setup()                                        # 임무 없이 손으로 충전을 보냈다가 멈춘 트럭
+    s.yard.trucks['pinky1'] = {**s.yard.trucks['pinky1'], 'state': 'idle', 'place': 'charge'}
+    assert '건너뛰고' in s.dispatcher.confirm('pinky1', skip=True, place='charge')
+    assert s.tick()['state'] == 'returning' and s.arms['charge'].requests == []

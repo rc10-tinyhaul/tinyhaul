@@ -52,7 +52,7 @@ function render() {
   trucks.forEach(([name, t], i) => {
     cards.push(`<div class="card ${i === 0 ? 'truck-a' : 'truck-b'} ${t.state === 'need_human' ? 'human' : ''}"><b>${label(state, name)}</b>
       <small>${t.ready === false ? '주행 준비 중' : PLACE[t.place] || esc(t.place) || '기지 안'}${t.mission ? ' · <span class="id">' + esc(t.mission) + '</span>' : ''}</small>
-      <div class="now">${TRUCK_STATE[t.state] || esc(t.state)}</div></div>`);
+      <div class="now">${t.state === 'released' && t.result && t.result !== 'ok' ? '충전 없이 출발' : TRUCK_STATE[t.state] || esc(t.state)}</div></div>`);
   });
   html('cards', cards.join(''));
 
@@ -60,11 +60,13 @@ function render() {
   const off = state.stopped || !on ? ' disabled' : '';
   const calls = trucks.filter(([, t]) => t.state === 'need_human' && t.why !== 'stop').map(([name, t]) => {
     const m = state.missions.find(m => m.truck === name && m.state === 'need_human');
+    const charge = !m && state.stations.charge && state.stations.charge.enabled && t.place === state.stations.charge.place;
     return `<div class="call"><strong>${label(state, name)} · 사람 확인 필요</strong>
-      <p>${esc(t.note) || '이유가 전해지지 않았습니다'}${m ? ` <span class="id">(${esc(m.id)}, ${stageName(m.stage)})</span>` : ''}</p>
-      <div class="acts"><button class="main" data-cmd="ack" data-truck="${esc(name)}"${off}>${m ? '이 단계부터 다시' : '확인'}</button>
+      <p>${esc(t.note) || '이유가 전해지지 않았습니다'}${m ? ` <span class="id">(${esc(m.id)}, ${stageName(m.stage)})</span>` : ''}${charge ? ' 누르기 전에 충전기를 거치대에 돌려놓고 팔이 트럭에서 떨어져 있는지 봅니다.' : ''}</p>
+      <div class="acts"><button class="main" data-cmd="ack" data-truck="${esc(name)}"${off}>${m ? '이 단계부터 다시' : charge ? '충전 다시' : '확인'}</button>
       ${m ? `<button data-cmd="ack" data-skip="1" data-truck="${esc(name)}"${off}>손으로 마쳤음, 다음 단계로</button>
-      <button data-cmd="cancel" data-mission="${esc(m.id)}"${off}>임무 취소</button>` : ''}</div></div>`;
+      <button data-cmd="cancel" data-mission="${esc(m.id)}"${off}>임무 취소</button>`
+      : charge ? `<button data-cmd="ack" data-skip="1" data-truck="${esc(name)}"${off}>충전 건너뛰고 차고로</button>` : ''}</div></div>`;
   });
   html('calls', calls.join(''));
 
