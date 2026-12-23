@@ -39,7 +39,7 @@ DOCK_BOX = _box(_LOAD['zone'])              # loading stop zone: x min, x max, y
 BIN = (*(v / 1000.0 for v in _LOAD['supply_bin']['centre']),
        *(v / 1000.0 for v in _LOAD['supply_bin']['size']))     # centre x, y, outer size x, y
 ARM_BASE = _pose(_LOAD['arm'])              # x, y, yaw: omx1 at the loading station
-ARM2_BASE = _pose(BASE['stations']['unload']['arm'])   # omx2 behind the dock, facing -x
+ARM2_BASE = _pose(BASE['stations']['unload']['arm'])   # omx2 beside the dock, facing -y
 
 # Pinkies that pull a trailer (pinky1). Real mode has no
 # trailer sensor, so the viewer draws it straight behind the Pinky as an estimate.

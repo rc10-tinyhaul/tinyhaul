@@ -310,14 +310,14 @@
         <visual name="bump_charge"><pose>1.3300 1.1700 0.0035 0 0 0</pose><geometry><box><size>0.0200 0.1600 0.004</size></box></geometry><material><ambient>0.07 0.07 0.07 1</ambient><diffuse>0.07 0.07 0.07 1</diffuse></material></visual>
         <visual name="guide_0"><pose>2.1000 0.7400 0.0035 0 0 0</pose><geometry><box><size>0.2800 0.0100 0.004</size></box></geometry><material><ambient>0.07 0.07 0.07 1</ambient><diffuse>0.07 0.07 0.07 1</diffuse></material></visual>
         <visual name="guide_1"><pose>2.1000 1.0000 0.0035 0 0 0</pose><geometry><box><size>0.2800 0.0100 0.004</size></box></geometry><material><ambient>0.07 0.07 0.07 1</ambient><diffuse>0.07 0.07 0.07 1</diffuse></material></visual>
-        <visual name="bin_A_0"><pose>2.3000 0.9540 0.0015 0 0 0</pose><geometry><box><size>0.1200 0.0080 0.001</size></box></geometry><material><ambient>0.07 0.07 0.07 1</ambient><diffuse>0.07 0.07 0.07 1</diffuse></material></visual>
-        <visual name="bin_A_1"><pose>2.3000 1.0660 0.0015 0 0 0</pose><geometry><box><size>0.1200 0.0080 0.001</size></box></geometry><material><ambient>0.07 0.07 0.07 1</ambient><diffuse>0.07 0.07 0.07 1</diffuse></material></visual>
-        <visual name="bin_A_2"><pose>2.2440 1.0100 0.0015 0 0 0</pose><geometry><box><size>0.0080 0.1200 0.001</size></box></geometry><material><ambient>0.07 0.07 0.07 1</ambient><diffuse>0.07 0.07 0.07 1</diffuse></material></visual>
-        <visual name="bin_A_3"><pose>2.3560 1.0100 0.0015 0 0 0</pose><geometry><box><size>0.0080 0.1200 0.001</size></box></geometry><material><ambient>0.07 0.07 0.07 1</ambient><diffuse>0.07 0.07 0.07 1</diffuse></material></visual>
-        <visual name="bin_B_0"><pose>2.3000 0.6740 0.0015 0 0 0</pose><geometry><box><size>0.1200 0.0080 0.001</size></box></geometry><material><ambient>0.07 0.07 0.07 1</ambient><diffuse>0.07 0.07 0.07 1</diffuse></material></visual>
-        <visual name="bin_B_1"><pose>2.3000 0.7860 0.0015 0 0 0</pose><geometry><box><size>0.1200 0.0080 0.001</size></box></geometry><material><ambient>0.07 0.07 0.07 1</ambient><diffuse>0.07 0.07 0.07 1</diffuse></material></visual>
-        <visual name="bin_B_2"><pose>2.2440 0.7300 0.0015 0 0 0</pose><geometry><box><size>0.0080 0.1200 0.001</size></box></geometry><material><ambient>0.07 0.07 0.07 1</ambient><diffuse>0.07 0.07 0.07 1</diffuse></material></visual>
-        <visual name="bin_B_3"><pose>2.3560 0.7300 0.0015 0 0 0</pose><geometry><box><size>0.0080 0.1200 0.001</size></box></geometry><material><ambient>0.07 0.07 0.07 1</ambient><diffuse>0.07 0.07 0.07 1</diffuse></material></visual>
+        <visual name="bin_A_0"><pose>2.3200 1.0140 0.0015 0 0 0</pose><geometry><box><size>0.1200 0.0080 0.001</size></box></geometry><material><ambient>0.07 0.07 0.07 1</ambient><diffuse>0.07 0.07 0.07 1</diffuse></material></visual>
+        <visual name="bin_A_1"><pose>2.3200 1.1260 0.0015 0 0 0</pose><geometry><box><size>0.1200 0.0080 0.001</size></box></geometry><material><ambient>0.07 0.07 0.07 1</ambient><diffuse>0.07 0.07 0.07 1</diffuse></material></visual>
+        <visual name="bin_A_2"><pose>2.2640 1.0700 0.0015 0 0 0</pose><geometry><box><size>0.0080 0.1200 0.001</size></box></geometry><material><ambient>0.07 0.07 0.07 1</ambient><diffuse>0.07 0.07 0.07 1</diffuse></material></visual>
+        <visual name="bin_A_3"><pose>2.3760 1.0700 0.0015 0 0 0</pose><geometry><box><size>0.0080 0.1200 0.001</size></box></geometry><material><ambient>0.07 0.07 0.07 1</ambient><diffuse>0.07 0.07 0.07 1</diffuse></material></visual>
+        <visual name="bin_B_0"><pose>2.0400 1.0140 0.0015 0 0 0</pose><geometry><box><size>0.1200 0.0080 0.001</size></box></geometry><material><ambient>0.07 0.07 0.07 1</ambient><diffuse>0.07 0.07 0.07 1</diffuse></material></visual>
+        <visual name="bin_B_1"><pose>2.0400 1.1260 0.0015 0 0 0</pose><geometry><box><size>0.1200 0.0080 0.001</size></box></geometry><material><ambient>0.07 0.07 0.07 1</ambient><diffuse>0.07 0.07 0.07 1</diffuse></material></visual>
+        <visual name="bin_B_2"><pose>1.9840 1.0700 0.0015 0 0 0</pose><geometry><box><size>0.0080 0.1200 0.001</size></box></geometry><material><ambient>0.07 0.07 0.07 1</ambient><diffuse>0.07 0.07 0.07 1</diffuse></material></visual>
+        <visual name="bin_B_3"><pose>2.0960 1.0700 0.0015 0 0 0</pose><geometry><box><size>0.0080 0.1200 0.001</size></box></geometry><material><ambient>0.07 0.07 0.07 1</ambient><diffuse>0.07 0.07 0.07 1</diffuse></material></visual>
       </link>
     </model>
 
