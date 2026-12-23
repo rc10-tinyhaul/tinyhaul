@@ -372,7 +372,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
   function reset() {
     var cfg = LEVELS[level];
     omx = makeArm([146, 585], 110, [100, 600], -1);
-    omxU = makeArm([1725, 547.5], 75, [1690, 520], 1);
+    omxU = makeArm([1635, 397.5], 82, [1648, 300], -1);
     omx2 = makeArm([1200, 157.5], 80, [1262, 140], -1);
     S = { cfg: cfg, t: 0, phase: 'order', phaseT: 0, ready: true, typed: 0, parsed: false, assigned: false,
       missions: cfg.missions.map(function (m) { return { c: m[0], dest: m[1], truck: m[2], onShelf: true, sorted: false, inHand: false, loaded: false, done: false }; }),
@@ -641,7 +641,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     ph.push({ to: function () { return omx.rest; }, dur: 0.5 });
     armRun(omx, ph);
   }
-  function binSlot(dest, n) { return [1703 + (n % 2) * 44, (dest === 'A' ? 397.5 : 607.5) + 26 + Math.floor(n / 2) * 40]; }
+  function binSlot(dest, n) { return [(dest === 'A' ? 1695 : 1485) + 23 + (n % 2) * 44, 352.5 + 26 + Math.floor(n / 2) * 40]; }
   function binPos(dest) { return binSlot(dest, S.bins[dest].length); }
   // 화물 하나가 지금 있는 자리: [x, y, 기울기, 잡고 있는 팔]
   function cargoPos(mi) {
@@ -910,12 +910,12 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     text('입고 트레이', 24, 746, { size: 20, color: C.muted });
     text('종류별 칸', 28, 351, { size: 20, color: C.muted });
     // 하역장: 창고 칸
-    [['A', 397.5, -12], ['B', 607.5, 122]].forEach(function (b) {
+    [['A', 1695], ['B', 1485]].forEach(function (b) {
       if (b[0] === 'B' && S.cfg.trucks < 2) return;
-      ctx.fillStyle = C.panel; ctx.fillRect(1680, b[1], 90, 90); ctx.strokeStyle = C.muted; ctx.lineWidth = 5; ctx.strokeRect(1680, b[1], 90, 90);
-      text(b[0] + ' 창고', 1725, b[1] + b[2], { size: 26, align: 'center', weight: 600 });
+      ctx.fillStyle = C.panel; ctx.fillRect(b[1], 352.5, 90, 90); ctx.strokeStyle = C.muted; ctx.lineWidth = 5; ctx.strokeRect(b[1], 352.5, 90, 90);
+      text(b[0] + ' 창고', b[1] + 45, 340.5, { size: 26, align: 'center', weight: 600 });
     });
-    text('하역장 · OMX', 1770, 340, { size: 32, weight: 700, align: 'right' });
+    text('하역장 · OMX', 1785, 268, { size: 32, weight: 700, align: 'right' });
     if (S.cfg.light) text('건널목', STOPX - 46, 1166, { size: 24, color: C.lane, weight: 600, align: 'right' });
   }
   function personShape(seen) {                                                   // 가운데가 원점

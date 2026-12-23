@@ -4,5 +4,5 @@ type: omx
 namespace: omx2            # /omx2/controller_manager, /omx2/arm_controller/..., /omx2/joint_states,
                            # /omx2/wrist_camera/..., /omx2/camera_tilt
 model: omx2                # Gazebo model name
-station: unload           # where its base is: stations.<name>.arm in config/base.yaml (behind the dock, facing -x)
+station: unload           # where its base is: stations.<name>.arm in config/base.yaml (beside the dock, north of it, facing -y)
 rest: [0.0, -1.57, 1.57, 1.57, 0.0]

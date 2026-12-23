@@ -59,10 +59,10 @@
   <circle cx="525" cy="930" r="18" fill="#2b2b2b"/>
   <line x1="525" y1="930" x2="573" y2="930" stroke="#2b2b2b" stroke-width="8"/>
   <text x="449" y="930" font-size="26" fill="#222222" text-anchor="end" font-weight="700" dominant-baseline="middle">OMX 1</text>
-  <rect x="2570" y="820" width="120" height="120" fill="#ffffff" stroke="#2b2b2b" stroke-width="5"/>
-  <circle cx="2630" cy="880" r="18" fill="#2b2b2b"/>
-  <line x1="2630" y1="880" x2="2582" y2="880" stroke="#2b2b2b" stroke-width="8"/>
-  <text x="2630" y="650" font-size="26" fill="#222222" text-anchor="middle" font-weight="700" dominant-baseline="middle">OMX 2</text>
+  <rect x="2450" y="620" width="120" height="120" fill="#ffffff" stroke="#2b2b2b" stroke-width="5"/>
+  <circle cx="2510" cy="680" r="18" fill="#2b2b2b"/>
+  <line x1="2510" y1="680" x2="2510" y2="728" stroke="#2b2b2b" stroke-width="8"/>
+  <text x="2510" y="590" font-size="26" fill="#222222" text-anchor="middle" font-weight="700" dominant-baseline="middle">OMX 2</text>
   <rect x="1870" y="300" width="120" height="120" fill="#ffffff" stroke="#2b2b2b" stroke-width="5"/>
   <circle cx="1930" cy="360" r="18" fill="#2b2b2b"/>
   <line x1="1930" y1="360" x2="1930" y2="408" stroke="#2b2b2b" stroke-width="8"/>
@@ -71,10 +71,10 @@
   <text x="500" y="743" font-size="22" fill="#222222" text-anchor="middle" font-weight="400" dominant-baseline="middle" transform="rotate(-90 500 743)">종류별 칸</text>
   <rect x="390" y="1010" width="120" height="100" fill="#ffffff" stroke="#555555" stroke-width="5"/>
   <text x="450" y="1060" font-size="22" fill="#222222" text-anchor="middle" font-weight="400" dominant-baseline="middle">입고</text>
-  <rect x="2570" y="680" width="120" height="120" fill="#ffffff" stroke="#555555" stroke-width="5"/>
-  <text x="2630" y="740" font-size="22" fill="#222222" text-anchor="middle" font-weight="400" dominant-baseline="middle">A 창고</text>
-  <rect x="2570" y="960" width="120" height="120" fill="#ffffff" stroke="#555555" stroke-width="5"/>
-  <text x="2630" y="1020" font-size="22" fill="#222222" text-anchor="middle" font-weight="400" dominant-baseline="middle">B 창고</text>
+  <rect x="2590" y="620" width="120" height="120" fill="#ffffff" stroke="#555555" stroke-width="5"/>
+  <text x="2650" y="680" font-size="22" fill="#222222" text-anchor="middle" font-weight="400" dominant-baseline="middle">A 창고</text>
+  <rect x="2310" y="620" width="120" height="120" fill="#ffffff" stroke="#555555" stroke-width="5"/>
+  <text x="2370" y="680" font-size="22" fill="#222222" text-anchor="middle" font-weight="400" dominant-baseline="middle">B 창고</text>
   <line x1="1595" y1="300" x2="1650" y2="300" stroke="#111111" stroke-width="8"/>
   <polygon points="1595.0,235.0 1481.0,235.0 1481.0,365.0 1595.0,365.0" fill="#1b6ec2" stroke="#ffffff" stroke-width="3" opacity="0.85"/>
   <polygon points="1820.0,265.0 1650.0,265.0 1650.0,335.0 1820.0,335.0" fill="#1b6ec2" stroke="#ffffff" stroke-width="3" opacity="0.85"/>
