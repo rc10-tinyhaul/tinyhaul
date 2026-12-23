@@ -32,7 +32,7 @@ function render() {
   if (!state) { $('note').textContent = on ? '' : '상태를 기다리는 중'; return; }
   document.body.classList.toggle('stopped', !!state.stopped);
   $('stop').textContent = state.stopped ? '정지 풀기' : '전체 정지';
-  $('hint').textContent = state.stopped ? '정지 중 · 주문은 받아 두고 정지를 풀면 배차합니다' : '화물 종류와 창고 칸은 적재소에서 정해집니다';
+  $('hint').textContent = state.stopped ? '정지 중 · 주문은 받아 두고 정지를 풀면 배차합니다' : '화물 종류와 창고 칸은 주문할 때 고르지 않습니다';
 
   const trucks = Object.entries(state.trucks);
   const moving = trucks.filter(([, t]) => t.why === 'stop').map(([n]) => label(state, n));
@@ -61,8 +61,9 @@ function render() {
   const calls = trucks.filter(([, t]) => t.state === 'need_human' && t.why !== 'stop').map(([name, t]) => {
     const m = state.missions.find(m => m.truck === name && m.state === 'need_human');
     const charge = !m && state.stations.charge && state.stations.charge.enabled && t.place === state.stations.charge.place;
+    const unload = m && m.stage === 'unloading';
     return `<div class="call"><strong>${label(state, name)} · 사람 확인 필요</strong>
-      <p>${esc(t.note) || '이유가 전해지지 않았습니다'}${m ? ` <span class="id">(${esc(m.id)}, ${stageName(m.stage)})</span>` : ''}${charge ? ' 누르기 전에 충전기를 거치대에 돌려놓고 팔이 트럭에서 떨어져 있는지 봅니다.' : ''}</p>
+      <p>${esc(t.note) || '이유가 전해지지 않았습니다'}${m ? ` <span class="id">(${esc(m.id)}, ${stageName(m.stage)})</span>` : ''}${charge ? ' 누르기 전에 충전기를 거치대에 돌려놓고 팔이 트럭에서 떨어져 있는지 봅니다.' : ''}${unload ? ' 다시 하기 전에 팔이 쥔 화물을 적재함에 돌려놓고 팔이 트럭에서 떨어져 있는지 봅니다.' : ''}</p>
       <div class="acts"><button class="main" data-cmd="ack" data-truck="${esc(name)}"${off}>${m ? '이 단계부터 다시' : charge ? '충전 다시' : '확인'}</button>
       ${m ? `<button data-cmd="ack" data-skip="1" data-truck="${esc(name)}"${off}>손으로 마쳤음, 다음 단계로</button>
       <button data-cmd="cancel" data-mission="${esc(m.id)}"${off}>임무 취소</button>`
