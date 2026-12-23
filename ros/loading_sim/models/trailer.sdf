@@ -10,7 +10,7 @@
   [가정] tongue 0.040 (hitch to body front), rear wheels r 0.030 at 0.020 behind body centre.
   Joints:
     hitch -> body   revolute about z (the trailer swings behind the Pinky)
-    body  -> wheels continuous about y (passive)
+    body  -> wheels revolute about y, no limits (passive)
   The hitch link has no collision so it can sit against the Pinky without contact.
 -->
 <sdf version="1.10">
@@ -117,13 +117,23 @@
       <visual name="v_vis"><geometry><cylinder><radius>0.030</radius><length>0.010</length></cylinder></geometry>
         <material><ambient>0.1 0.1 0.1 1</ambient><diffuse>0.1 0.1 0.1 1</diffuse></material></visual>
     </link>
-    <joint name="wheel_left_joint" type="continuous">
+    <!-- Reports the hitch angle (and the wheel angles) on
+         /world/<world>/model/<this model>/joint_state, bridged to /<pinky>/trailer/joint_state -->
+    <plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher">
+      <joint_name>hitch_joint</joint_name>
+      <joint_name>wheel_left_joint</joint_name>
+      <joint_name>wheel_right_joint</joint_name>
+    </plugin>
+
+    <!-- revolute with open limits, not "continuous": gz-sim (DART) left the continuous joints locked, so the
+         wheels did not roll and the trailer slid like a sled (it turned about half as much as it should) -->
+    <joint name="wheel_left_joint" type="revolute">
       <parent>body</parent><child>wheel_left</child>
-      <axis><xyz>0 0 1</xyz></axis>
+      <axis><xyz>0 0 1</xyz><limit><lower>-1e16</lower><upper>1e16</upper></limit></axis>
     </joint>
-    <joint name="wheel_right_joint" type="continuous">
+    <joint name="wheel_right_joint" type="revolute">
       <parent>body</parent><child>wheel_right</child>
-      <axis><xyz>0 0 1</xyz></axis>
+      <axis><xyz>0 0 1</xyz><limit><lower>-1e16</lower><upper>1e16</upper></limit></axis>
     </joint>
   </model>
 </sdf>

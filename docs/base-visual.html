@@ -303,7 +303,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
   var NODES = {
     NE: [1350, 322.5], CH: [1050, 322.5], AO: [630, 322.5], RA: [525, 322.5], LW: [337.5, 322.5], RB: [277.5, 322.5], NW: [262.5, 322.5],
     LD: [262.5, 622.5], WM: [262.5, 772.5], SW: [262.5, 1057.5], SE: [1350, 1057.5], UWs: [1350, 937.5], EM: [1350, 772.5], UWm: [1177.5, 772.5], UD: [1350, 405],
-    bayA: [892.5, 112.5], bayB: [502.5, 112.5]
+    bayA: [892.5, 112.5], bayB: [442.5, 112.5]
   };
   var EDGES = [['NE', 'CH'], ['CH', 'AO'], ['AO', 'RA'], ['RA', 'LW'], ['LW', 'RB'], ['RB', 'NW'],
     ['NW', 'LD'], ['LD', 'WM'], ['WM', 'SW'], ['WM', 'UWm'], ['UWm', 'EM'], ['SW', 'SE'], ['SE', 'UWs'], ['UWs', 'EM'],
@@ -426,7 +426,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     }
     return pts;
   }
-  var DOCK = [1440, 547.5, Math.PI];                                          // 도크에 붙인 자리 (base.yaml 의 places.dock)
+  var DOCK = [1410, 547.5, Math.PI];                                          // 도크에 붙인 자리 (base.yaml 의 places.dock)
   var PATHS = {
     bayA: makePath([NODES.bayA[0], NODES.bayA[1], Math.PI], [NODES.AO[0], NODES.AO[1], Math.PI], 90, 150),
     bayB: makePath([NODES.bayB[0], NODES.bayB[1], Math.PI], [NODES.LW[0], NODES.LW[1], Math.PI], 75, 75),

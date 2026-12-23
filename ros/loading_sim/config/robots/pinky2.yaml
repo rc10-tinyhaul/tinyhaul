@@ -1,7 +1,7 @@
-# pinky2: plain Pinky Pro.
+# pinky2: Pinky Pro truck that pulls a trailer.
 # 담당: (이름)
 type: pinky
 namespace: pinky2
 place: garage_b           # where it starts: a name from config/base.yaml places (garage B, facing west)
-trailer: false
+trailer: true               # spawn models/trailer.sdf coupled at the hitch (/pinky2/trailer/...)
 docked_for_omx: false      # not spawned with omx_only:=true

@@ -3,7 +3,7 @@
 <!-- Copy of pinky_description/urdf/pinky_gz.urdf.xacro (pinky_pro b1600c3).
      Fix: links are not namespaced (only joints and TF are), so gazebo references
      and the lamp link use the bare link name. Upstream only works with namespace="". -->
-    <xacro:macro name="insert_gz_sim_ns" params="namespace">
+    <xacro:macro name="insert_gz_sim_ns" params="namespace camera:=true">
         <gazebo>
             <plugin filename="gz-sim-diff-drive-system" name="gz::sim::systems::DiffDrive">
                 <left_joint>${namespace}l_wheel_joint</left_joint>
@@ -103,6 +103,7 @@
             </sensor>
         </gazebo>
 
+        <xacro:if value="${camera}">
         <gazebo reference="front_camera_link">
             <sensor name="${namespace}camera" type="camera">
                 <camera>
@@ -123,6 +124,7 @@
                 <gz_frame_id>${namespace}front_camera_link</gz_frame_id>
             </sensor>
         </gazebo>
+        </xacro:if>
 
         <gazebo reference="imu_link">
             <sensor name="${namespace}imu" type="imu">

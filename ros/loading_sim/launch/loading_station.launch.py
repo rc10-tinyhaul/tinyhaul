@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The base in one Gazebo world (worlds/base.sdf, generated from config/base.yaml): OMX-F arms
-(omx1 at the loading station, omx2 at the dock, omx3 at the charging spot), the Pinky truck (pinky1, with its trailer) and a
-plain Pinky (pinky2).
+(omx1 at the loading station, omx2 at the dock, omx3 at the charging spot), and the two Pinky trucks (pinky1, pinky2), each with
+its trailer.
 
     ros2 launch loading_sim loading_station.launch.py
     ros2 launch loading_sim loading_station.launch.py gui:=false            # server only
@@ -121,13 +121,16 @@ def robot_actions(context):
     omx_only = LaunchConfiguration('omx_only').perform(context) == 'true'
     cfgs = [load_robot(n, LaunchConfiguration(f'{n}_at').perform(context) if n in START_ARGS else None)
             for n in names]
+    cameras = LaunchConfiguration('cameras').perform(context) == 'true'
+    arms = LaunchConfiguration('arms').perform(context) == 'true'
     actions = []
     for c in cfgs:
         if c['type'] == 'omx':
-            actions += arm_actions(c)
+            if arms:
+                actions += arm_actions(c, cameras)
         elif c['type'] == 'pinky' and not omx_only:
             x, y, yaw = c['pose']
-            actions += pinky_actions(c['namespace'], x, y, math.radians(yaw), c['trailer'])
+            actions += pinky_actions(c['namespace'], x, y, math.radians(yaw), c['trailer'], cameras)
     if omx_only:
         docked = next((c for c in cfgs if c['type'] == 'pinky' and c.get('docked_for_omx')), None)
         actions += omx_only_actions(docked)
@@ -184,6 +187,10 @@ def generate_launch_description():
                               description='omx_only: pinky1 + trailer at the dock (false: fixed truck_bed)'),
         DeclareLaunchArgument('side_camera', default_value='false',
                               description='omx_only: sim-only side camera /sim/side_camera/image_raw (arm height)'),
+        DeclareLaunchArgument('cameras', default_value='true',
+                              description='false: no camera sensors on the trucks and arms (faster sim)'),
+        DeclareLaunchArgument('arms', default_value='true',
+                              description='false: no arms (each arm costs about as much sim time as a truck)'),
         DeclareLaunchArgument('omx2', default_value='true',
                               description='false: leave omx2 out (same as dropping it from robots:=)'),
         *[DeclareLaunchArgument(f'{n}_at', default_value='',

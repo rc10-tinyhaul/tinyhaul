@@ -26,6 +26,7 @@ stop(전체 정지로 멈춤, resume 으로 풂) 또는 fault(되지 않아 멈�
 
 매개변수:
     truck       fake (사람이 "섰음"을 알림) | auto (보내면 바로 선 것으로 함) | nav (Nav2, 시뮬레이션의 nav:=true)
+                | route (임시 주행: 정해진 길을 직접 따라감, drive:=route)
     trucks      트럭 이름 목록
     dispatch    임무를 맡길 트럭 이름 목록. 비우지 못하므로 아무에게도 맡기지 않으려면 [none]
     plan        주문과 배차의 값 파일. 비우면 이 패키지의 config/dispatch.yaml
@@ -110,10 +111,13 @@ class MissionNode(Node):
         if mode == 'nav':
             from .ros_truck import RosTruck       # rclpy 의 액션, TF 가 필요할 때만 불러온다
             self.truck = RosTruck(self, names, self.base, self.stations)
+        elif mode == 'route':                     # 임시 주행: Nav2 없이 정해진 길을 직접 따라간다 (route.py)
+            from .route_truck import RouteTruck
+            self.truck = RouteTruck(self, names, self.base, self.stations)
         elif mode in ('fake', 'auto'):
             self.truck = FakeTruck(auto=mode == 'auto', log=self.get_logger().info)
         else:
-            raise ValueError(f'truck 은 fake, auto, nav 중 하나입니다: {mode}')
+            raise ValueError(f'truck 은 fake, auto, nav, route 중 하나입니다: {mode}')
 
         # 다시 들어갈 수 있는 잠금: 배차가 잠금을 쥔 채 자리 점유를 묻고 임무 목록이 상태를 알린다
         self._lock = threading.RLock()

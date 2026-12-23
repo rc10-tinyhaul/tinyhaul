@@ -12,7 +12,7 @@
     ros2 launch loading_bringup loading.launch.py nav:=true mission:=true   # + mission manager (orders, one lap, charging)
     ros2 launch loading_bringup loading.launch.py nav:=true mission:=true control:=true   # + control room page, http://localhost:8080
 
-sim:=true   starts loading_sim (Gazebo, OMX, pinky1 truck + trailer, pinky2).
+sim:=true   starts loading_sim (Gazebo, OMX, two Pinky trucks with trailers).
             lane:=true adds loading_lane's lane detector on pinky1's front camera;
             it is off by default because the base has no lane lines (it was made
             for the oval track of the earlier arena).
@@ -70,6 +70,8 @@ def generate_launch_description():
             get_package_share_directory('loading_sim'), 'launch', 'loading_station.launch.py')),
         launch_arguments={'gui': LaunchConfiguration('gui'),
                           'rviz': LaunchConfiguration('rviz'),
+                          'cameras': LaunchConfiguration('cameras'),
+                          'arms': LaunchConfiguration('arms'),
                           # with Nav2, AMCL publishes map -> pinkyN/odom instead
                           'odom_tf': PythonExpression(
                               ["'false' if '", LaunchConfiguration('nav'), "' == 'true' else 'true'"]),
@@ -81,13 +83,16 @@ def generate_launch_description():
     navigation = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(os.path.join(
             get_package_share_directory('loading_bringup'), 'launch', 'nav.launch.py')),
-        launch_arguments=starts.items(),
+        # drive:=route (temporary): the mission manager follows fixed routes itself and needs only the
+        # localization. Default nav2: the Nav2 servers start, for the mission manager and the panel's goals
+        launch_arguments={**starts, 'navigation': PythonExpression(
+            ["'false' if '", LaunchConfiguration('drive'), "' == 'route' else 'true'"])}.items(),
         condition=both(sim, LaunchConfiguration('nav')),
     )
 
     ui_sim = Node(
         package='loading_ui', executable='loading_ui', name='loading_ui',
-        arguments=['--mode', 'sim', '--pinkies', 'pinky1', 'pinky2', '--trailer', 'pinky1'],
+        arguments=['--mode', 'sim', '--pinkies', 'pinky1', 'pinky2', '--trailer', 'pinky1', 'pinky2'],
         output='screen',
         condition=both(sim, ui),
         on_exit=Shutdown(reason='panel closed'),   # closing the panel ends the whole launch
@@ -137,20 +142,19 @@ def generate_launch_description():
     )
 
     # Mission manager (tinyhaul_mission): orders, dispatch, one lap, charging. In the sim it drives
-    # the trucks through Nav2 when nav:=true, otherwise a person reports "stopped" (mission_cmd stopped).
+    # the trucks through Nav2 when nav:=true (drive:=route: along fixed routes, without Nav2's planner),
+    # otherwise a person reports "stopped" (mission_cmd stopped).
     mission = Node(
         package='tinyhaul_mission', executable='mission', name='tinyhaul_mission',
         parameters=[{'truck': PythonExpression(
-            ["'nav' if '", sim, "' == 'true' and '", LaunchConfiguration('nav'),
-             "' == 'true' else 'fake'"])}],
+            ["('route' if '", LaunchConfiguration('drive'), "' == 'route' else 'nav') if '", sim,
+             "' == 'true' and '", LaunchConfiguration('nav'), "' == 'true' else 'fake'"])}],
         output='screen',
         condition=IfCondition(LaunchConfiguration('mission')),
     )
-    # Control room (tinyhaul_control): browser page on port 8080. In the sim only pinky1 pulls a trailer.
+    # Control room (tinyhaul_control): browser page on port 8080. Both trucks pull a trailer.
     control = Node(
         package='tinyhaul_control', executable='control', name='tinyhaul_control',
-        parameters=[{'trailers': PythonExpression(
-            ["['pinky1'] if '", sim, "' == 'true' else ['pinky1', 'pinky2']"])}],
         output='screen',
         condition=IfCondition(LaunchConfiguration('control')),
     )
@@ -181,6 +185,13 @@ def generate_launch_description():
         DeclareLaunchArgument('ui', default_value='true', description='open the control panel'),
         DeclareLaunchArgument('gui', default_value='true', description='Gazebo window (sim only)'),
         DeclareLaunchArgument('rviz', default_value='false', description='RViz (sim only)'),
+        DeclareLaunchArgument('drive', default_value='nav2',
+                              description='with nav:=true mission:=true: nav2 (NavigateToPose goals) or route '
+                                          '(temporary: fixed routes by tinyhaul_mission, localization only)'),
+        DeclareLaunchArgument('arms', default_value='true',
+                              description='false: no arms in the sim (faster; for driving and mission runs with the fake stations)'),
+        DeclareLaunchArgument('cameras', default_value='true',
+                              description='false: no camera sensors in the sim (faster; lane:=true needs them)'),
         DeclareLaunchArgument('nav', default_value='false',
                               description='Nav2 + base map for pinky1 and pinky2 (sim only)'),
         DeclareLaunchArgument('lane', default_value='false',

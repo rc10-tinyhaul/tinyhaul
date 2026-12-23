@@ -140,9 +140,10 @@ class StationView(QWidget):
             models, body_rel = self.sim.snapshot()
             if models:
                 trailers = []
-                if body_rel and 'pinky1_trailer' in models:
-                    hitch = models['pinky1_trailer']
-                    trailers.append((hitch, compose(hitch, body_rel), False))
+                for name, rel in body_rel.items():
+                    if name in models:
+                        hitch = models[name]
+                        trailers.append((hitch, compose(hitch, rel), False))
                 return models, trailers, 'Gazebo 월드 위치'
         poses, trailers = {}, []
         for name in self.pinkies:

@@ -25,9 +25,9 @@ ros2 run loading_ui loading_ui --pinkies pinky1 --trailer pinky1   # Pinky 1대�
 | 2D 뷰어 (가운데) | 위에서 본 2500 × 1600 mm 기지 바닥 그림(`loading_bringup/maps/base.svg`)과 적재소. Pinky, 트레일러(꺾이는 각도 포함), 부품, OMX 팔(관절 값으로 그린 모습)이 0.1초마다 갱신됩니다. 마우스 휠로 확대·축소(커서 기준, 0.5 ~ 8배), 왼쪽 버튼으로 끌어서 이동, 두 번 클릭하면 처음 크기로 |
 | Pinky 방향 버튼 | 한 번 누르면 그 방향으로 계속 갑니다(버튼이 초록으로 눌린 채 표시). `■`나 다른 방향을 누를 때까지 이어집니다. 좌우는 제자리 회전입니다. 달리는 중에 속도를 바꾸면 바로 반영됩니다 |
 | Pinky 카메라 | 방향 버튼 오른쪽. `/pinkyN/camera/image_raw`를 0.1초마다 갱신합니다. 2초 동안 영상이 없으면 "영상 없음" |
-| 목적지 | Pinky 칸 (시뮬레이션만). 목록에서 고르고 **가기**를 누르면 Nav2(`/pinkyN/navigate_to_pose`)로 보냅니다. 상태 줄에 남은 거리, 도착, 실패가 나옵니다. **취소**, ■, 방향 버튼, 비상 정지는 Nav2 목표를 취소합니다. `loading_bringup nav:=true`로 띄워야 동작합니다. 목록은 `layout.py`의 `NAV_PLACES`, 좌표는 `loading_sim/config/base.yaml`의 `places` `[가정]`. 하역장 도크와 차고 칸은 후진으로 들어가는 자리라 목록에는 그 앞의 도로 위 자리가 있습니다 |
+| 목적지 | Pinky 칸 (시뮬레이션만). 목록에서 고르고 **가기**를 누르면 Nav2(`/pinkyN/navigate_to_pose`)로 보냅니다. 상태 줄에 남은 거리, 도착, 실패가 나옵니다. **취소**, ■, 방향 버튼, 비상 정지는 Nav2 목표를 취소합니다. `loading_bringup nav:=true`로 띄워야 동작합니다(`drive:=route`와 함께면 Nav2의 주행 부분이 뜨지 않아 동작하지 않습니다). 목록은 `layout.py`의 `NAV_PLACES`, 좌표는 `loading_sim/config/base.yaml`의 `places` `[가정]`. 하역장 도크와 차고 칸은 후진으로 들어가는 자리라 목록에는 그 앞의 도로 위 자리가 있습니다 |
 | 차선 검출 표시 | Pinky 카메라 아래 (시뮬레이션만, `lane:=true`로 띄웠을 때). 켜면 `/pinkyN/lane/debug_image`(찾은 선을 그린 영상)로 바뀝니다. 위치 줄 아래에 `/pinkyN/lane`의 차선 중심 거리, 방향, 신뢰도와 Gazebo 실제 값이 나옵니다 (`loading_lane`) |
-| 차선 주행 (카메라) | 트럭(pinky1) 칸 (시뮬레이션만, `lane:=true`로 띄웠을 때). 켜면 `/pinky1/lane_follow/enable`로 `loading_lane`의 차선 주행을 켭니다. 차선 위에 올려 둔 뒤 켭니다. 차선을 1초 넘게 잃으면 스스로 서고 꺼집니다. ■, 방향 버튼, 목적지 가기, 비상 정지로 꺼집니다. 아래 줄에 주행 상태(속도, 각속도)와 채점(`/pinky1/lane_score`, Gazebo 실제 위치로 계산)이 나옵니다: 지금 트럭·트레일러와 선 사이 여유, 바퀴마다 선 밟은 시간 비율, 최소 여유, 평균 벗어남 |
+| 차선 주행 (카메라) | 트럭 칸 (시뮬레이션만, `lane:=true`로 띄웠을 때. 차선 노드는 pinky1에만 떠서 pinky2 칸의 버튼은 받는 곳이 없음). 켜면 `/pinky1/lane_follow/enable`로 `loading_lane`의 차선 주행을 켭니다. 차선 위에 올려 둔 뒤 켭니다. 차선을 1초 넘게 잃으면 스스로 서고 꺼집니다. ■, 방향 버튼, 목적지 가기, 비상 정지로 꺼집니다. 아래 줄에 주행 상태(속도, 각속도)와 채점(`/pinky1/lane_score`, Gazebo 실제 위치로 계산)이 나옵니다: 지금 트럭·트레일러와 선 사이 여유, 바퀴마다 선 밟은 시간 비율, 최소 여유, 평균 벗어남 |
 | 트레일러 | `떼기`, `붙이기`. 상태(attached/detached)가 아래에 나옵니다 |
 | OMX 자세 버튼 | `처음 자세`, `상자 위`, `적재함 위`(omx2는 `처음 자세`만). `처음 자세`는 가상 팔이 처음 뜨는 자세 `[0, -1.57, 1.57, 1.57, 0]`(`loading_sim/config/robots/omxN.yaml`의 `rest`와 손으로 같게). 나머지는 `[예시]`라 실제로 맞춰야 합니다 |
 | 관절 슬라이더 | 움직이면 바로 `/omxN/arm_controller/joint_trajectory`로 보냅니다(마지막 변화 0.1 s 뒤, 0.5 s 동안 이동). 처음에는 처음 자세에 놓여 있습니다. `현재 자세 가져오기`는 지금 값을 슬라이더에 옮기기만 하고 팔은 움직이지 않습니다 |
@@ -46,7 +46,7 @@ ros2 run loading_ui loading_ui --pinkies pinky1 --trailer pinky1   # Pinky 1대�
 | 시뮬레이션 | Gazebo의 월드 위치(`/world/loading_station/dynamic_pose/info`, Gazebo Python 바인딩으로 직접 읽음) | Pinky, 트레일러, 부품 12개, 팔 |
 | 실물 | Pinky의 `odom` + `layout.py`의 시작 위치 | Pinky, 트럭의 트레일러(추정), 팔(관절 값이 오면) |
 
-실물에는 트레일러 위치를 재는 장치가 없어, 트럭(`layout.py`의 `TRUCKS`, 지금은 `pinky1`)의 트레일러를 Pinky 뒤에 곧게 붙은 것으로 보고 점선과 "추정" 표시로 그립니다. 꺾인 각도는 나오지 않습니다.
+실물에는 트레일러 위치를 재는 장치가 없어, 트럭(`layout.py`의 `TRUCKS`, 지금은 두 대 모두)의 트레일러를 Pinky 뒤에 곧게 붙은 것으로 보고 점선과 "추정" 표시로 그립니다. 꺾인 각도는 나오지 않습니다.
 
 ROS 다리(bridge)로 받으면 물체 이름이 빠져서, 시뮬레이션에서는 Gazebo 토픽을 직접 읽습니다.
 

@@ -14,6 +14,6 @@ charge_after: true      # 기다리는 임무가 없을 때 차고로 돌아가�
 
 wait: wait_load         # 적재소가 차 있을 때 밖에 나와 있는 트럭이 비켜서 기다리는 자리
 
-garage:                 # 트럭마다의 차고 칸. route 를 차례로 거친 뒤 place 에 붙인다 (Truck.dock)
+garage:                 # 트럭마다의 차고 칸. route 를 차례로 거친 뒤 place 에 붙인다 (Truck.park)
   pinky1: {place: garage_a, route: [garage_a_back]}
   pinky2: {place: garage_b, route: [garage_b_back]}

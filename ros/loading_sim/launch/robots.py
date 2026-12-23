@@ -20,6 +20,7 @@ from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
 import xacro
 
+TRAILER_JOINTS = '/world/loading_station/model/{model}/joint_state'   # gz topic of the trailer's hitch angle
 HITCH_X = -0.090                             # hitch point behind the Pinky axle
 TRAILER_BED_X = -0.125                       # body centre behind the hitch (models/trailer.sdf: tongue 40 + half body 85);
                                              # the top opening (rear 100 mm) is centred 0.0325 further back
@@ -64,7 +65,7 @@ def load_robot(name, place=None):
     return cfg
 
 
-def arm_actions(cfg):
+def arm_actions(cfg, cameras=True):
     """omx_f + wrist camera on a tilt joint (urdf/omx_f_station.urdf.xacro), from a robot config
     (config/robots/omxN.yaml): everything under /<namespace> (/omx1, /omx2, /omx3), TF frames
     <namespace>/<link>."""
@@ -72,7 +73,7 @@ def arm_actions(cfg):
     rest = dict(zip(['joint1', 'joint2', 'joint3', 'joint4', 'joint5'], cfg['rest']))
     desc = xacro.process_file(
         os.path.join(share('loading_sim'), 'urdf', 'omx_f_station.urdf.xacro'),
-        mappings={'use_sim': 'true'},
+        mappings={'use_sim': 'true', 'camera': str(cameras).lower()},
     ).toprettyxml(indent='  ')
     # ROBOTIS marks the ros2_control system async (for the real Dynamixel bus). In Gazebo
     # that runs the controllers on the wall clock, so with the sim slower than real time a
@@ -118,9 +119,9 @@ def arm_actions(cfg):
 
     tag = ns or 'omx'
     camera = [
-        Node(package='ros_gz_image', executable='image_bridge', name=f'{tag}_camera_bridge',
-             arguments=[f'{cam}/wrist_camera/image_raw'],
-             parameters=[{'use_sim_time': True}], output='screen'),
+        *([Node(package='ros_gz_image', executable='image_bridge', name=f'{tag}_camera_bridge',
+                arguments=[f'{cam}/wrist_camera/image_raw'],
+                parameters=[{'use_sim_time': True}], output='screen')] if cameras else []),
         Node(package='ros_gz_bridge', executable='parameter_bridge', name=f'{tag}_camera_tilt_bridge',
              arguments=[f'{cam}/camera_tilt@std_msgs/msg/Float64]gz.msgs.Double',
                         f'{cam}/wrist_camera/camera_info@sensor_msgs/msg/CameraInfo[gz.msgs.CameraInfo'],
@@ -137,13 +138,13 @@ def arm_actions(cfg):
     ]
 
 
-def pinky_actions(name, x, y, yaw, trailer):
+def pinky_actions(name, x, y, yaw, trailer, cameras=True):
     ns = name + '/'
     trailer_model = f'{name}_trailer'
     desc = ParameterValue(Command([
         'xacro ', os.path.join(share('loading_sim'), 'urdf', 'pinky_truck.urdf.xacro'),
         ' namespace:=', ns, ' is_sim:=true', ' trailer:=', str(trailer).lower(),
-        ' trailer_model:=', trailer_model,
+        ' trailer_model:=', trailer_model, ' camera:=', str(cameras).lower(),
     ]), value_type=str)
 
     bridge_topics = [
@@ -155,12 +156,15 @@ def pinky_actions(name, x, y, yaw, trailer):
         f'/{name}/imu_raw@sensor_msgs/msg/Imu[gz.msgs.IMU',
     ]
     trailer_actions = []
+    bridge_remaps = []
     if trailer:
         bridge_topics += [
             f'/{name}/trailer/detach@std_msgs/msg/Empty]gz.msgs.Empty',
             f'/{name}/trailer/attach@std_msgs/msg/Empty]gz.msgs.Empty',
             f'/{name}/trailer/state@std_msgs/msg/String[gz.msgs.StringMsg',
+            f'{TRAILER_JOINTS.format(model=trailer_model)}@sensor_msgs/msg/JointState[gz.msgs.Model',
         ]
+        bridge_remaps = [(TRAILER_JOINTS.format(model=trailer_model), f'/{name}/trailer/joint_state')]
         # Spawned with its hitch exactly on the Pinky's hitch point; the
         # DetachableJoint in the Pinky model couples them at that pose.
         trailer_actions.append(Node(
@@ -187,15 +191,16 @@ def pinky_actions(name, x, y, yaw, trailer):
         Node(
             package='ros_gz_bridge', executable='parameter_bridge', name=f'{name}_bridge',
             arguments=bridge_topics,
+            remappings=bridge_remaps,
             parameters=[{'use_sim_time': True}],
             output='screen',
         ),
-        Node(
+        *([Node(
             package='ros_gz_image', executable='image_bridge', name=f'{name}_image_bridge',
             arguments=[f'/{name}/camera/image_raw'],
             parameters=[{'use_sim_time': True}],
             output='screen',
-        ),
+        )] if cameras else []),
         # odom frame starts where the truck was spawned (off when Nav2 localizes)
         Node(
             package='tf2_ros', executable='static_transform_publisher',

@@ -17,7 +17,7 @@ class SimPoses:
     def __init__(self, world='loading_station'):
         self._lock = threading.Lock()
         self._models = {}
-        self._trailer_body = None
+        self._trailer_bodies = {}
         self.ok = False
         try:
             from gz.msgs10.pose_v_pb2 import Pose_V
@@ -29,19 +29,21 @@ class SimPoses:
                                        self._on_poses)
 
     def _on_poses(self, msg):
-        models, body = {}, None
+        models, bodies = {}, []
         for p in msg.pose:
             pose = (p.position.x, p.position.y, _yaw(p.orientation))
-            if p.name == 'body':                 # the trailer's only link named body
-                body = pose
+            if p.name == 'body':                 # each trailer's only link named body
+                bodies.append(pose)
             elif p.name in ('omx1', 'omx2') or p.name.startswith(('pinky', 'part_')):
                 models[p.name] = pose
         with self._lock:
             self._models = models
-            if body is not None:
-                self._trailer_body = body
+            # models come first, then every model's links in the same order: the k-th body is the k-th trailer's
+            trailers = [n for n in models if n.endswith('_trailer')]
+            if bodies and len(bodies) == len(trailers):
+                self._trailer_bodies = dict(zip(trailers, bodies))
 
     def snapshot(self):
-        """(models {name: (x, y, yaw)}, trailer body pose relative to its model)."""
+        """(models {name: (x, y, yaw)}, {trailer model: its body pose relative to the model})."""
         with self._lock:
-            return dict(self._models), self._trailer_body
+            return dict(self._models), dict(self._trailer_bodies)

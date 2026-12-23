@@ -21,6 +21,9 @@ ros2 launch loading_bringup loading.launch.py sim:=false    # 실물 + 조종판
 | `score_log` | `''` | 채점(트럭·트레일러와 선 사이 여유)을 이 CSV 파일에 기록. 비우면 기록 안 함 |
 | `control` | `false` | 관제 화면(`tinyhaul_control`)을 함께 띄움. 호스트의 브라우저에서 `http://localhost:8080`. `mission:=true`와 함께 씀 |
 | `mission` | `false` | 임무 관리자(`tinyhaul_mission`: 주문, 배차, 한 바퀴, 충전)를 함께 띄움. 시뮬레이션에서는 가짜 로봇팔 제어기 셋(적재소 8091, 하역장 8092, 충전소 8093. 팔 없이 5~10초 뒤 성공)도 띄움. `nav:=true`면 Nav2로 트럭을 보내고, 아니면 사람이 "섰음"을 알림 |
+| `drive` | `nav2` | `nav:=true mission:=true`일 때 트럭을 움직이는 방법. `nav2`: Nav2 목표. `route`: 임시 주행(정해진 길을 `tinyhaul_mission`이 직접 따라감). 이때는 위치 추정만 띄우고 Nav2의 경로 계획·추종은 띄우지 않으므로 조종판의 **목적지 → 가기**는 쓸 수 없음 |
+| `arms` | `true` | `false`: 로봇팔 없이 띄움. 팔 한 대가 트럭 두 대만큼 계산을 써서, 팔 셋을 빼면 창 없는 시뮬레이션이 실제 시간의 약 0.4배에서 1배가 됨 `[실측: 개발용 노트북 한 대]`. 주행과 임무 흐름만 볼 때 |
+| `cameras` | `true` | `false`: 트럭과 팔의 카메라 센서를 뺌(조금 빨라짐). `lane:=true`와 함께 쓸 수 없음 |
 | `pinky1_at`, `pinky2_at` | `''` | 그 트럭을 차고 대신 `base.yaml`의 이 자리에서 시작(예: `pinky2_at:=charge`). Gazebo의 시작 자리와 Nav2의 처음 위치가 함께 바뀜. 시뮬레이션일 때만 |
 | `station` | `true` | omx-station을 함께 띄움 (실물일 때만) |
 | `station_port` | `8091` | omx-station 포트 |
@@ -31,7 +34,7 @@ ros2 launch loading_bringup loading.launch.py sim:=false    # 실물 + 조종판
 
 | | `sim:=true` | `sim:=false` |
 |---|---|---|
-| Gazebo, OMX, pinky1(트럭+트레일러), pinky2 | 뜸 | 안 뜸 |
+| Gazebo, OMX, pinky1·pinky2(트럭+트레일러) | 뜸 | 안 뜸 |
 | pinky1 차선 검출·차선 주행·채점 (`loading_lane`) | `lane:=true`일 때만 | 안 뜸 |
 | omx-station (omx_loading 적재소 제어기) | 안 뜸 | 뜸 (`station:=false`로 끔) |
 | 임무 관리자 (`tinyhaul_mission`) | `mission:=true`일 때만. 가짜 로봇팔 제어기 셋과 함께 | `mission:=true`일 때만. 로봇팔 제어기는 자리마다의 PC에서 따로 띄움 |
@@ -49,7 +52,7 @@ ros2 launch loading_bringup loading.launch.py sim:=false    # 실물 + 조종판
 | 파일 | 내용 |
 |---|---|
 | `base.svg` | 기지 바닥 그림(2500 × 1600 mm, 1 mm = 1 단위): 도로, 차고, 정차 구역, 건널목, 대기선과 벽·건물이 놓일 자리. 조종판 2D 뷰어의 배경이고 인쇄 원본 |
-| `nav/base.yaml`, `nav/base.pgm` | Nav2 지도(2 cm 칸). 테두리 벽과 건물 4개만 있고, 바닥 그림은 없습니다 |
+| `nav/base.yaml`, `nav/base.pgm` | Nav2 지도(1 cm 칸). 테두리 벽과 건물 4개만 있고, 바닥 그림은 없습니다 |
 
 둘 다 `scripts/make_base.py`가 `loading_sim/config/base.yaml`(기지 배치)에서 만듭니다. `loading_sim`의 월드도 같은 파일에서 나오므로 지도와 월드가 어긋나지 않습니다. 손으로 고치지 않고, 배치를 고친 뒤 다시 생성합니다(`loading_sim` README의 "배치").
 
@@ -61,12 +64,12 @@ ros2 launch loading_bringup loading.launch.py sim:=false    # 실물 + 조종판
 ros2 launch loading_bringup loading.launch.py nav:=true
 ```
 
-pinky1과 pinky2에 각각 Nav2(AMCL, 경로 계획, 경로 추종)를 띄웁니다(`launch/nav.launch.py`).
+pinky1과 pinky2에 각각 Nav2(AMCL, 경로 계획, 경로 추종)를 띄웁니다(`launch/nav.launch.py`). `drive:=route`를 주면 위치 추정(지도 서버와 AMCL)만 띄우고(`nav.launch.py`의 `navigation:=false`), AMCL을 더 촘촘히 고치는 값으로 바꿉니다.
 
 - **가져온 것**: pinky_parking의 Nav2 파라미터 변경(`pinky_parking_navigation/params.py`). 바꾼 값은 시작 위치, 경유점 하나라도 실패하면 멈춤, 진행 감시를 15초에 0.15 m로 완화한 것입니다. 기준 파라미터는 `pinky_navigation/params/nav2_params.yaml`입니다. 관제센터는 가져오지 않았습니다.
 - **다른 점**: pinky_parking은 로봇마다 `ROS_DOMAIN_ID`를 따로 쓰고 프레임 이름이 `odom`, `base_footprint`입니다. 여기는 한 도메인에서 이름공간(`/pinky1`)과 앞붙은 프레임(`pinky1/odom`)을 씁니다. 그래서 `nav.launch.py`가 Nav2 노드를 직접 띄우며 프레임과 `/scan` 토픽 이름을 로봇별로 바꿉니다.
 - **TF**: `world`(= `map`) → AMCL → `pinkyN/odom` → `pinkyN/base_footprint`. `nav:=true`이면 `loading_sim`의 고정 `world → pinkyN/odom`은 끕니다(`odom_tf:=false`).
-- **트럭 footprint**: pinky1은 트레일러 끝까지 늘린 직사각형(앞 0.07 m, 뒤 0.300 m, 폭 0.13 m)입니다. 트레일러가 꺾이는 건 반영하지 않습니다.
+- **트럭 footprint**: 두 트럭 모두 트레일러 끝까지 늘린 직사각형(앞 0.07 m, 뒤 0.300 m, 폭 0.13 m)입니다. 트레일러가 꺾이는 건 반영하지 않습니다.
 - Nav2는 바닥 그림(도로, 칸)을 모릅니다. 벽과 건물 사이를 지나는 길을 계획하므로, 도로의 정해진 방향을 지키지는 않습니다.
 - Nav2 파라미터는 벽이 멀리 있던 2차 경기장에서 가져온 그대로입니다. 폭 320 mm 도로에 맞춘 값이 아닙니다 `[확인 필요]`.
 

@@ -17,6 +17,7 @@
   <xacro:arg name="screen_tilt_deg" default="-25"/>
   <xacro:arg name="trailer" default="false"/>
   <xacro:arg name="trailer_model" default="trailer"/>
+  <xacro:arg name="camera" default="true"/>
 
   <xacro:property name="ns" value="$(arg namespace)"/>
 
@@ -28,7 +29,7 @@
                       screen_tilt_deg="$(arg screen_tilt_deg)"/>
   <xacro:if value="$(arg is_sim)">
     <xacro:include filename="$(find loading_sim)/urdf/pinky_gz_ns.urdf.xacro"/>
-    <xacro:insert_gz_sim_ns namespace="$(arg namespace)"/>
+    <xacro:insert_gz_sim_ns namespace="$(arg namespace)" camera="$(arg camera)"/>
   </xacro:if>
 
   <xacro:if value="${'$(arg trailer)' == 'true' and '$(arg is_sim)' == 'true'}">

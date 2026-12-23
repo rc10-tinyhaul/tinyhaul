@@ -41,9 +41,9 @@ BIN = (*(v / 1000.0 for v in _LOAD['supply_bin']['centre']),
 ARM_BASE = _pose(_LOAD['arm'])              # x, y, yaw: omx1 at the loading station
 ARM2_BASE = _pose(BASE['stations']['unload']['arm'])   # omx2 behind the dock, facing -x
 
-# Pinkies that pull a trailer (pinky1). Real mode has no
+# Pinkies that pull a trailer (both trucks). Real mode has no
 # trailer sensor, so the viewer draws it straight behind the Pinky as an estimate.
-TRUCKS = {'pinky1'}
+TRUCKS = {'pinky1', 'pinky2'}
 PINKY_HITCH_X = BASE['truck']['hitch'] / 1000.0   # hitch behind the Pinky axle (loading_sim HITCH_X)
 # trailer body centre when the truck stands at the loading stop (bed 0.215 m behind the axle)
 DOCK = (_PLACES['load'][0] / 1000.0 + BASE['truck']['bed_centre'] / 1000.0 * math.cos(_pose(_PLACES['load'])[2]),

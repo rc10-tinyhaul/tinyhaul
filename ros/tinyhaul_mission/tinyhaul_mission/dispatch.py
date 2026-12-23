@@ -115,7 +115,7 @@ class Dispatcher:
                 if not ok:
                     break
             if ok:
-                ok, note = self.truck.dock(name, place, cancel)
+                ok, note = self.truck.park(name, place, cancel)
             self.record.step(truck=name, place=place, step='return', result=OK if ok else NEED_HUMAN,
                              started=started, seconds=self.clock() - t0, note=note)
             if ok:

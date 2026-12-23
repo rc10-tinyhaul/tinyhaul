@@ -30,6 +30,10 @@ class Truck:
         """
         return self.go(name, place, cancel)
 
+    def park(self, name, place, cancel=None):
+        """차고 칸에 후진으로 넣고 반듯하게 세운다. 따로 만들지 않으면 dock 과 같다."""
+        return self.dock(name, place, cancel)
+
     def stopped(self, name, place):
         """트럭이 그 자리의 정차 구역 안에 멈춰 있는가."""
         raise NotImplementedError

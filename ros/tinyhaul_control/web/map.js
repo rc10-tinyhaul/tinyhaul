@@ -147,7 +147,8 @@ export function makeMap(canvas, wrap, base) {
     if (!to) return null;
     const jump = t.x === undefined || Math.hypot(to[0] - t.x, to[1] - t.y) > 60;
     [t.x, t.y, t.th] = to; t.i = i; t.real = !!p;
-    if (jump) setTrailer(t, t.th);                           // 처음이거나 자리가 건너뛰면 곧게 편다
+    if (p && p.trailer !== undefined) setTrailer(t, -p.trailer);   // 연결부 각도를 읽은 값. 없을 때만 아래처럼 어림한다(뒤로 갈 때는 어림이 틀린다)
+    else if (jump) setTrailer(t, t.th);                           // 처음이거나 자리가 건너뛰면 곧게 편다
     else { const h = hitchOf(t); setTrailer(t, Math.atan2(h[1] - t.ay, h[0] - t.ax)); }   // 바퀴 축이 연결 고리를 따라온다
     return t;
   }

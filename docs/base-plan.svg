@@ -79,25 +79,25 @@
   <polygon points="1595.0,235.0 1481.0,235.0 1481.0,365.0 1595.0,365.0" fill="#1b6ec2" stroke="#ffffff" stroke-width="3" opacity="0.85"/>
   <polygon points="1820.0,265.0 1650.0,265.0 1650.0,335.0 1820.0,335.0" fill="#1b6ec2" stroke="#ffffff" stroke-width="3" opacity="0.85"/>
   <circle cx="1520" cy="300" r="9" fill="#ffffff"/>
-  <line x1="1075" y1="300" x2="1130" y2="300" stroke="#111111" stroke-width="8"/>
-  <polygon points="1075.0,235.0 961.0,235.0 961.0,365.0 1075.0,365.0" fill="#1b6ec2" stroke="#ffffff" stroke-width="3" opacity="0.85"/>
-  <polygon points="1300.0,265.0 1130.0,265.0 1130.0,335.0 1300.0,335.0" fill="#1b6ec2" stroke="#ffffff" stroke-width="3" opacity="0.85"/>
-  <circle cx="1000" cy="300" r="9" fill="#ffffff"/>
+  <line x1="995" y1="300" x2="1050" y2="300" stroke="#111111" stroke-width="8"/>
+  <polygon points="995.0,235.0 881.0,235.0 881.0,365.0 995.0,365.0" fill="#1b6ec2" stroke="#ffffff" stroke-width="3" opacity="0.85"/>
+  <polygon points="1220.0,265.0 1050.0,265.0 1050.0,335.0 1220.0,335.0" fill="#1b6ec2" stroke="#ffffff" stroke-width="3" opacity="0.85"/>
+  <circle cx="920" cy="300" r="9" fill="#ffffff"/>
   <line x1="680" y1="905" x2="680" y2="850" stroke="#111111" stroke-width="8"/>
   <polygon points="615.0,905.0 615.0,1019.0 745.0,1019.0 745.0,905.0" fill="#1b6ec2" stroke="#ffffff" stroke-width="3" opacity="0.85"/>
   <polygon points="645.0,680.0 645.0,850.0 715.0,850.0 715.0,680.0" fill="#1b6ec2" stroke="#ffffff" stroke-width="3" opacity="0.85"/>
   <circle cx="680" cy="980" r="9" fill="#ffffff"/>
-  <line x1="2325" y1="880" x2="2380" y2="880" stroke="#111111" stroke-width="8"/>
-  <polygon points="2325.0,815.0 2211.0,815.0 2211.0,945.0 2325.0,945.0" fill="#1b6ec2" stroke="#ffffff" stroke-width="3" opacity="0.85"/>
-  <polygon points="2550.0,845.0 2380.0,845.0 2380.0,915.0 2550.0,915.0" fill="#1b6ec2" stroke="#ffffff" stroke-width="3" opacity="0.85"/>
-  <circle cx="2250" cy="880" r="9" fill="#ffffff"/>
+  <line x1="2285" y1="880" x2="2340" y2="880" stroke="#111111" stroke-width="8"/>
+  <polygon points="2285.0,815.0 2171.0,815.0 2171.0,945.0 2285.0,945.0" fill="#1b6ec2" stroke="#ffffff" stroke-width="3" opacity="0.85"/>
+  <polygon points="2510.0,845.0 2340.0,845.0 2340.0,915.0 2510.0,915.0" fill="#1b6ec2" stroke="#ffffff" stroke-width="3" opacity="0.85"/>
+  <circle cx="2210" cy="880" r="9" fill="#ffffff"/>
   <line x1="1805" y1="580" x2="1860" y2="580" stroke="#111111" stroke-width="8"/>
   <polygon points="1805.0,515.0 1691.0,515.0 1691.0,645.0 1805.0,645.0" fill="#1b6ec2" stroke="#ffffff" stroke-width="3" opacity="0.85"/>
   <polygon points="2030.0,545.0 1860.0,545.0 1860.0,615.0 2030.0,615.0" fill="#1b6ec2" stroke="#ffffff" stroke-width="3" opacity="0.85"/>
   <circle cx="1730" cy="580" r="9" fill="#ffffff"/>
   <circle cx="1170" cy="580" r="9" fill="#222222"/>
   <circle cx="780" cy="580" r="9" fill="#222222"/>
-  <circle cx="2130" cy="690" r="9" fill="#222222"/>
+  <circle cx="2130" cy="400" r="9" fill="#222222"/>
   <circle cx="910" cy="580" r="9" fill="#222222"/>
   <circle cx="1900" cy="1180" r="9" fill="#222222"/>
   <circle cx="2130" cy="1400" r="9" fill="#222222"/>

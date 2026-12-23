@@ -19,8 +19,8 @@ unload:                 # 하역장 (OMX 2). 도크에 후진으로 붙인다
   kind: unload          # 로봇팔 요청: POST /unload
   port: 8092            # [제안]
   place: dock
-  route: [dock_pass]    # 도크에 붙이기 전에 거치는 자리 (도크를 지나친 자리)
-  near: 60              # [가정] mm. 바퀴 축이 도크 자리에서 이 거리 안이면 선 것으로 본다
+  route: [dock_pass]    # 도크에 붙이기 전에 거치는 자리 (도크를 곧장 지나친 자리. 여기서 후진한다)
+  near: 60              # [가정] mm. 트레일러 바퀴 축이 제자리에서 이 거리 안이면 선 것으로 본다 (트럭은 비스듬히 설 수 있다)
   yaw_tolerance: 20     # [가정] 도
   timeout: 60           # [가정] 초
   stop_wait: 60         # [가정] 초

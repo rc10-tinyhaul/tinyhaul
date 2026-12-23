@@ -15,7 +15,7 @@ ros2 run tinyhaul_mission mission_cmd watch          # 다른 터미널: 상태�
 
 | 매개변수 (`--ros-args -p 이름:=값`) | 기본 | 뜻 |
 |---|---|---|
-| `truck` | `fake` | `fake`: 사람이 `stopped`로 "섰음"을 알림. `auto`: 보내면 바로 선 것으로 함(로봇 없이 흐름만 볼 때). `nav`: Nav2로 보내고, 위치와 속도로 섰는지 확인(시뮬레이션의 `nav:=true`) |
+| `truck` | `fake` | `fake`: 사람이 `stopped`로 "섰음"을 알림. `auto`: 보내면 바로 선 것으로 함(로봇 없이 흐름만 볼 때). `nav`: Nav2로 보내고, 위치와 속도로 섰는지 확인(시뮬레이션의 `nav:=true`). `route`: 임시 주행(아래 "임시 주행", 시뮬레이션의 `drive:=route`) |
 | `trucks` | `[pinky1, pinky2]` | 트럭 이름 |
 | `dispatch` | `trucks`와 같음 | 임무를 맡길 트럭. 한 대로만 돌리려면 `"[pinky2]"`, 아무에게도 맡기지 않으려면 `"[none]"` |
 | `load_url`, `unload_url`, `charge_url` | `http://localhost:8091`, `8092`, `8093` | 로봇팔 제어기 주소. `arm` 컨테이너에 띄웠으면 `http://arm:8093` |
@@ -178,6 +178,7 @@ stateDiagram-v2
 | `arm_client.py` | 로봇팔 제어기에 요청하고 상태를 읽음 | 없이 돎 |
 | `truck.py` | 트럭에게 시키는 일의 틀, 가짜 트럭, 자리 점유, `base.yaml` 읽기 | 없이 돎 |
 | `ros_truck.py` | Nav2 트럭: 자리로 보내기, TF(`world → pinkyN/base_footprint`)와 `odom`으로 섰는지, 표시 | 필요 |
+| `route.py`, `route_truck.py` | 임시 주행: 정해진 길 따라가기와 트레일러 후진(`route.py`, ROS 없이 돎), 그것으로 움직이는 트럭 `RouteTruck` | `route_truck.py`만 필요 |
 | `record.py` | 단계마다 시각과 결과를 JSON 한 줄씩 (INT-4) | 없이 돎 |
 | `node.py`, `command.py` | 노드와 터미널 도구 | 필요 |
 | `config/stations.yaml` | 자리별 값: 요청 종류, 포트, 시간 제한, 정차 방향 허용, 팔을 쓰는지(`enabled`), 거쳐 가는 자리(`route`). 좌표는 `loading_sim/config/base.yaml`에서 읽음 | |
@@ -192,7 +193,7 @@ stateDiagram-v2
 | 맡은 일 | 채울 곳 |
 |---|---|
 | 상차·하차 정책 (적재소, 하역장 팔) | 로봇팔 제어기(`arm/`)가 `/load`, `/unload`에 답하면 됩니다. 임무 관리자는 주소만 바꿉니다(`load_url`, `unload_url`). 하차를 켜려면 `config/stations.yaml`의 `unload.enabled: true` |
-| 도크 후진 접안, 차고 후진 주차 | `ros_truck.py`의 `RosTruck`에 `dock(name, place, cancel)`를 만듭니다. 지금은 `truck.py`의 기본 동작(Nav2 목표로 그 자리까지 감)을 씁니다. `go`와 같이 `(성공, 이유)`를 돌려주면 임무 흐름은 그대로입니다 |
+| 도크 후진 접안, 차고 후진 주차 | `ros_truck.py`의 `RosTruck`에 `dock(name, place, cancel)`(도크)와 `park(name, place, cancel)`(차고)를 만듭니다. 지금은 `truck.py`의 기본 동작(Nav2 목표로 그 자리까지 감, `park`는 `dock`과 같음)을 씁니다. 임시 주행(`route_truck.py`)은 참고용입니다. `go`와 같이 `(성공, 이유)`를 돌려주면 임무 흐름은 그대로입니다 |
 | 도크에 섰는지의 기준 | `config/stations.yaml`의 `unload.near`(자리에서의 거리)와 `yaw_tolerance` `[가정]`. 정차 구역을 상자로 정하면 `base.yaml`에 `zone`을 두고 `stations.yaml`에 `zone: unload`를 적습니다 |
 | 상차 결과 확인과 다시 시도 (INT-6) | `haul.py`의 `_loading`. 지금은 팔이 실패를 알리면 바로 사람을 부릅니다 |
 | 실은 화물의 종류와 창고 칸 알리기 | 적재소 제어기가 끝난 작업의 `/state`에 `item`, `to`를 실으면 임무에 채워지고, 하차 요청(`/unload`의 `to`)에 그대로 넘어갑니다 `[제안]` |
@@ -204,9 +205,24 @@ stateDiagram-v2
 2. `charge.py`나 `haul.py`의 `_station`처럼 `StationStep(place, kind, arm, truck, record, ...)`의 `run(트럭, 요청 본문)`을 부르고, 결과에 따라 출발을 허용하거나 사람을 부릅니다.
 3. 가짜 트럭과 가짜 팔(`test/fakes.py`)로 시험을 씁니다.
 
+## 임시 주행 (`drive:=route`)
+
+관제 화면과 배차를 주문부터 차고 복귀까지 돌려 보려고 만든 주행입니다. 주행 담당의 구현이 들어오면 지웁니다. 기본값이 아니고 `./run.sh sim nav:=true mission:=true drive:=route`로 줄 때만 씁니다.
+
+- Nav2의 길 찾기를 쓰지 않습니다. `config/stations.yaml`의 거쳐 가는 자리(`route`)를 이은 길을 따라가고, 위치는 AMCL에서 읽습니다.
+- 도크와 차고에는 트레일러의 꺾인 각도를 읽으며 뒤로 들어갑니다. 차고에서는 비스듬하면 앞으로 뺐다가 다시 넣습니다(`park`).
+- 창 없는 시뮬레이션에서 주문 한 건(임무 3개, 트럭 2대)이 하역장 접안, 충전, 차고 주차까지 돕니다 `[실측: 개발용 노트북 한 대, 실제 시간의 약 0.4배]`.
+
+알려진 한계:
+
+- 하역장 접안이 약 30° 비스듬하게 끝나고, 나가는 길의 건물 모퉁이 여유가 수십 mm입니다. 시뮬레이션을 실제 시간의 1배로 돌리면(`arms:=false cameras:=false`) 그 모퉁이에 걸립니다(3번 중 3번).
+- 걸려서 바퀴가 헛돌아도 알아채지 못합니다.
+- 실물에는 트레일러의 꺾인 각도를 재는 장치가 없어 후진을 그대로 쓸 수 없습니다 `[확인 필요]`. 시뮬레이션 모델의 연결부는 ±80°까지 꺾이고, 실물은 그보다 훨씬 작습니다 `[확인 필요]`.
+- 두 트럭이 같은 후진 구역을 동시에 쓰는 것을 막지 않습니다.
+
 ## 아직 없는 것
 
-- 도크 후진 접안과 차고 후진 주차(위 표). 시뮬레이션에서는 Nav2가 앞으로 가서 그 자리에 섭니다.
+- 도크 후진 접안과 차고 후진 주차(위 표). 기본 구성의 시뮬레이션에서는 Nav2가 앞으로 가서 그 자리에 섭니다. 임시 주행에만 후진이 있습니다.
 - 상차 결과 확인과 다시 시도(INT-6), 트럭이 멈췄을 때 다른 트럭에 다시 배정(DSP-4).
 - 트럭 두 대의 동시 운행(DSP-2·3)은 자리 점유와 대기까지 만들어 시험으로 확인했지만, 시뮬레이션과 실물에서는 한 대로만 확인했습니다 `[확인 필요]`.
 - 임무 관리자를 다시 띄우면 임무 목록이 비워집니다(파일에 남는 것은 단계 기록뿐).

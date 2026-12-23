@@ -6,7 +6,8 @@
     /mission/state    in   그대로 화면에 보낸다 (기술 요구사항 3.4절)
     /mission/command  out  화면의 명령 (order, cancel, stop, resume, ack)
     TF world -> <트럭>/base_footprint   in   트럭의 위치. 없으면 화면이 상태의 자리(place)에 그린다
-    /<트럭>/plan      in   Nav2 가 세운 경로
+    /<트럭>/plan      in   트럭이 갈 경로
+    /<트럭>/trailer/joint_state  in   트레일러가 꺾인 각도 (시뮬레이션에만 있다)
 
 매개변수:
     port, host   화면을 여는 주소. host 의 기본값은 모든 주소(0.0.0.0)다
@@ -28,6 +29,7 @@ import rclpy
 import yaml
 from ament_index_python.packages import get_package_share_directory
 from nav_msgs.msg import Path
+from sensor_msgs.msg import JointState
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, QoSProfile
@@ -40,6 +42,7 @@ from .hub import Hub, serve
 LATCHED = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
 STALE = 3.0            # 임무 관리자는 1초마다 상태를 낸다. 이만큼 오지 않으면 끊긴 것으로 본다 [초]
 PLAN_POINTS = 60       # 화면에 보내는 경로의 점 수
+HITCH = 'hitch_joint'  # 트레일러 연결부 관절의 이름 (loading_sim 의 models/trailer.sdf)
 
 
 def thin(points, limit=PLAN_POINTS):
@@ -68,6 +71,7 @@ class Gateway(Node):
         layout['control'] = {'trucks': self.names, 'trailers': trailers}   # 화면이 함께 받는 이 노드의 설정
 
         self.hub = Hub()
+        self.bends = {}                            # 트럭 -> (트레일러가 꺾인 각도: 트럭 방향 - 트레일러 방향, 읽은 때)
         self.plans = {}                            # 트럭 -> [[x, y], ...]
         self.seen = None                           # 마지막으로 상태를 받은 때
         self.linked = None
@@ -77,6 +81,8 @@ class Gateway(Node):
         self.create_subscription(String, '/mission/state', self._on_state, LATCHED)
         for name in self.names:
             self.create_subscription(Path, f'/{name}/plan', lambda msg, n=name: self._on_plan(n, msg), 1)
+            self.create_subscription(JointState, f'/{name}/trailer/joint_state',
+                                     lambda msg, n=name: self._on_hitch(n, msg), 10)
         self.create_timer(1.0 / rate, self._poses)
         self.create_timer(1.0, self._link)
         self._link()
@@ -109,6 +115,10 @@ class Gateway(Node):
         self.plans[name] = thin([[round(p.pose.position.x, 3), round(p.pose.position.y, 3)]
                                  for p in msg.poses])
 
+    def _on_hitch(self, name, msg):
+        if HITCH in msg.name:                      # 관절은 트레일러가 연결 고리에 대해 돈 각도라 부호가 반대다
+            self.bends[name] = (-msg.position[msg.name.index(HITCH)], time.monotonic())
+
     def _poses(self):
         poses = {}
         for name in self.names:
@@ -120,6 +130,9 @@ class Gateway(Node):
             yaw = math.atan2(2.0 * (q.w * q.z + q.x * q.y), 1.0 - 2.0 * (q.y * q.y + q.z * q.z))
             poses[name] = {'x': round(t.translation.x, 4), 'y': round(t.translation.y, 4),
                            'yaw': round(yaw, 4), 'plan': self.plans.get(name, [])}
+            bend = self.bends.get(name)
+            if bend and time.monotonic() - bend[1] < STALE:    # 읽은 값이 있으면 화면이 트레일러를 어림하지 않고 이대로 그린다
+                poses[name]['trailer'] = round(yaw - bend[0], 4)
         if poses:
             self.hub.publish('poses', poses)
 
