@@ -17,6 +17,10 @@ LeRobot 을 불러오지 않는다. 정책 하나는 scripts/rollout.sh 를 따�
 - 멈추면(/stop) 띄운 프로세스 묶음에 SIGINT 를 보내고(3초 뒤 SIGKILL) 팔을 내리지 않는다. 팔은 그 자리에서 버틴다.
 - 정책이 비정상으로 끝나면(정책 폴더가 없을 때도) 예외를 올려 제어기가 error 로 알린다.
 - 충전처럼 나뉘지 않은 작업은 정책 하나({policy, seconds})만 돌리고 끝 순서로 간다.
+- 창고 칸마다 정책이 다른 작업(하차)은 요청의 "to" 로 정책을 고른다({to: {A: {policy, seconds}, B: ...}}).
+  "to" 가 없거나 그 칸의 정책이 없으면 팔을 움직이기 전에 요청을 거절한다(check, 제어기는 HTTP 400).
+- 정책 자리에 {replay: 데이터셋, episode: 번호} 를 적으면 정책 대신 기록한 시연 하나를 그대로 재생한다
+  (scripts/replay.sh). 정책과 정해진 동작 재생의 성공률을 같은 제어기로 비교할 때 쓴다(LOD-4, UNL-4).
 """
 import os
 import signal
@@ -50,8 +54,16 @@ class ConfigError(ExecutorError):
 
 
 def _policy_spec(where, spec):
+    """움직임 하나: 정책 {policy, seconds} 또는 시연 재생 {replay, episode}."""
+    if isinstance(spec, dict) and spec.get('replay'):
+        if spec.get('policy'):
+            raise ConfigError(f'{where}: policy 와 replay 중 하나만 씁니다.')
+        episode = spec.get('episode', 0)
+        if isinstance(episode, bool) or not isinstance(episode, int) or episode < 0:
+            raise ConfigError(f'{where}: episode(시연 번호)는 0 이상의 정수입니다.')
+        return {'replay': str(spec['replay']), 'episode': episode}
     if not isinstance(spec, dict) or not spec.get('policy') or not spec.get('seconds'):
-        raise ConfigError(f'{where}: policy(학습 이름)와 seconds(초)가 있어야 합니다.')
+        raise ConfigError(f'{where}: policy(학습 이름)와 seconds(초), 또는 replay(데이터셋 이름)가 있어야 합니다.')
     return {'policy': str(spec['policy']), 'seconds': float(spec['seconds'])}
 
 
@@ -70,6 +82,11 @@ def load_policies(path=POLICIES_FILE):
             entry = {'plug': _policy_spec(f'{path}: {kind}.plug', spec['plug']),
                      'unplug': _policy_spec(f'{path}: {kind}.unplug', spec['unplug']),
                      'confirm_wait': float(spec['confirm_wait']), 'hold': float(spec['hold'])}
+        elif 'to' in spec:
+            if not isinstance(spec['to'], dict) or not spec['to']:
+                raise ConfigError(f'{path}: {kind}.to 는 창고 칸 이름 -> {{policy, seconds}} 표여야 합니다.')
+            entry = {'to': {str(name): _policy_spec(f'{path}: {kind}.to.{name}', one)
+                            for name, one in spec['to'].items()}}
         else:
             entry = _policy_spec(f'{path}: {kind}', spec)
         above, below = spec.get('gripper_open_above'), spec.get('gripper_open_below')
@@ -99,6 +116,9 @@ class ScriptCommands:
     def rollout(self, policy, seconds):
         return ['bash', os.path.join(self.dir, 'rollout.sh'), policy, f'{seconds:g}']
 
+    def replay(self, dataset, episode):
+        return ['bash', os.path.join(self.dir, 'replay.sh'), dataset, str(episode)]
+
     def gripper(self):
         return [sys.executable, os.path.join(self.dir, 'gripper.py')]
 
@@ -107,10 +127,15 @@ class ScriptCommands:
 
 
 class DryRunCommands:
-    """팔 없이 순서만 본다. 정책은 그 시간만큼 기다리고, 그리퍼는 열림 값(open_value)을 내고, 내리기는 하지 않는다."""
+    """팔 없이 순서만 본다. 정책은 그 시간만큼(재생은 replay_seconds 만큼) 기다리고, 그리퍼는 열림 값(open_value)을 내고,
+    내리기는 하지 않는다."""
 
-    def __init__(self, open_value=None):
+    def __init__(self, open_value=None, replay_seconds=2.0):
         self.open_value = open_value
+        self.replay_seconds = replay_seconds
+
+    def replay(self, dataset, episode):
+        return self.rollout(dataset, self.replay_seconds)
 
     def rollout(self, policy, seconds):
         return [sys.executable, '-c', 'import sys, time; time.sleep(float(sys.argv[1]))', f'{seconds:g}']
@@ -146,11 +171,34 @@ class PolicyExecutor:
         if 'plug' in spec:
             result = self._plug_hold_unplug(spec, stop_event, set_phase)
         else:
-            result = 'ok' if self._policy(spec, stop_event) else None
+            try:
+                chosen = self._choose(kind, spec, request)
+            except ValueError as error:
+                raise ExecutorError(str(error)) from None
+            result = 'ok' if self._policy(chosen, stop_event) else None
         if result is None:
             self.log('멈췄습니다. 팔은 그 자리에서 버팁니다.')
             return None
         return self._finish(spec, result, stop_event)
+
+    def check(self, kind, request):
+        """시작하기 전에 요청을 본다. 돌릴 정책을 고를 수 없으면 ValueError(제어기는 HTTP 400 으로 거절)."""
+        spec = self.policies.get(kind)
+        if spec is not None and 'plug' not in spec:
+            self._choose(kind, spec, request)
+
+    @staticmethod
+    def _choose(kind, spec, request):
+        """이 요청에 돌릴 정책({policy, seconds}). 창고 칸마다 다른 작업은 요청의 "to" 로 고른다."""
+        if 'to' not in spec:
+            return spec
+        to = request.get('to') if isinstance(request, dict) else None
+        names = ', '.join(spec['to'])
+        if to is None:
+            raise ValueError(f'{kind} 요청에 창고 칸("to")이 없습니다. 정책이 있는 칸: {names}')
+        if str(to) not in spec['to']:
+            raise ValueError(f'{kind}: 창고 칸 {to} 의 정책이 없습니다. 정책이 있는 칸: {names}')
+        return spec['to'][str(to)]
 
     def signal(self, body):
         """체결 신호 {"plug": "ok" | "failed"}. 기다리는 중(confirming)에 온 것만 쓰고 True 를 돌려준다."""
@@ -233,7 +281,7 @@ class PolicyExecutor:
                 self.log('그리퍼를 읽지 못했습니다. 팔을 내리지 않고 사람을 부릅니다.')
                 return 'need_human'
             if not gripper_is_open(value, spec):
-                self.log(f'그리퍼가 닫혀 있습니다(원값 {value}). 충전기를 쥐고 있을 수 있어 팔을 내리지 않고 사람을 부릅니다.')
+                self.log(f'그리퍼가 닫혀 있습니다(원값 {value}). 물건을 쥐고 있을 수 있어 팔을 내리지 않고 사람을 부릅니다.')
                 return 'need_human'
             self.log(f'그리퍼 열림(원값 {value}).')
         done = self._launch(self.commands.park(), stop)
@@ -246,17 +294,22 @@ class PolicyExecutor:
         return result
 
     def _policy(self, spec, stop, keep_config=False):
-        """정책 하나를 돌린다. 끝나면 True, 멈추면 None. 비정상 종료는 예외.
+        """정책 하나를 돌린다(또는 시연 하나를 재생한다). 끝나면 True, 멈추면 None. 비정상 종료는 예외.
 
         keep_config 면 팔이 버티는 자세에서 이어 시작한다: 연결할 때 모터 설정을 다시 쓰지 않아 힘이 풀리지 않는다.
         """
-        self.log(f"정책 {spec['policy']} {spec['seconds']:g}초")
-        done = self._launch(self.commands.rollout(spec['policy'], spec['seconds']), stop,
-                            extra_env={'OMX_KEEP_CONFIG': '1'} if keep_config else None)
+        if 'replay' in spec:
+            what = f"재생 {spec['replay']} 의 {spec['episode']}번 시연"
+            argv = self.commands.replay(spec['replay'], spec['episode'])
+        else:
+            what = f"정책 {spec['policy']} {spec['seconds']:g}초"
+            argv = self.commands.rollout(spec['policy'], spec['seconds'])
+        self.log(what)
+        done = self._launch(argv, stop, extra_env={'OMX_KEEP_CONFIG': '1'} if keep_config else None)
         if done is None:
             return None
         if done[0] != 0:
-            raise ExecutorError(f"정책 {spec['policy']} 이 비정상으로 끝났습니다(종료 코드 {done[0]}).")
+            raise ExecutorError(f'{what} 이 비정상으로 끝났습니다(종료 코드 {done[0]}).')
         return True
 
     # ---- 프로세스

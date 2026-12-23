@@ -140,7 +140,7 @@
 |---|---|---|
 | `POST /sort` | `{"count": 2}` | `{"job": "j-11"}`를 바로 돌려준다. 작업은 뒤에서 계속된다. `count`개를 옮기면 끝난다 |
 | `POST /load` | `{"mission": "m-0001", "item": "hazard", "slot": 0}` | `{"job": "j-12"}` |
-| `POST /unload` | `{"mission": "m-0001", "to": "A"}` | `{"job": "j-13"}` |
+| `POST /unload` | `{"mission": "m-0001", "to": "A"}` | `{"job": "j-13"}`. 창고 칸마다 정책을 둔 제어기는 `to`가 없거나 그 칸의 정책이 없으면 팔을 움직이지 않고 거절한다(HTTP 400, `{"error": "..."}`). 임무 관리자는 사람을 부른다 |
 | `POST /charge` | `{"truck": "pinky1"}` | `{"job": "j-14"}`. 꽂기 정책(집어서 꽂기), 체결 확인, 충전, 뽑기 정책(뽑아서 거치대에 놓고 원위치)을 순서대로 한다. 아래 "충전의 순서" |
 | `POST /signal` | `{"plug": "ok"}` 또는 `{"plug": "failed"}` | `{"accepted": true, "phase": "confirming"}`. 체결 신호. 체결 확인(`confirming`) 중에 온 것만 쓰고 그 밖에는 버린다(`accepted: false`). 감지 장치를 읽는 프로그램이 보낸다. 장치를 정하기 전에는 사람이 시험으로 보낸다 |
 | `GET /state` | | `{"state": "busy", "job": "j-12", "result": null, "clear": false, "phase": null}` |
@@ -155,7 +155,7 @@
 | `phase` | 작업 중의 단계. `/charge`는 `inserting`(집어서 꽂기), `confirming`(체결 신호 대기), `holding`(충전), `removing`(뽑아서 놓기). 단계가 정해지지 않은 작업이나 작업이 끝난 뒤에는 `null`. 멈추면(`stopped`) 멈춘 단계가 남는다. 임무 관리자는 `holding`에 충전 중, 그 뒤 `removing`에 완료를 트럭에 표시한다(CHG-2, 3.4절) |
 
 - `/load`, `/unload`, `/charge`는 임무 관리자가 "트럭이 섰다"고 확인한 뒤에만 보낸다. `/sort`는 트럭과 상관없이 보낸다. 로봇팔 제어기는 `busy`일 때 새 요청을 거절하므로(HTTP 409), 임무 관리자는 분류가 끝난 뒤에 상차를 요청한다.
-- 제어기는 `slot`이나 `to`에 맞는 정책을 골라 실행한다. 임무 관리자는 정책을 알지 못한다. 작업마다 돌릴 정책과 시간은 `arm/config/policies.yaml`에 있다(정책 실행기, `omx-station --executor policy`).
+- 제어기는 `slot`이나 `to`에 맞는 정책을 골라 실행한다. 임무 관리자는 정책을 알지 못한다. 작업마다 돌릴 정책과 시간은 `arm/config/policies.yaml`에 있다(정책 실행기, `omx-station --executor policy`). 하차는 그 파일의 `unload.to`에 창고 칸마다 정책을 적는다.
 - 시간 제한은 작업마다 따로 둔다 `[가정]`: `/load`와 `/unload`는 60초, `/charge`는 120초, `/sort`는 화물 하나에 60초. 넘으면 임무 관리자가 `/stop`을 보내고 사람을 부른다. `/charge`는 꽂기 20 + 체결 확인 5 + 충전 10 + 뽑기 20 + 시작·끝 동작 약 20 = 약 75초로 어림한다 `[가정]`.
 
 **충전의 순서.** 체결 신호를 내는 감지 장치는 정하지 않았다 `[확인 필요]`. 장치가 없어도 아래 순서는 그대로 돈다(신호 없음 → 체결로 봄).

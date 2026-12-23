@@ -54,7 +54,7 @@ OMX 한 쌍은 작업용 팔, 조종용 팔, 카메라 두 대입니다. 어느 
 | 위치 | 내용 |
 |---|---|
 | `omx_loading/station.py` | 로봇팔 제어기(`omx-station`). 로봇팔 API([기술 요구사항](../docs/trd.md) 3.2절)를 구현. 세 자리가 `--place`만 바꿔 같이 씀 |
-| `omx_loading/policy_executor.py`, `config/policies.yaml` | 정책 실행기와 작업마다 돌릴 정책. `scripts/rollout.sh`를 따로 띄워 정책을 돌리고, 충전은 꽂기·체결 확인·충전·뽑기를 차례로 함. 자리 담당자는 `policies.yaml`에 자기 작업을 더함 |
+| `omx_loading/policy_executor.py`, `config/policies.yaml` | 정책 실행기와 작업마다 돌릴 정책. `scripts/rollout.sh`를 따로 띄워 정책을 돌리고, 충전은 꽂기·체결 확인·충전·뽑기를 차례로 함. 하차는 요청의 `to`(창고 칸)로 정책을 고르고, 그 칸의 정책이 없으면 요청을 거절함(HTTP 400). 정책 자리에 `replay`를 적으면 기록한 시연을 그대로 재생함(정해진 동작 재생과의 비교). 자리 담당자는 `policies.yaml`에 자기 작업을 더함 |
 | `omx_loading/evaluation.py` | 평가 기록(`omx-eval`) |
 | `omx_loading/sets.py`, `config/sets.yaml` | 쌍 인식과 이름 규칙 |
 | `scripts/` | 조종, 기록, 재생, 학습, 추론 |
