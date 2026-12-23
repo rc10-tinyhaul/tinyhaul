@@ -15,9 +15,12 @@
     {"cmd": "stopped", "truck": "pinky1"}               가짜 트럭이 가던 자리에 섰다고 사람이 알림
     {"cmd": "go", "truck": "pinky1", "place": "garage_a_road"}   자리(base.yaml places)로 보냄
     {"cmd": "stop"}                                     전체 정지: 하던 일을 멈추고 모든 팔에 /stop
-    {"cmd": "resume"}                                   전체 정지를 푼다. 정지로 멈춘 트럭만 멈춘 단계부터 이어 간다
-    {"cmd": "ack", "truck": "pinky1", "skip": false}    실패로 사람을 부른 트럭을 사람이 확인함. 멈춘 임무는 그 단계부터
-                                                        다시 한다. skip=true 면 그 단계를 된 것으로 보고 다음 단계부터
+    {"cmd": "resume"}                                   전체 정지를 푼다. 정지로 멈춘 트럭만 멈춘 단계부터 이어 간다.
+                                                        선 자리의 팔이 물러나지 않은 트럭은 풀지 않고 사람의 확인(ack)을 기다린다
+    {"cmd": "ack", "truck": "pinky1", "skip": false}    사람을 부른 트럭을 사람이 확인함(그 자리의 팔이 물러나 있는 것까지).
+                                                        멈춘 임무는 그 단계부터 다시 한다. skip=true 면 그 단계를 된 것으로
+                                                        보고 다음 단계부터. 충전에서 멈췄으면 다시 충전하고, skip=true 면
+                                                        충전을 건너뛰고 차고로 돌아간다. 팔이 움직이는 중이면 받지 않는다
 
 전체 정지 중에도 주문은 받는다(배차만 미룬다). 트럭이 사람을 기다리는 이유는 상태의 why 에 있다:
 stop(전체 정지로 멈춤, resume 으로 풂) 또는 fault(되지 않아 멈춤, ack 로 풂).
@@ -178,6 +181,23 @@ class MissionNode(Node):
             if other is None:
                 self.trucks[name] = {**self.trucks[name], 'place': place}
             return other
+
+    def _read_arms(self, names):
+        """names 의 트럭이 선 자리에 있는 팔의 지금 상태. {트럭: (자리 이름, /state 나 None)}. 팔이 없는 자리는 빠진다.
+
+        제어기에 묻느라 시간이 걸릴 수 있어(닿지 않으면 2초) 잠금을 쥐지 않고 부른다.
+        """
+        with self._lock:
+            places = {n: self.trucks[n].get('place') for n in names}
+        found = {}
+        for n, place in places.items():
+            for station, values in self.stations.items():
+                if place is not None and values['place'] == place and station in self.arms:
+                    try:
+                        found[n] = (station, self.arms[station].state())
+                    except ArmError:
+                        found[n] = (station, None)
+        return found
 
     # ---- 배차
     def _dispatch(self):
@@ -365,14 +385,23 @@ class MissionNode(Node):
         if not self.cancel.is_set():
             self._say('전체 정지 중이 아닙니다', warn=True)
             return
+        arms = self._read_arms(list(self.trucks))
         with self._lock:
             if any(t.is_alive() for t in self.busy.values()):
                 names = None
             else:
-                names = [n for n, info in self.trucks.items()
-                         if info['state'] == 'need_human' and info.get('why') == 'stop']
-                resumed = []
-                for n in names:
+                stopped = [n for n, info in self.trucks.items()
+                           if info['state'] == 'need_human' and info.get('why') == 'stop']
+                names, resumed = [], []
+                for n in stopped:
+                    station, state = arms.get(n, (None, {'clear': True}))
+                    if state is None or not state.get('clear'):
+                        # 팔이 트럭에 걸쳐 있을 수 있다(INT-2). 풀지 않고, 사람이 팔을 정리한 뒤 ack 하게 한다
+                        why = '제어기 응답 없음' if state is None else f"팔이 {state.get('state')} 상태"
+                        self.trucks[n] = {**self.trucks[n], 'why': 'fault', 'note':
+                                          f'{station} 팔이 물러났는지 알 수 없습니다 ({why}). 팔을 정리한 뒤 확인합니다'}
+                        continue
+                    names.append(n)
                     self.trucks[n] = idle(self.trucks[n].get('place'))   # 트럭은 그 자리에 그대로 서 있다
                     resumed.append(self.dispatcher.confirm(n))
                 left = [n for n, info in self.trucks.items() if info['state'] == 'need_human']
@@ -386,16 +415,24 @@ class MissionNode(Node):
                   + (f". {', '.join(left)} 은 사람의 확인을 기다립니다 (ack)" if left else ''))
 
     def _ack(self, name, command):
-        """실패로 사람을 부른 트럭을 사람이 확인함. 전체 정지는 풀지 않는다(resume)."""
+        """사람을 부른 트럭을 사람이 확인함. 전체 정지는 풀지 않는다(resume).
+
+        멈춘 팔은 새 작업을 마치기 전까지 물러났다고 알리지 못하므로(clear 가 거짓으로 남는다), 그 자리의 팔이
+        물러나 있는지는 ack 하는 사람이 보고 책임진다. 팔이 아직 움직이는 중일 때만 받지 않는다.
+        """
+        station, state = self._read_arms([name]).get(name, (None, None))
         with self._lock:
             if self.cancel.is_set():
                 reason = '전체 정지 중입니다. resume 으로 푼 뒤 ack 합니다'
             elif (name in self.busy and self.busy[name].is_alive()) or self.trucks[name]['state'] != 'need_human':
                 reason = f'{name} 은 사람을 기다리고 있지 않아 ack 할 것이 없습니다'
+            elif state is not None and state.get('state') == 'busy':
+                reason = f'{station} 팔이 아직 움직이는 중입니다. 끝나거나 멈춘 뒤 ack 합니다'
             else:
                 reason = None
-                self.trucks[name] = idle(self.trucks[name].get('place'))   # 트럭은 그 자리에 그대로 서 있다
-                resumed = self.dispatcher.confirm(name, bool(command.get('skip')))
+                place = self.trucks[name].get('place')
+                self.trucks[name] = idle(place)    # 트럭은 그 자리에 그대로 서 있다
+                resumed = self.dispatcher.confirm(name, bool(command.get('skip')), place)
         if reason:
             self._say(reason, warn=True)
             return
